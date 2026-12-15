@@ -512,6 +512,113 @@ ACT.savegoal=function(el){const isNew=!el.dataset.id,links=isNew?__gp.collect():
   toast('Objectif créé, '+links.length+' élément(s) relié(s)')};
 })();
 
+
+/* ---------- Espaces personnalisés (Sport, Musique, Association…) ---------- */
+(function(){
+const MAX=5,PAL=['#e5484d','#e5a53d','#c2d63d','#3fcf8e','#2bb8c4','#4f9dff','#8e5bd8','#d6578f','#a1a1a8'];
+const BASE=[['etu','Études'],['perso','Perso'],['pro','Pro']];
+const spaces=()=>((S.set&&S.set.spaces)||[]);
+window.spaceOf=k=>spaces().find(x=>x.id===k);
+window.spaceColors=()=>{const o={};for(const s of spaces())o[s.id]=s.color;return o};
+window.syncSpaces=function(){
+  if(typeof S==='undefined'||!S||!S.set)return;
+  ZONES.length=3;NAVG.length=3;
+  for(const s of spaces()){
+    if(!S.set.cats.some(c=>c[0]===s.name))S.set.cats.push([s.name,s.color]);else{const c=S.set.cats.find(c=>c[0]===s.name);if(c[1]!==s.color)c[1]=s.color}
+    VIEWS[s.id]=()=>vSpace(s.id);
+    if(s.on===false)continue;
+    ZONES.push([s.id,s.name]);
+    const items=[[s.id,'Vue d’ensemble']];if((s.sections||[]).includes('rout'))items.push(['rout','Routines et habitudes']);if((s.sections||[]).includes('goals'))items.push(['goals','Objectifs']);
+    NAVG.push([s.id,s.name,'leaf',items])}};
+const _r=render;render=function(){try{syncSpaces()}catch(e){console.error(e)}return _r.apply(this,arguments)};
+const esc2=esc;
+const st=document.createElement('style');st.textContent=`.spw .sw8{display:flex;gap:8px;flex-wrap:wrap}.spw .sw8 label{cursor:pointer}.spw .sw8 input{position:absolute;opacity:0}.spw .sw8 i{display:block;width:30px;height:30px;border-radius:50%;border:2px solid transparent}.spw .sw8 input:checked+i{border-color:var(--fg);box-shadow:0 0 0 2px var(--bg)}.spw .sw8 input:focus-visible+i{outline:2px solid var(--fg)}.spw fieldset{border:0;padding:0;margin:14px 0 0}.spw legend{font-weight:600;margin-bottom:4px}.spw .chk{display:flex;gap:8px;align-items:center;padding:3px 0}`;
+document.head.append(st);
+const DAYS=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+function form(sp){const n=!sp,s=Object.assign({name:'',color:PAL[5],desc:'',sections:['tasks','res'],freq:'weekly',days:[1,3],time:'',tasks:'',goal:'',remind:false},sp||{});
+  const sec=[['tasks','Tâches'],['res','Ressources (fichiers, liens)'],['rout','Routines et habitudes'],['goals','Objectifs'],['stats','Suivi : séances réalisées']];
+  return `<div class="spw"><h2 style="margin-top:0">${n?'Nouvel espace':'Modifier l’espace'}</h2>
+  <p class="mut" style="margin-top:0">Quelques questions pour créer un espace qui te ressemble. Rien n’est obligatoire sauf le nom.</p>
+  <label class="f" style="display:flex;flex-direction:column;gap:4px">Nom de l’espace<input id="sp_name" maxlength="24" placeholder="Ex. Sport, Musique, Association" value="${esc(s.name)}"></label>
+  <fieldset><legend>Couleur</legend><div class="sw8" role="radiogroup">${PAL.map(c=>`<label><input type="radio" name="sp_col" value="${c}" ${c===s.color?'checked':''}><i style="background:${c}"></i></label>`).join('')}</div></fieldset>
+  <label class="f" style="display:flex;flex-direction:column;gap:4px;margin-top:14px">À quoi sert cet espace ?<textarea id="sp_desc" rows="2" placeholder="Ex. suivre mes entraînements et mes compétitions">${esc(s.desc)}</textarea></label>
+  <fieldset><legend>Quelles rubriques veux-tu ?</legend>${sec.map(([k,l])=>`<label class="chk"><input type="checkbox" name="sp_sec" value="${k}" ${(s.sections||[]).includes(k)?'checked':''}> ${l}</label>`).join('')}</fieldset>
+  <fieldset><legend>À quelle fréquence ?</legend><select id="sp_freq" style="padding:9px">${[['daily','Tous les jours'],['weekly','Quelques fois par semaine'],['once','Une fois par semaine'],['rare','Occasionnellement']].map(([v,l])=>`<option value="${v}" ${s.freq===v?'selected':''}>${l}</option>`).join('')}</select>
+  <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:8px">${DAYS.map((d,i)=>`<label class="chk"><input type="checkbox" name="sp_day" value="${(i+1)%7}" ${(s.days||[]).includes((i+1)%7)?'checked':''}> ${d}</label>`).join('')}</div>
+  <label class="f" style="display:flex;flex-direction:column;gap:4px;margin-top:8px">Heure habituelle<input id="sp_time" type="time" value="${esc(s.time||'')}" style="width:140px"></label>
+  <label class="chk" style="margin-top:6px"><input type="checkbox" id="sp_remind" ${s.remind?'checked':''}> Créer une routine avec ces jours et cette heure (visible dans le calendrier)</label></fieldset>
+  ${n?`<label class="f" style="display:flex;flex-direction:column;gap:4px;margin-top:14px">Tâches types (une par ligne)<textarea id="sp_tasks" rows="3" placeholder="Ex.&#10;Préparer le sac&#10;Réserver le terrain"></textarea></label>
+  <label class="f" style="display:flex;flex-direction:column;gap:4px;margin-top:14px">Objectif principal (facultatif)<input id="sp_goal" placeholder="Ex. courir 10 km en novembre"></label>`:''}
+  <div class="row" style="margin-top:16px;gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="spsave" data-id="${esc((sp||{}).id||'')}">${n?'Créer l’espace':'Enregistrer'}</button><button class="btn" onclick="this.closest('dialog').close()">Annuler</button>
+  ${n?'':`<button class="btn" data-a="spon" data-id="${esc(sp.id)}">${sp.on===false?'Réactiver':'Désactiver'}</button><button class="btn bad" data-a="spdel" data-id="${esc(sp.id)}" style="margin-left:auto">Supprimer</button>`}</div></div>`}
+const closeD=()=>document.querySelectorAll('dialog[open]').forEach(x=>{try{x.close()}catch(e){}});
+ACT.newspace=function(){if(spaces().length>=MAX){toast('Limite atteinte : '+MAX+' espaces personnalisés au maximum');return}dlg(form())};
+ACT.spedit=function(el){const sp=spaceOf(el.dataset.id);if(sp)dlg(form(sp))};
+const q=s=>document.querySelector('dialog[open] '+s),qa=s=>[...document.querySelectorAll('dialog[open] '+s)];
+ACT.spsave=function(el){const name=(q('#sp_name').value||'').trim();if(!name){toast('Donne un nom à l’espace');return}
+  const id=el.dataset.id,taken=['Études','Perso','Pro','Professionnel','Projets',...S.set.cats.map(c=>c[0]).filter(c=>!spaces().some(s=>s.name===c))].some(x=>x.toLowerCase()===name.toLowerCase());
+  const dup=spaces().some(s=>s.id!==id&&s.name.toLowerCase()===name.toLowerCase());
+  if(dup||(!id&&taken)){toast('Ce nom est déjà utilisé');return}
+  const col=(q('[name=sp_col]:checked')||{}).value||PAL[5],sections=qa('[name=sp_sec]:checked').map(i=>i.value),days=qa('[name=sp_day]:checked').map(i=>+i.value),time=q('#sp_time').value,freq=q('#sp_freq').value,remind=q('#sp_remind').checked,desc=q('#sp_desc').value.trim();
+  const tasks=id?'':(q('#sp_tasks').value||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,20),goal=id?'':(q('#sp_goal').value||'').trim();
+  closeD();
+  mut(()=>{S.set.spaces=S.set.spaces||[];let s=S.set.spaces.find(x=>x.id===id);
+    const oldName=s&&s.name;
+    if(!s){s={id:'sp'+uid().slice(0,6),on:true};S.set.spaces.push(s)}
+    Object.assign(s,{name,color:col,desc,sections,freq,days,time,remind});
+    if(oldName&&oldName!==name){for(const x of S.tasks)if(x.cat===oldName)x.cat=name;for(const x of S.events)if(x.cat===oldName)x.cat=name;S.set.cats=S.set.cats.filter(c=>c[0]!==oldName)}
+    if(!id){
+      for(const t of tasks)S.tasks.push(newTask({t,cat:name}));
+      if(goal){S.goals.push({id:'g'+uid(),name:goal,desc:'Objectif de l’espace '+name,docs:[],resources:'',admin:'',notes:'',prio:2})}
+      if(remind&&sections.includes('rout')&&(time||days.length)){S.routines.push({id:uid(),log:{},name:name,time:time,freq:freq==='daily'?'daily':'weekly',start:TODAY(),days:freq==='daily'?[0,1,2,3,4,5,6]:days,steps:[]})}
+      else if(remind&&(time||days.length)){S.routines.push({id:uid(),log:{},name:name,time:time,freq:freq==='daily'?'daily':'weekly',start:TODAY(),days:freq==='daily'?[0,1,2,3,4,5,6]:days,steps:[]})}
+      S.set.zones=(S.set.zones||['Études','Perso','Pro']).concat([name]);
+    }},id?'Espace modifié':'Espace créé : '+name);
+  syncSpaces();render();if(!id)toast('Espace « '+name+' » créé')};
+ACT.spon=function(el){closeD();mut(()=>{const s=spaceOf(el.dataset.id);if(s)s.on=s.on===false},'Espace activé ou désactivé');syncSpaces();if(spaceOf(el.dataset.id)&&spaceOf(el.dataset.id).on===false&&view===el.dataset.id)view='dash';render()};
+ACT.spdel=function(el){const s=spaceOf(el.dataset.id);if(!s)return;
+  const d=dlg(`<h2 style="margin-top:0">Supprimer « ${esc(s.name)} » ?</h2><p>L’espace disparaît du menu, du tableau de bord et du calendrier. Ses tâches et événements sont conservés, rangés dans la catégorie « Perso ». Tu peux annuler juste après avec « Annuler » (ou Annuler dans le menu).</p><div class="row" style="gap:8px"><button class="btn bad" id="spdelok">Supprimer l’espace</button><button class="btn" onclick="this.closest('dialog').close()">Garder</button></div>`);
+  d.querySelector('#spdelok').onclick=()=>{closeD();mut(()=>{S.set.spaces=S.set.spaces.filter(x=>x.id!==s.id);for(const x of S.tasks)if(x.cat===s.name)x.cat='Perso';for(const x of S.events)if(x.cat===s.name)x.cat='Perso';S.set.cats=S.set.cats.filter(c=>c[0]!==s.name);S.set.zones=(S.set.zones||[]).filter(z=>z!==s.name)},'Espace supprimé : '+s.name);if(view===s.id)view='dash';syncSpaces();render();toast('Espace supprimé','undo')}};
+/* carte dans Paramètres */
+const sv0=VIEWS.set;VIEWS.set=function(){let h=sv0.apply(this,arguments);const l=spaces();
+  const card=`<div class="card lk-card"><h2>Mes espaces</h2><div class="sm mut">Études, Perso et Pro existent toujours. Ajoute tes propres espaces (Sport, Musique, Association…), jusqu’à ${MAX}.</div>${l.map(s=>`<div class="row" style="margin-top:8px;gap:8px;align-items:center"><span class="dot" style="background:${s.color}"></span><b>${esc(s.name)}</b>${s.on===false?'<span class="mut">désactivé</span>':''}<span class="grow"></span><button class="btn sm" data-a="spedit" data-id="${esc(s.id)}">Modifier</button></div>`).join('')}<div class="row" style="margin-top:10px"><button class="btn" data-a="newspace" ${l.length>=MAX?'disabled':''}>Ajouter un espace</button></div></div>`;
+  return h.replace('<div class="card lk-card"><h2>Objectifs et concours</h2>',card+'<div class="card lk-card"><h2>Objectifs et concours</h2>')};
+syncSpaces();
+})();
+
+
+/* ---------- Cerveau 3D en points (tableau de bord et page Études) ---------- */
+(function(){
+let host=null,park=null,inst=null,state=0,mode='',busy=false;
+const NAME2V={'Études':'etu','Perso':'perso','Pro':'pro'};
+const dark=()=>{const t=document.documentElement.getAttribute('data-theme');return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+zoneColors=function(){const b=dark()?{etu:'#7f98ff',perso:'#ff9f78',pro:'#5fd2a8'}:{etu:'#5b7cfa',perso:'#f08a5d',pro:'#3fb68b'};return Object.assign(b,window.spaceColors?spaceColors():{})};
+function onZone(n){if(!n)return;const v=NAME2V[n];if(!v||!zoneOn(v))return;if(mode==='subj')return;view=v;modal=null;render();const m=document.querySelector('.main');if(m)m.scrollTop=0}
+function load(){return new Promise((ok,ko)=>{if(window.BrainViz&&window.THREE)return ok();let n=0;const w=setInterval(()=>{if(window.BrainViz&&window.THREE){clearInterval(w);ok()}else if(++n>100){clearInterval(w);ko()}},50)})}
+function chips(slot){const old=slot.parentNode.querySelector('.brainchips');if(old)old.remove();
+  if(slot.dataset.mode!=='subj')return;const l=SUBJ_ORDER.filter(k=>SUBJ[k]);if(!l.length)return;
+  const d=document.createElement('div');d.className='brainchips row';d.style.cssText='gap:8px;flex-wrap:wrap;margin-top:8px';
+  d.innerHTML=l.map(k=>`<button class="btn sm" data-a="brsub" data-k="${esc(k)}"><span class="dot" style="background:${colOf?colOf(k):'#888'}"></span>${esc(SUBJ[k])}</button>`).join('');
+  slot.after(d)}
+ACT.brsub=function(el){exSub=el.dataset.k;exCh='';view='res';modal=null;render()};
+window.Brain={
+  place(){
+    const slot=document.getElementById('brainslot');
+    if(!park){park=document.createElement('div');park.style.display='none';document.body.append(park)}
+    if(!host){host=document.createElement('div');host.style.cssText='position:absolute;inset:0'}
+    if(!slot){if(host.parentNode!==park)park.append(host);return}
+    mode=slot.dataset.mode;slot.append(host);slot.setAttribute('role','img');slot.setAttribute('aria-label','Cerveau 3D : '+(mode==='zones'?'touche un espace (Études, Perso, Pro) pour l’ouvrir':'cerveau décoratif ; choisis une matière dans la liste'));
+    chips(slot);
+    if(inst){try{inst.setTheme(dark()?'dark':'light');inst.setFocus(mode==='subj'?'Études':null)}catch(e){}return}
+    if(busy||state===3)return;busy=true;
+    host.innerHTML='<div class="mut" style="display:grid;place-items:center;height:100%">Chargement du cerveau…</div>';
+    load().then(()=>{host.innerHTML='';return BrainViz.mountBrain(host,{dataUrl:'lib/points.bin',theme:dark()?'dark':'light',autoRotate:true,highlightOnClick:false,onZone})})
+     .then(b=>{inst=b;busy=false;state=2;try{b.setFocus(mode==='subj'?'Études':null)}catch(e){}})
+     .catch(()=>{busy=false;state=3;host.innerHTML='<div class="mut" style="display:grid;place-items:center;height:100%">Le cerveau 3D n’a pas pu se charger. Utilise les boutons.</div>'})},
+  refresh(){if(inst){try{inst.setTheme(dark()?'dark':'light')}catch(e){}}}};
+const _at2=applyTheme;applyTheme=function(){_at2.apply(this,arguments);try{Brain.refresh()}catch(e){}};
+})();
+
 window.__start();
 
 /* la semaine suit la hauteur de la fenêtre */

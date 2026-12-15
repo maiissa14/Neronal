@@ -10,9 +10,10 @@ Cette application est statique : aucun serveur, aucune bibliothèque chargée de
 | MathJax (formules, tex-svg) | 3.2.2 | Apache-2.0 | https://github.com/mathjax/MathJax |
 | marked (Markdown) | 12.0.2 | MIT | https://github.com/markedjs/marked |
 | DOMPurify (nettoyage du HTML) | 3.2.4 | MPL-2.0 ou Apache-2.0 | https://github.com/cure53/DOMPurify |
-| 3d-force-graph (cerveau 3D) | 1.80.3 | MIT | https://github.com/vasturiano/3d-force-graph |
+| three.js (rendu du cerveau 3D) | r159 | MIT | https://github.com/mrdoob/three.js |
+| Données du cerveau 3D (points.bin) | — | voir ci-dessous | FreeSurfer fsaverage5 (Fischl et al., 1999) via nilearn (BSD-3-Clause) ; cervelet : ICBM152 nonlinear symmetric 2009a (Fonov et al., 2009, 2011) |
 
-Le fichier `lib/3d-force-graph.min.js` est le paquet officiel, qui embarque ses propres dépendances (notamment three.js, MIT, et d'autres bibliothèques sous licences libres de type MIT/BSD/ISC, voir le dépôt d'origine).
+Le cerveau 3D (`js/brain.js`, `lib/points.bin`) est un nuage d'environ 98 000 points dérivé de la surface corticale fsaverage5 de FreeSurfer (Fischl et al., 1999, *Cortical surface-based analysis II*, fournie par le paquet nilearn, BSD-3-Clause) et d'une surface de cervelet extraite de la carte de matière grise ICBM152 (Fonov et al.). Le tronc cérébral, la tige et l'hypophyse sont des formes simples générées pour l'application.
 
 ## Éléments d'origine non repris
 

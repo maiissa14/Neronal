@@ -39,7 +39,7 @@
 .ytp{width:56px;height:56px;border-radius:50%;background:#e5484d;color:#fff;display:grid;place-items:center;font-size:20px;padding-left:3px}
 .fl{display:flex;flex-direction:column;gap:4px;padding:14px;min-height:90px;color:var(--fg);text-decoration:none;overflow-wrap:anywhere}
 </style></head><body>
-<script>window.APP_V='20261215232645';(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.APP_V&&!sessionStorage.getItem('app_reload_'+j.v)){sessionStorage.setItem('app_reload_'+j.v,'1');location.replace(location.pathname+'?v='+j.v)}}).catch(function(){})}catch(e){}})()</script><title>Mon espace de révisions</title>
+<script>window.APP_V='20261215233319';(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.APP_V&&!sessionStorage.getItem('app_reload_'+j.v)){sessionStorage.setItem('app_reload_'+j.v,'1');location.replace(location.pathname+'?v='+j.v)}}).catch(function(){})}catch(e){}})()</script><title>Mon espace de révisions</title>
 <meta name="description" content="Application gratuite d'organisation des révisions : calendrier, planning, flashcards, objectifs, routines. Les données restent dans ton navigateur, sans compte.">
 <style>
 /* Cahier de révisions: neutral surfaces, one accent (user setting), colour reserved for subjects */
@@ -218,13 +218,13 @@ h1,h2{letter-spacing:-.022em;font-weight:700}
 @media(max-width:640px){.side{margin:6px;height:auto;border-radius:24px}}
 @media(prefers-reduced-transparency:reduce){.side,.card,.modal,.pj,.cont,.stat,.tabs{background:var(--bg2)!important}}
 </style>
-<script src="js/shim.js?v=20261215232645"></script>
-<script src="js/programmes.js?v=20261215232645"></script>
-<script src="js/domaines.js?v=20261215232645"></script>
-<script src="js/generate.js?v=20261215232645"></script>
-<script src="js/onboarding.js?v=20261215232645"></script>
-<script src="js/config.js?v=20261215232645"></script>
-<script src="js/gdrive.js?v=20261215232645"></script>
+<script src="js/shim.js?v=20261215233319"></script>
+<script src="js/programmes.js?v=20261215233319"></script>
+<script src="js/domaines.js?v=20261215233319"></script>
+<script src="js/generate.js?v=20261215233319"></script>
+<script src="js/onboarding.js?v=20261215233319"></script>
+<script src="js/config.js?v=20261215233319"></script>
+<script src="js/gdrive.js?v=20261215233319"></script>
 <script>
 'use strict';
 /* ===== Utils ===== */
@@ -530,7 +530,7 @@ function _brainBack(){const b=fxBg();try{if(document.querySelector('.hero #brain
 function fitC(c,target,bg,side){const B=_h(bg||brainBack()),C=_h(c);if(!B||!C)return c;const W=[255,255,255],K=[0,0,0],E=side||(_cr(W,B)>=_cr(K,B)?W:K),T=Math.min(target,_cr(E,B)*.97);
  let lo=0,hi=1,P;if(_cr(C,B)>=T){P=t=>_mx(C,B,t);if(side&&(_lum(C)>_lum(B))!==(_lum(E)>_lum(B)))P=t=>_mx(B,E,t);else{for(let i=0;i<18;i++){const m=(lo+hi)/2;if(_cr(P(m),B)>=T)lo=m;else hi=m}return _hex(P(lo))}lo=0;hi=1;for(let i=0;i<18;i++){const m=(lo+hi)/2;if(_cr(P(m),B)>=T)hi=m;else lo=m}return _hex(P(hi))}
  P=t=>_mx(C,E,t);for(let i=0;i<18;i++){const m=(lo+hi)/2;if(_cr(P(m),B)>=T)hi=m;else lo=m}return _hex(P(hi))}
-function zoneColors(){const b=brainBack();return{etu:fitC('#4f9dff',4.6,b),perso:fitC('#3fcf8e',4.6,b),pro:fitC('#ff9a3d',4.6,b)}}
+function zoneColors(){const b=brainBack();return Object.assign({etu:fitC('#4f9dff',4.6,b),perso:fitC('#3fcf8e',4.6,b),pro:fitC('#ff9a3d',4.6,b)},window.spaceColors?spaceColors():{})}
 const hhmm=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
 setInterval(()=>{const e=document.getElementById('clk');if(e&&e.textContent!==hhmm())e.textContent=hhmm()},5000);
 function heroBrain(t){return `<div class="hero hb"><div><h1>Bonjour${S.set.userName?' '+esc(S.set.userName):''}</h1><p class="hd">${DOW[P(t).getDay()].replace('.','')} ${P(t).getDate()} ${MONL[P(t).getMonth()]}</p><p class="tm" id="clk" aria-label="Heure">${hhmm()}</p></div><div id="brainslot" data-mode="zones" aria-label="Cerveau 3D : touche une zone pour l’ouvrir"></div><div class="zbtn">${ZONES.filter(z=>window.zoneOn(z[0])).map(z=>`<button class="btn" data-a="go" data-v="${z[0]}"><span class="dot" style="background:${zoneColors()[z[0]]}"></span>${z[1]}</button>`).join('')}</div></div>`}
@@ -547,10 +547,10 @@ function vEtu(){const t=TODAY(),T=tab.study||(tab.study={t:'plan',from:TODAY(),f
   <div class="dash" style="margin-top:16px">${progCard(pr)}<div class="card c6"><h2>Prochaines échéances</h2>${dl.map(d=>`<div class="li"><span class="grow"><b>${esc(d.t)}</b><div class="tag">${fmtY(d.date)}${d.time?' · '+d.time:''}</div></span>${relPill(d.rel)}<b>${cdown(d.date)}</b></div>`).join('')||'<div class="mut">Aucune échéance datée.</div>'}<div style="margin-top:8px"><button class="btn sm" data-a="go" data-v="goals">Tous les objectifs</button></div></div>
   <div class="card c6 late"><h2>En retard</h2>${late.length?late.slice(0,3).map(id=>chRow(id)).join('')+(late.length>3?`<div class="tag">+ ${late.length-3} autres</div>`:'')+`<div class="row" style="margin-top:8px"><button class="btn sm" data-a="replan">Replanifier à partir d’aujourd’hui</button><button class="btn sm" data-a="go" data-v="ai">Demander une proposition</button></div>`:'<div class="mut">Aucun chapitre en retard.</div>'}
   ${lateT.length?`<h3 style="margin-top:16px">Tâches en retard</h3>`+lateT.slice(0,5).map(x=>`<div class="li"><span class="tt">${esc(x.t)} <span class="tag late">${fmt(x.date)}</span></span><button class="btn sm" data-a="edittask" data-id="${x.id}">Voir</button></div>`).join(''):''}</div></div>`}
-function vSpace(kind){const pro=kind==='pro';tab.study||(tab.study={t:'plan',from:TODAY(),f:{s:'',g:'',st:'',q:'',o:''}});const st=tab['sp'+kind]||(tab['sp'+kind]={t:'t'});
+function vSpace(kind){const pro=kind==='pro',SP=window.spaceOf&&spaceOf(kind);tab.study||(tab.study={t:'plan',from:TODAY(),f:{s:'',g:'',st:'',q:'',o:''}});const st=tab['sp'+kind]||(tab['sp'+kind]={t:'t'});
   const k='sp:'+kind,tabs=[['t','Tâches'],['r','Ressources']];
   const body=st.t==='r'?spRes(kind,st):studyTasks(kind);
-  return `<div class="top"><div><h1>${pro?'Pro':'Perso'}</h1><div class="sub">${pro?'Tâches pro, stages et ressources':'Tâches perso, habitudes et ressources'}</div></div><div class="row">${pro?'<button class="btn" data-a="go" data-v="stage">Stages</button>':'<button class="btn" data-a="go" data-v="rout">Routines et habitudes</button>'}</div></div>
+  return `<div class="top"><div><h1>${SP?esc(SP.name):pro?'Pro':'Perso'}</h1><div class="sub">${SP?esc(SP.desc||'Tâches, routines et ressources'):pro?'Tâches pro, stages et ressources':'Tâches perso, habitudes et ressources'}</div></div><div class="row">${SP?`${(SP.sections||[]).includes('rout')?'<button class="btn" data-a="go" data-v="rout">Routines et habitudes</button>':''}<button class="btn" data-a="spedit" data-id="${esc(SP.id)}">Modifier l’espace</button>`:pro?'<button class="btn" data-a="go" data-v="stage">Stages</button>':'<button class="btn" data-a="go" data-v="rout">Routines et habitudes</button>'}</div></div>
   <div class="tabs">${tabs.map(x=>`<button class="tab ${st.t===x[0]?'on':''}" data-a="sptab" data-k="${kind}" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>${body}`}
 function spLink(b,k){const u=b.previousElementSibling.value.trim();if(!/^https:\/\//.test(u)){toast('Le lien doit commencer par https://');return}addFile(k,{n:u.replace(/^https:\/\//,'').slice(0,60),u})}
 function heroOpen(k){exSub=k;exCh='';view='res';modal=null;render()}
@@ -679,7 +679,7 @@ function vStudy(){
   <div class="tabs">${tabs.map(x=>`<button class="tab ${T.t===x[0]?'on':''}" data-a="stab" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>${b}`}
 const isProCat=c=>['Professionnel','Projets'].includes(c);
 function studyTasks(kind){if(!S.set.cats.some(c=>c[0]==='Professionnel'))S.set.cats.push(['Professionnel','#5e5ce6']);
- const T=tab.study,t=TODAY(),days=Array.from({length:14},(_,i)=>addD(T.from,i)),pro=kind==='pro',mine=x=>isProCat(x.cat)===pro;
+ const T=tab.study,t=TODAY(),days=Array.from({length:14},(_,i)=>addD(T.from,i)),pro=kind==='pro',SPC=window.spaceOf&&spaceOf(kind),mine=SPC?(x=>x.cat===SPC.name):(x=>isProCat(x.cat)===pro&&!(window.spaceOf&&(S.set.spaces||[]).some(s=>s.name===x.cat)));
  const undated=S.tasks.filter(x=>mine(x)&&!x.date&&x.status!=='done');
  const row=(x,d)=>{const dn=x.rec&&x.rec.f?!!(x.rd&&x.rd[d]):x.status==='done';return hd('t:'+x.id,`<div class="li ${dn?'done':''}">${chk(dn,'tgtask',x.id+'|'+d)}<span class="tt">${x.time?'<b>'+esc(x.time)+'</b> ':''}${esc(x.t)}</span><button class="btn sm" data-a="edittask" data-id="${x.id}">Modifier</button></div>`)};
  const form=d=>`<p style="margin:8px 0;display:flex;gap:6px;flex-wrap:wrap"><input placeholder="Nouvelle tâche ${pro?'pro':'perso'}" aria-label="Nouvelle tâche" style="padding:9px;flex:1;min-width:140px"><input type="time" aria-label="Heure (facultatif)" style="padding:9px"><button class="btn pri" onclick="addDayTask(this,'${d}','${kind}')">Ajouter</button></p>`;
@@ -1233,7 +1233,7 @@ function vSet(){
    <h3 style="margin-top:12px">Points de restauration (sur cet appareil)</h3>${snaps().map(x=>`<div class="li"><span class="tt">${new Date(x.t).toLocaleString('fr-FR')}</span><button class="btn sm" data-a="snaprest" data-id="${x.k}">Restaurer</button></div>`).join('')||'<div class="tiny">Aucun point pour l’instant. Un point est créé toutes les 6 heures d’utilisation.</div>'}
    <h3 style="margin-top:12px">Journal des modifications</h3><div class="tiny">${S.hist.slice(-8).reverse().map(h=>new Date(h.ts).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · '+esc(h.t)).join('<br>')||'Aucune.'}</div></div>
   ${hidden.length?`<div class="card"><h2>Chapitres retirés</h2>${hidden.map(([id])=>`<div class="li"><span class="tt">${chCode(id)} ${esc(chTitle(id))}</span><button class="btn sm" data-a="restch" data-id="${id}">Rétablir</button></div>`).join('')}</div>`:''}
-  <div class="card"><h2>À propos</h2><div class="sm mut">Application créée par <a href="https://github.com/maiissa14" target="_blank" rel="noopener">maiissa14</a>. Gratuite, sans compte : tes données restent dans ce navigateur. Bibliothèques : PDF.js, MathJax, marked, DOMPurify, 3d-force-graph (licences libres, voir LICENSES.md). © 2026 maiissa14. Tous droits réservés : le code et le contenu de l’application ne peuvent pas être copiés, modifiés ni redistribués sans autorisation écrite (voir LICENSE). Interface affinée avec la méthode <a href="https://github.com/heydamir/unslop" target="_blank" rel="noopener">unslop</a> de Damir Sokolovsky (CC BY 4.0). <a href="confidentialite.html" target="_blank">Confidentialité</a>.</div></div>
+  <div class="card"><h2>À propos</h2><div class="sm mut">Application créée par <a href="https://github.com/maiissa14" target="_blank" rel="noopener">maiissa14</a>. Gratuite, sans compte : tes données restent dans ce navigateur. Bibliothèques : PDF.js, MathJax, marked, DOMPurify, three.js (licences libres, voir LICENSES.md). Cerveau 3D : surface FreeSurfer fsaverage (Fischl et al., 1999, via nilearn, BSD-3), cervelet ICBM152 (Fonov et al., 2009), rendu three.js (MIT). © 2026 maiissa14. Tous droits réservés : le code et le contenu de l’application ne peuvent pas être copiés, modifiés ni redistribués sans autorisation écrite (voir LICENSE). Interface affinée avec la méthode <a href="https://github.com/heydamir/unslop" target="_blank" rel="noopener">unslop</a> de Damir Sokolovsky (CC BY 4.0). <a href="confidentialite.html" target="_blank">Confidentialité</a>.</div></div>
   <div class="card"><h2>Zone sensible</h2><div id="rst"><button class="btn bad" data-a="reset1">Tout réinitialiser</button></div></div></div>`}
 
 /* ===== Modals ===== */
@@ -1623,7 +1623,7 @@ async function boot(){
       render()}}
   }catch(e){dbStatus='copie en ligne indisponible'}
 }
-window.__getState=()=>S;window.__getView=()=>view;window.__setView=v=>{view=v;modal=null;render()};window.__mutState=(fn,l)=>mut(fn,l);window.__reloadState=o=>{S=o;load0();persist();render()};window.zoneOn=z=>{const m={etu:'Études',perso:'Perso',pro:'Pro'};return ((S.set&&S.set.zones)||['Études','Perso','Pro']).includes(m[z])};
+window.__getState=()=>S;window.__getView=()=>view;window.__setView=v=>{view=v;modal=null;render()};window.__mutState=(fn,l)=>mut(fn,l);window.__reloadState=o=>{S=o;load0();persist();render()};window.zoneOn=z=>{if(window.spaceOf&&spaceOf(z))return spaceOf(z).on!==false;const m={etu:'Études',perso:'Perso',pro:'Pro'};return ((S.set&&S.set.zones)||['Études','Perso','Pro']).includes(m[z])};
 window.__bootApp=cb=>{boot().then(()=>cb&&cb())};
 window.__start=()=>{if(getProfile()){boot().then(()=>window.__afterOnboarding&&window.__afterOnboarding(true))}else{startOnboarding()}};
 
@@ -1826,71 +1826,7 @@ let q=0;new MutationObserver(()=>{if(!q){q=1;queueMicrotask(()=>{q=0;swap()})}})
 html:root{--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro",system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--disp:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro",system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--round:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
 </style>
 <script>
-{const Z={etu:['Études'],perso:['Perso'],pro:['Pro']};
-let G=null,host=null,gEl=null,lab=null,park=null,mode='',state=0,hover='',nodes=[],links=[],hubs=[],built=false;
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const lib=()=>new Promise((ok,ko)=>{if(window.ForceGraph3D)return ok();const s=document.createElement('script');s.src='lib/3d-force-graph.min.js';s.onload=ok;s.onerror=ko;document.head.append(s)});
-function build(){let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
- const dir=()=>{const u=rnd()*2-1,t=rnd()*Math.PI*2,s=Math.sqrt(1-u*u);return[s*Math.cos(t),u,s*Math.sin(t)]};
- const zoneOf=(x,y,z)=>{const w=5*Math.sin(y/7)+4*Math.cos(x/9);if(y<-26+w*.4)return'perso';if(z>14+w)return'etu';if(z<-34+w||y<-8+w*.6)return'perso';return'pro'};
- const add=(x,y,z)=>nodes.push({id:nodes.length,x,y,z,fx:x,fy:y,fz:z,zr:zoneOf(x,y,z),sr:'',k:'n',v:.45});
- const gyri=(x,y,z)=>.55*Math.sin(x*7+y*3)*Math.cos(z*9+y*2)+.35*Math.sin(y*13+z*11-x*4)+.25*Math.cos(x*17-z*15);
- for(const h of[-1,1])for(let i=0;i<1150;i++){let[dx,dy,dz]=dir();while(dx*h<-.2&&rnd()<.8)[dx,dy,dz]=dir();
-  const g=1+.075*gyri(dx,dy,dz)-rnd()*.05;let rx=31,ry=44,rz=dz<0?72:66;
-  const tw=Math.max(0,1-((dz-.05)/.5)**2)*Math.max(0,Math.min(1,(-dy+.05)*3));rx*=1+.12*tw;ry*=1+.12*tw;
-  let x=dx*rx*g,y=dy*ry*g,z=dz*rz*g;if(x*h<-20)x=-20*h-(x+20*h)*.25;x+=h*23;if(y<-28)y=-28-(y+28)*.6;if(dz>.45&&dy<-.3)y*=.85;add(x,y+6,z)}
- for(const h of[-1,1])for(let i=0;i<260;i++){const[dx,dy,dz]=dir();const r=1+.06*Math.sin(dy*28)-rnd()*.04;add(h*15+dx*21*r,-30+dy*13*r,-50+dz*19*r)}
- for(let i=0;i<70;i++){const t=rnd(),a=rnd()*Math.PI*2,r=5.5-t*1.5;add(Math.cos(a)*r,-24-t*46,-22-t*10+Math.sin(a)*r)}
- for(const h of[0,1]){const l=nodes.filter(n=>(n.x<0?0:1)===h).sort((a,b)=>b.z-a.z);l.forEach((n,i)=>n.q=i/l.length)}
- // nearest neighbours through a coarse grid
- const C=12,cell=new Map(),key=(a,b,c)=>a+','+b+','+c;
- for(const n of nodes){const k=key(Math.floor(n.x/C),Math.floor(n.y/C),Math.floor(n.z/C));(cell.get(k)||cell.set(k,[]).get(k)).push(n)}
- const seen=new Set();
- for(const a of nodes){const cx=Math.floor(a.x/C),cy=Math.floor(a.y/C),cz=Math.floor(a.z/C),near=[];
-  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++)for(const b of cell.get(key(cx+i,cy+j,cz+k))||[])if(b!==a)near.push([b,(a.x-b.x)**2+(a.y-b.y)**2+(a.z-b.z)**2]);
-  near.sort((p,q)=>p[1]-q[1]);for(let j=0;j<3&&j<near.length;j++){const b=near[j][0],kk=Math.min(a.id,b.id)+'-'+Math.max(a.id,b.id);if(!seen.has(kk)){seen.add(kk);links.push({source:a.id,target:b.id})}}}
- built=true;for(const k in Z)if(window.zoneOn(k))hub('zones',k,n=>n.zr,Z[k][0])}
-function hub(m,k,f,label){const pts=nodes.filter(n=>n.k==='n'&&f(n)===k&&n.y>-26);if(!pts.length)return;const c=pts.reduce((s,n)=>[s[0]+n.x,s[1]+n.y,s[2]+n.z],[0,0,0]).map(v=>v/pts.length);
-  const L=Math.hypot(...c)||1,d=c.map(v=>v/L),best=pts.reduce((p,n)=>n.x*d[0]+n.y*d[1]+n.z*d[2]>p.x*d[0]+p.y*d[1]+p.z*d[2]?n:p,pts[0]);
-  const h={id:m+'-'+k,x:best.x*1.02,y:best.y*1.02,z:best.z*1.02,k:'hub',m,reg:k,v:9,label};Object.assign(h,{fx:h.x,fy:h.y,fz:h.z});nodes.push(h);hubs.push(h)}
-let skey='';const ORD=['maths','physique','info','si','chimie','eco'];
-function subjSync(){const L=ORD.concat(((S&&S.subjects)||[]).map(x=>x.k)),key=L.map(k=>k+':'+SUBJ[k]).join(',');if(key===skey)return false;skey=key;
- const H=[L.filter((_,i)=>i%2===0),L.filter((_,i)=>i%2===1)];for(const n of nodes)if(n.k==='n'){const l=H[n.x<0?0:1];n.sr=l[Math.min(l.length-1,Math.floor(n.q*l.length))]}
- for(let i=nodes.length-1;i>=0;i--)if(nodes[i].k==='hub'&&nodes[i].m==='subj')nodes.splice(i,1);
- for(let i=hubs.length-1;i>=0;i--)if(hubs[i].m==='subj')hubs.splice(i,1);
- for(const k of L)hub('subj',k,n=>n.sr,SUBJ[k]);return true}
-const col=k=>Z[k]?zoneColors()[k]:(typeof colOf==='function'?colOf(k):'#888');
-const reg=n=>n.k==='hub'?n.reg:(mode==='subj'?n.sr:n.zr);
-const lift=h=>{if(typeof fitC==='function'){const v=fitC(h,7);if(v&&v[0]==='#')return v}const n=parseInt(String(h).slice(1),16);if(isNaN(n))return'#f2f2f7';let r=n>>16,g=n>>8&255,b=n&255;const L=()=>{const f=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};for(let i=0;i<12&&L()<.5;i++){r+=(255-r)*.18;g+=(255-g)*.18;b+=(255-b)*.18}return`rgb(${r|0},${g|0},${b|0})`};
-const hx=(h,a)=>{const n=parseInt(String(h).slice(1),16);return isNaN(n)?h:`rgba(${n>>16},${n>>8&255},${n&255},${a})`};
-const nodeCol=n=>{const r=reg(n),c=typeof fitC==='function'?fitC(col(r),3):col(r);return n.k==='hub'?c:hover&&hover!==r?hx(c,.35):hx(c,hover===r?1:.78)};
-const linkCol=l=>{const a=typeof l.source==='object'?l.source:nodes[l.source];const r=reg(a),c=typeof fitC==='function'?fitC(col(r),3):col(r);return hover===r?hx(c,.5):hx(c,.16)};
-function refresh(){if(G)G.nodeVisibility(n=>n.k!=='hub'||n.m===mode).nodeColor(nodeCol).linkColor(linkCol);if(lab)lab.innerHTML=hubs.filter(h=>h.m===mode).map(h=>`<div class="blb" data-id="${h.id}" style="color:${lift(col(h.reg))}"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${col(h.reg)};margin-right:6px;box-shadow:0 0 0 1px rgba(255,255,255,.35)"></span>${esc(h.label)}</div>`).join('')}
-function open(r){if(!r)return;if(mode==='zones')view=r;else{exSub=r;exCh='';view='res'}modal=null;render();const m=document.querySelector('.main');if(m)m.scrollTop=0}
-function size(){if(G&&host&&host.clientWidth)G.width(host.clientWidth).height(host.clientHeight)}
-function init(){gEl=document.createElement('div');gEl.style.cssText='position:absolute;inset:0';lab=document.createElement('div');lab.style.cssText='position:absolute;inset:0;pointer-events:none';host.append(gEl,lab);
- G=ForceGraph3D({controlType:'orbit',rendererConfig:{alpha:true,antialias:true,powerPreference:'low-power'}})(gEl)
-  .backgroundColor('rgba(0,0,0,0)').showNavInfo(false).graphData({nodes,links})
-  .nodeVal('v').nodeRelSize(1.25).nodeResolution(6).nodeOpacity(1).nodeLabel(()=>'').linkWidth(0).linkOpacity(1)
-  .cooldownTicks(0).enableNodeDrag(false)
-  .onNodeHover(n=>{const h=n?reg(n):'';if(h!==hover){hover=h;gEl.style.cursor=n?'pointer':'default';refresh()}})
-  .onNodeClick(n=>open(reg(n)));
- const ctl=G.controls();ctl.autoRotate=!reduce;ctl.autoRotateSpeed=1.1;ctl.enableDamping=true;ctl.enableZoom=false;ctl.enableRotate=false;ctl.enablePan=false;
- G.cameraPosition({x:-108,y:43,z:108},{x:0,y:-4,z:0});
- const cv=G.renderer().domElement;cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',()=>{refresh();G.refresh&&G.refresh()});
- new ResizeObserver(size).observe(host);
- (function tick(){if(host.isConnected&&host.parentNode!==park&&lab){for(const d of lab.children){const h=hubs.find(x=>x.id===d.dataset.id);if(!h)continue;const p=G.graph2ScreenCoords(h.x,h.y,h.z);d.style.transform=`translate(${p.x}px,${p.y}px) translate(-50%,-140%)`}}requestAnimationFrame(tick)})()}
-window.Brain={place(){const slot=document.getElementById('brainslot');
- if(!park){park=document.createElement('div');park.style.display='none';document.body.append(park)}
- if(!host){host=document.createElement('div');host.style.cssText='position:absolute;inset:0'}
- if(!slot){if(host.parentNode!==park){park.append(host);G&&G.pauseAnimation()}return}
- const m=slot.dataset.mode;slot.append(host);
- if(!G){if(state===0){state=1;host.innerHTML='<div class="mut" style="display:grid;place-items:center;height:100%">Chargement du cerveau…</div>';
-   lib().then(()=>{host.innerHTML='';if(!built)build();subjSync();mode=m;init();state=2;Brain.place()}).catch(()=>{state=3;host.innerHTML='<div class="mut" style="display:grid;place-items:center;height:100%">Le cerveau 3D n’a pas pu se charger.</div>'})}
-  return}
- if(subjSync())G.graphData({nodes,links:links.map(l=>({source:l.source.id??l.source,target:l.target.id??l.target}))});
- if(m!==mode){mode=m;hover=''}refresh();size();G.resumeAnimation()}};
-Brain.place()}
+window.Brain=window.Brain||{place(){}}
 </script>
 <script>
 /* Fond animé dessiné en 2D (pas de WebGL, donc pas d'écran noir) avec les 3 couleurs des Paramètres : Fond (le tissu), Plis (les bandes qui ondulent), Reflet (les halos). */
@@ -1919,5 +1855,5 @@ reduce.addEventListener?.('change',()=>{draw(performance.now());start()});
 fxApply();let n=0;const w=setInterval(()=>{n++;try{if(typeof S!=='undefined'&&S){clearInterval(w);fxApply()}}catch(e){}if(n>40)clearInterval(w)},250)}
 </script>
 
-<script src="js/avis.js?v=20261215232645"></script><script src="js/tour.js?v=20261215232645"></script><script src="js/glue.js?v=20261215232645"></script>
+<script src="lib/three.min.js"></script><script src="js/brain.js?v=20261215233319"></script><script src="js/avis.js?v=20261215233319"></script><script src="js/tour.js?v=20261215233319"></script><script src="js/glue.js?v=20261215233319"></script>
 </body></html>
