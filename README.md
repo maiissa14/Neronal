@@ -11,9 +11,10 @@ Planner est un espace de planning et de révisions qui se personnalise à la pre
 - **Tableau de bord** : un grand cerveau 3D qui donne accès à tes zones (Études, Perso, Pro), puis un second écran avec ta semaine et ce qu'il y a à faire aujourd'hui.
 - **Calendrier** : vues jour, semaine et mois, avec des éléments à répartir dans la journée par glisser-déposer.
 - **Études** : tes matières, tes chapitres, leur avancement, un planning de révisions et tes ressources (fichiers, liens, exercices).
-- **Flashcards** : création de cartes, générateur et mode révision.
+- **Flashcards** : création de cartes, import depuis un fichier texte ou un collage, générateur (avec l'IA, facultatif) et mode révision.
 - **Objectifs et tâches** : des objectifs reliés à tes matières, chapitres, fichiers et projets.
 - **Perso et Pro** : routines, projets et suivi en dehors des cours.
+- **Tes propres espaces** (Sport, Musique, Association…) : tu les crées avec quelques questions, et ils apparaissent dans le menu, le tableau de bord et le calendrier.
 - **Statistiques** pour suivre ta progression.
 - **Assistant IA** (facultatif, réservé aux personnes de 18 ans et plus) : il s'active avec ta propre clé Gemini gratuite.
 - **Avis** : une page pour laisser un commentaire, avec connexion Google.

@@ -10,6 +10,7 @@ const STEPS=[
  /* ---- Calendrier ---- */
  {sec:'Calendrier',v:'cal',sel:'.main .tabs',t:'Calendrier : cinq vues',x:'Jour, Semaine, Mois, Année et Échéances. Change de vue avec ces onglets.'},
  {sec:'Calendrier',v:'cal',click:{tx:'Semaine',in:'.main .tab'},sel:'.main .tabs ~ *',t:'La vue Semaine',x:'Tes séances, tes événements et tes routines, jour par jour. Touche un élément pour le modifier ou le déplacer.'},
+ {sec:'Calendrier',v:'cal',sel:'[data-a="caladd"]',t:'Ajouter depuis le calendrier',x:'Ajoute une tâche, un événement, une séance, un chapitre, une échéance, un objectif ou une routine pour le jour affiché. Touche aussi un créneau vide de la grille pour préremplir l’heure.'},
  {sec:'Calendrier',v:'cal',click:{tx:'Mois',in:'.main .tab'},sel:'.main .tabs ~ *',t:'La vue Mois',x:'Une vue d’ensemble du mois pour repérer les semaines chargées.'},
  {sec:'Calendrier',v:'cal',click:{tx:'Échéances',in:'.main .tab'},sel:'.main .tabs ~ *',t:'Les échéances',x:'Tes dates importantes : examens, rendus, concours. Tu peux en ajouter dans la page Objectifs.'},
  {sec:'Calendrier',v:'cal',click:{tx:'Jour',in:'.main .tab'},sel:'[data-a="calnav"][data-v="1"]',t:'Naviguer dans le temps',x:'Les flèches avancent ou reculent, et « Aujourd’hui » te ramène à la date du jour.'},
@@ -26,7 +27,7 @@ const STEPS=[
  {sec:'Planning',z:'etu',v:'study',sel:'[data-a="pause"]',opt:1,t:'Mettre en pause',x:'Une semaine de vacances ou de maladie : mets une période en pause, le planning s’adapte.'},
  {sec:'Planning',z:'etu',v:'js',sel:'.main h1',t:'Mes J',x:'Coche un cours ou un exercice : ses révisions espacées (J) apparaissent ici, pour savoir quand le revoir.'},
  /* ---- Flashcards ---- */
- {sec:'Flashcards',z:'etu',v:'anki',sel:'.main .tabs',t:'Flashcards',x:'Deux onglets : le Générateur (avec l’IA, si tu l’as connectée) et tes Flashcards à réviser.'},
+ {sec:'Flashcards',z:'etu',v:'anki',sel:'.main .tabs',t:'Flashcards',x:'Le Générateur (avec l’IA, si tu l’as connectée), Importer (depuis un fichier texte ou un collage, sans IA) et tes Flashcards à réviser.'},
  {sec:'Flashcards',z:'etu',v:'anki',ai:1,sel:{tx:'Comment ça marche'},opt:1,t:'Le générateur',x:'Choisis un chapitre, le générateur fabrique des cartes que tu importes dans tes flashcards.'},
  {sec:'Flashcards',z:'etu',v:'anki',click:{tx:'Flashcards',in:'.main .tab'},sel:'.main .tabs ~ *',t:'Réviser tes cartes',x:'Les cartes à revoir reviennent au bon moment. Note chaque carte selon ta facilité : la prochaine révision s’ajuste.'},
  /* ---- Exercices et ressources ---- */
@@ -53,6 +54,8 @@ const STEPS=[
  /* ---- Paramètres et sauvegarde ---- */
  {sec:'Paramètres et sauvegarde',v:'set',sel:{tx:'Apparence et planning'},t:'Apparence',x:'Clair ou sombre, couleur d’accent, couleur de fond, taille du texte, fond animé et cerveau 3D.'},
  {sec:'Paramètres et sauvegarde',v:'set',sel:{tx:'Couleurs des matières'},t:'Couleurs des matières',x:'Change la couleur de chaque matière : elle sert partout (calendrier, statistiques).'},
+ {sec:'Paramètres et sauvegarde',v:'set',sel:'[data-a="newspace"]',t:'Mes espaces',x:'Crée tes propres espaces (Sport, Musique, Association…) : ils apparaissent dans le menu, le tableau de bord et le calendrier.'},
+ {sec:'Paramètres et sauvegarde',v:'set',sel:'#approk',t:'Aperçu de l’apparence',x:'Les changements d’apparence s’affichent d’abord dans l’aperçu. Touche Appliquer pour les garder, Annuler pour les abandonner.'},
  {sec:'Paramètres et sauvegarde',v:'set',sel:{tx:'Catégories'},opt:1,t:'Catégories et priorités',x:'Tes catégories de tâches, tes priorités et tes rappels.'},
  {sec:'Paramètres et sauvegarde',v:'set',sel:{tx:'Sauvegarde'},t:'Exporter tes données',x:'Tes données restent dans ton navigateur. Exporte un fichier de temps en temps : c’est ta vraie sauvegarde. Tu peux le réimporter ici.'},
  {sec:'Paramètres et sauvegarde',v:'set',sel:{tx:'Points de restauration'},opt:1,t:'Points de restauration',x:'Une photo de ton espace à un instant donné, pour revenir en arrière après une erreur.'},

@@ -192,7 +192,12 @@ function build(q,redraw){
     for(const[n,c]of Object.entries(window.BGS))bw.append($h('button',{class:'sw',type:'button',style:'background:'+c[0]+';border:1.5px solid var(--ln)','aria-label':n,title:n,'aria-pressed':String(cur===n),onclick:()=>{setA('8.1c',n);redraw()}}));
     bw.append($h('input',{type:'color',value:/^#/.test(cur)?cur:'#101012',onchange:e=>{setA('8.1c',e.target.value);redraw()},title:'Fond libre'}));
     out.push($h('p',{class:'hint',style:'margin-top:12px'},'Couleur de fond'+(cur?' : '+(/^#/.test(cur)?'personnalisée':cur):' : par défaut')),bw);
-    if(!A['8.1'])A['8.1']='Sombre';return out}
+    if(!A['8.1'])A['8.1']='Sombre';
+    if(window.__prevHTML&&window.__prevApply){const pv=$h('div',{class:'obprev'});pv.innerHTML=window.__prevHTML();
+      const acc=A['8.1b'],th={'Sombre':'dark','Clair':'light','Suivre l’appareil':'auto'}[A['8.1']]||'dark';
+      setTimeout(()=>window.__prevApply({theme:th,accent:/^#/.test(acc||'')?acc:(window.ACCENTS[acc]||'#8e8e93'),bg:A['8.1c']||'',fx:{}},pv),0);
+      out.unshift($h('p',{class:'hint'},'Aperçu : rien n’est appliqué avant la fin du questionnaire.'),pv)}
+    return out}
   /* --- types spéciaux : niveau, filière, matières, types, programme --- */
   if(q.type==='level'){
     const grp=sitKey(),rel=CURSUS.filter(c=>c.g.includes(grp)),all=P.allCursus||!rel.length,list=all?CURSUS:rel;
