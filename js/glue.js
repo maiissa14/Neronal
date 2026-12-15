@@ -1,0 +1,271 @@
+/* Colle entre l'appli d'origine et les services statiques : sauvegarde complète, rappels d'export,
+   réglages IA, protection du stockage, accessibilité. Chargé après le script principal. */
+(function(){
+'use strict';
+const day=864e5;
+const fmtD=t=>t?new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'jamais';
+
+/* ---------- apparence : texte, contraste, IA cachée pour les mineurs ---------- */
+const _at=applyTheme;
+function mixHex(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const x=p(a),y=p(b);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+function lum(h){return[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(c=>c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)).reduce((a,c,i)=>a+c*[.2126,.7152,.0722][i],0)}
+function applyBg(r,s){const keys=['--bg','--bg2','--bg3','--glass'];
+  let b=s.bg;if(b&&window.BGS&&BGS[b]){s.theme=BGS[b][1];b=BGS[b][0]}
+  if(!/^#[0-9a-f]{6}$/i.test(b||'')){keys.forEach(k=>r.style.removeProperty(k));if(s.bgFx){delete (s.fx||{}).bg;delete (s.fx||{}).ink;s.bgFx=0;window.fxApply&&fxApply()}return}
+  const dark=lum(b)<.4;
+  if(!s.fx)s.fx={};const ink=dark?mixHex(b,'#ffffff',.85):mixHex(b,'#000000',.8);
+  if(s.fx.bg!==b||s.fx.ink!==ink||!s.bgFx){s.fx.bg=b;s.fx.ink=ink;s.bgFx=1;window.fxApply&&fxApply()}r.setAttribute('data-theme',dark?'dark':'light');
+  const up=dark?'#ffffff':'#000000';
+  r.style.setProperty('--bg',b);r.style.setProperty('--bg2',dark?mixHex(b,up,.06):mixHex(b,'#ffffff',.55));
+  r.style.setProperty('--bg3',mixHex(b,up,dark?.12:.07));
+  r.style.setProperty('--glass',dark?mixHex(b,'#ffffff',.08)+'b8':mixHex(b,'#ffffff',.4)+'b8')}
+window.__applyBg=applyBg;
+applyTheme=function(){_at();const r=document.documentElement,s=S.set||{};
+  applyBg(r,s);
+  r.classList.toggle('big',s.textSize==='big');r.classList.toggle('hc',!!s.contrast);
+  r.classList.toggle('noai',!window.aiVisible());r.classList.toggle('nobrain',s.brain3d===false)};
+const st=document.createElement('style');st.textContent=`
+html.big{zoom:1.12}
+html.hc .mut,html.hc .tiny,html.hc .sub,html.hc .sm{color:var(--fg)!important;opacity:1!important}
+html.nobrain #brainslot{display:none}
+html.hc{--line:rgba(128,128,128,.55)}
+html.noai [data-acc="conv"],html.noai .tabs button[onclick*="'gen'"],html.noai [data-a="aibilan"]{display:none!important}
+.lk-card input[type=password],.lk-card input[type=text]{width:100%;padding:9px 11px}
+`;document.head.append(st);
+
+/* ---------- sauvegarde complète (état + fichiers) ---------- */
+window.doExport=async function(){
+  try{const o=await buildBackup();const json=JSON.stringify(o);
+    await (await appSvc.use('downloads')).save({filename:'espace-revisions-'+TODAY()+'.json',data:json});
+    markExport();toast('Sauvegarde téléchargée. Garde le fichier en lieu sûr.');if(view==='set'||view==='dash')render()}
+  catch(e){toast('Export impossible : '+(e.message||'erreur'))}};
+ACT.doimport=function(){
+  const f=($('#impf')||{}).files&&$('#impf').files[0];
+  const go=async txt=>{try{const o=JSON.parse(txt);let state;
+    if(o&&o.app==='espace-revisions'){if(!await confirmDlg('Remplacer tes données actuelles ?','Le planning, les fichiers et les réglages actuels seront remplacés par ceux de la sauvegarde.','Remplacer'))return;state=await restoreBackup(o)}
+    else if(o&&o.set&&o.cs)state=o;else throw 0;
+    window.__reloadState(state);toast('Sauvegarde importée')}catch(e){toast('Fichier invalide')}};
+  if(f){const r=new FileReader();r.onload=()=>go(r.result);r.readAsText(f)}else go(($('#impt')||{}).value||'')};
+
+/* ---------- rappel d'export ---------- */
+function exportDue(){const n=(S.set||{}).backupEvery;if(!n)return false;
+  const last=lastExport()||((getProfile()||{}).created||0);return Date.now()-last>n*day}
+const dash0=VIEWS.dash;
+VIEWS.dash=function(){
+  const ban=exportDue()?`<div class="banner"><b>Pense à sauvegarder :</b> dernière sauvegarde ${esc(fmtD(lastExport()))}. Tes données sont seulement dans ce navigateur. <button class="btn sm" data-a="export">Exporter ma sauvegarde</button></div>`:'';
+  return ban+dash0()};
+
+/* ---------- carte Paramètres : données, IA ---------- */
+const set0=VIEWS.set;
+VIEWS.set=function(){
+  const ai=aiVisible(),on=aiAvailable();
+  const aiCard=ai?`<div class="card lk-card"><h2>IA (Gemini)</h2>
+   <div class="sm mut">${on?'Connectée. Modèle : '+esc(geminiModel())+'. Les textes envoyés partent directement vers Google avec ta clé ; sur l’offre gratuite Google peut les utiliser pour améliorer ses produits. N’envoie rien de sensible.':'Non connectée. L’IA est facultative : l’appli fonctionne entièrement sans elle.'}</div>
+   <ol class="sm mut" style="padding-left:20px"><li>Ouvre <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--ac-t)">aistudio.google.com/apikey</a> et connecte-toi avec Google.</li><li>Clique sur « Créer une clé API », copie-la.</li><li>Colle-la ci-dessous. Réservé aux 18 ans et plus.</li></ol>
+   <label class="row" style="gap:8px;font-size:14px;margin:6px 0"><input type="checkbox" id="kcons" ${(getProfile()||{}).aiConsent?'checked':''} style="width:20px;height:20px">Je comprends que l’offre gratuite de Google peut utiliser mes textes pour améliorer ses produits et que des personnes peuvent les lire.</label>
+   <input type="password" id="kin" placeholder="${on?'Clé enregistrée (colle une nouvelle clé pour la remplacer)':'Colle ta clé Gemini'}" autocomplete="off">
+   <div class="row" style="margin-top:8px"><button class="btn pri" data-a="keysave">Tester et enregistrer</button>${on?'<button class="btn" data-a="keydel">Supprimer ma clé</button>':''}</div>
+   <div id="kmsg" class="tiny" style="margin-top:6px"></div>
+   <div class="tiny">Ne partage pas ta clé et efface-la si tu utilises un ordinateur partagé.</div></div>`:'';
+  const persisted=AppStorage.persisted;
+  return set0()+`<div class="card" id="tourcard"><h2>Visite guidée</h2><div class="tiny">Un tour de toutes les pages, étape par étape. Tu peux tout revoir ou reprendre à une rubrique.</div><div class="row" style="margin-top:8px"><button class="btn pri" data-a="tour" data-s="">Tout revoir</button>${(window.TOUR_SECTIONS||[]).map(s=>`<button class="btn sm" data-a="tour" data-s="${s}">${s}</button>`).join('')}</div></div><div class="card" id="mydata"><h2>Mes données et leur sécurité</h2>
+   <div class="sm">Dernière sauvegarde exportée : <b>${esc(fmtD(lastExport()))}</b>.</div>
+   <div class="sm mut" style="margin-top:6px">Tout est gardé dans ton navigateur (réponses, planning, fichiers, clé). Tu retrouves tout en revenant avec le même navigateur sur le même appareil. Tu perds tout si tu vides les données du site, si tu changes d’appareil ou de navigateur, ou si <b>Safari sur iPhone</b> efface un site peu visité. Le fichier de sauvegarde est ta vraie protection : exporte-le régulièrement.</div>
+   <div class="sm" style="margin-top:6px">Protection du stockage demandée au navigateur : <b>${persisted===true?'accordée':persisted===false?'non accordée (exporte souvent)':'inconnue'}</b>.</div>
+   <div class="row" style="margin-top:8px"><button class="btn pri" data-a="export">Exporter ma sauvegarde</button><button class="btn" data-a="importbox">Importer une sauvegarde</button></div>
+   <div class="row" style="margin-top:8px"><label class="row" style="gap:8px;font-size:14px">Rappel d’export <select data-c="bkev" style="padding:6px"><option value="7" ${S.set.backupEvery===7?'selected':''}>chaque semaine</option><option value="30" ${S.set.backupEvery===30?'selected':''}>chaque mois</option><option value="0" ${!S.set.backupEvery?'selected':''}>jamais</option></select></label></div></div>
+  ${aiCard}
+  <div class="card"><h2>Questionnaire et effacement</h2><div class="row"><button class="btn" data-a="redoq">Refaire le questionnaire</button><button class="btn bad" data-a="wipeall">Effacer toutes mes données sur cet appareil</button></div><div class="tiny" style="margin-top:6px">Refaire le questionnaire remplace ton planning actuel. Exporte une sauvegarde avant.</div></div>`};
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.c==='bkev')mut(()=>{S.set.backupEvery=+el.value},'Rappel d’export')});
+ACT.keysave=async function(){
+  const m=$('#kmsg'),k=($('#kin')||{}).value.trim(),cons=($('#kcons')||{}).checked;
+  if(!cons){m.textContent='Coche d’abord la case de compréhension.';return}
+  if(!k){m.textContent='Colle ta clé.';return}
+  m.textContent='Test en cours…';
+  try{const model=await geminiTest(k);geminiSetKey(k);geminiSetModel(model);const p=getProfile()||{};p.aiConsent=Date.now();setProfile(p);toast('IA connectée');render()}
+  catch(e){m.textContent='Échec : '+(e.message||'clé refusée')}};
+ACT.keydel=function(){geminiSetKey('');const p=getProfile()||{};delete p.aiConsent;setProfile(p);SAMPLE=null;toast('Clé supprimée');render()};
+ACT.redoq=async function(){
+  if(!await confirmDlg('Refaire le questionnaire ?','Ton planning, tes cases cochées et tes fichiers seront remplacés. Exporte une sauvegarde avant si tu veux pouvoir revenir en arrière.','Refaire'))return;
+  await wipe(false)};
+ACT.wipeall=async function(){
+  if(!await confirmDlg('Tout effacer sur cet appareil ?','Réponses, planning, fichiers et clé seront supprimés de ce navigateur. Cette action est définitive : exporte une sauvegarde avant.','Tout effacer'))return;
+  await wipe(true)};
+async function wipe(all){
+  try{await AppFiles.clear()}catch(e){}
+  for(const k of Object.keys(localStorage))if(k.startsWith('espace_')){if(!all&&(k==='espace_gemini_key'||k==='espace_gemini_model'||k==='espace_last_export'))continue;localStorage.removeItem(k)}
+  try{sessionStorage.clear()}catch(e){}
+  location.reload()}
+
+/* ---------- appels depuis le questionnaire ---------- */
+window.__applyAI=function(o){
+  window.__mutState(()=>{
+    S.instr.push({id:uid(),t:'Ton '+o.tone+', réponses '+o.len+'s, '+(o.vous==='Vous'?'vouvoiement':'tutoiement')+'.'});
+    if(o.know)S.mem.push({id:uid(),t:o.know})},'Style de l’assistant')};
+window.__aiProgram=async function(){
+  const p=getProfile()||{},sm=await appSvc.use('sample');if(!sm)return;
+  const A=p.A||{},lvl=A['2.1']||'',empty=S.subjects.filter(x=>!S.custom.some(c=>c.s===x.k));
+  for(const sj of empty){
+    try{const r=await sm.json('Propose la liste des chapitres du programme de la matière « '+sj.name+' », niveau « '+lvl+' » ('+(A['1.5']||'France')+'). Titres courts, dans l’ordre du programme, 8 à 25 titres. Réponds uniquement en JSON : {"chapters":["titre", ...]}');
+      const L=(r.chapters||[]).map(x=>String(x).slice(0,120)).slice(0,30);
+      window.__mutState(()=>{const si=S.subjects.indexOf(sj);L.forEach((t,n)=>{const id='C'+(si+1)+'_'+(n+1)+'_'+uid().slice(0,3);S.custom.push({id,s:sj.k,n:n+1,t,o:'',th:'',res:[],custom:1,ord:si*1000+n,goals:[(S.goals[0]||{}).id],code:(sj.name[0]||'?').toUpperCase()+(n+1)});S.cs[id]={s:sj.k}})},'Programme proposé par l’IA')}
+    catch(e){}}
+  window.__mutState(()=>{window.SCHEDULE(S,A,!!((A['3.2']||{}).date))},'Planning')};
+window.__afterOnboarding=function(again){AppStorage.ask().then(()=>{if(view==='set')render()});setTimeout(()=>{try{render()}catch(e){}if(!again&&!(getProfile()||{}).tourDone)setTimeout(()=>window.startTour&&startTour(),400)},50)};
+ACT.tour=function(el){const s=el&&el.dataset?el.dataset.s:'';setTimeout(()=>startTour(s||undefined),100)};
+
+
+/* ---------- Objectifs liés : matières, chapitres, fichiers, tâches, projets, échéances ---------- */
+const goals0=VIEWS.goals;
+VIEWS.goals=function(){
+  const html=goals0();const g=S.goals.find(x=>x.id===(tab.goals||{}).g)||S.goals[0];if(!g)return html;
+  const ids=allIds().filter(id=>goalsOf(id).includes(g.id));
+  const chFiles=ids.filter(id=>(S.files&&S.files[id]||[]).length);
+  const k='goal:'+g.id,nT=S.tasks.filter(x=>x.goal===g.id).length,nD=S.deadlines.filter(x=>x.goal===g.id).length;
+  const card=`<div class="card" style="margin-top:12px"><div class="row"><h2 class="grow" style="margin:0">Relier à cet objectif</h2><button class="btn pri" data-a="lkopen" data-id="${esc(g.id)}">Choisir ce qui est relié</button></div>
+   <div class="sm mut" style="margin-top:6px">${ids.length} chapitre(s) · ${nT} tâche(s) ou projet(s) · ${nD} échéance(s) · ${(S.files&&S.files[k]||[]).length+chFiles.reduce((a,id)=>a+S.files[id].length,0)} fichier(s). Choisis une matière entière, des chapitres, des tâches, des projets ou des échéances.</div>
+   <h3 style="margin-top:12px">Fichiers de l’objectif</h3>${media(k)||'<div class="mut sm">Aucun fichier pour l’instant.</div>'}${addM(k,'+ Fichier, photo ou vidéo')}
+   ${chFiles.length?`<h3 style="margin-top:12px">Fichiers des chapitres reliés</h3>${chFiles.map(id=>`<div class="sm"><b>${esc(chCode(id)+' '+chTitle(id))}</b> : ${S.files[id].map(f=>/^(\/_blob\/|https:\/\/)/.test(f.u||'')?`<a href="${esc(f.u)}" target="_blank" rel="noopener" style="color:var(--ac-t)">${esc(f.n)}</a>`:esc(f.n)).join(', ')}</div>`).join('')}`:''}</div>`;
+  const i=html.lastIndexOf('</div>');return i>0?html.slice(0,i)+card+html.slice(i):html+card};
+ACT.lkopen=function(el){linkDlg(el.dataset.id)};
+function linkDlg(gid){
+  const g=S.goals.find(x=>x.id===gid);if(!g)return;
+  const d=dlg('<div id="lkb"></div>');d.style.width='min(640px,96vw)';const body=d.querySelector('#lkb');let q='',open=new Set();
+  const on=id=>goalsOf(id).includes(gid);
+  const setCh=(list,v)=>mut(()=>{for(const id of list){const x=cst(id),cur=goalsOf(id).slice();x.g=v?[...new Set([...cur,gid])]:cur.filter(z=>z!==gid)}},'Objectif relié');
+  const draw=()=>{
+    const all=allIds();
+    body.innerHTML=`<h2 style="margin-top:0">Relier à « ${esc(g.name)} »</h2>
+    <h3>Matières entières</h3>${S.subjects.map(s=>{const l=all.filter(id=>chSubjKey(id)===s.k),n=l.filter(on).length;return`<label class="row" style="gap:8px;margin:4px 0"><input type="checkbox" data-k="subj" data-id="${s.k}" ${l.length&&n===l.length?'checked':''} ${l.length?'':'disabled'} style="width:20px;height:20px"><span class="dot" style="background:${colOf(s.k)}"></span><span class="grow">${esc(s.name)}</span><span class="tag">${n}/${l.length}</span></label>`}).join('')||'<div class="mut sm">Aucune matière.</div>'}
+    <h3>Chapitres</h3><input type="text" id="lkq" placeholder="Rechercher un chapitre" value="${esc(q)}" style="width:100%;padding:8px">
+    ${S.subjects.map(s=>{const l=all.filter(id=>chSubjKey(id)===s.k).filter(id=>!q||(chCode(id)+' '+chTitle(id)).toLowerCase().includes(q.toLowerCase()));if(!l.length)return'';
+      return`<details ${open.has(s.k)||q?'open':''} data-s="${s.k}"><summary>${esc(s.name)} <span class="tag">${l.filter(on).length}/${l.length}</span></summary>${l.slice(0,300).map(id=>`<label class="row" style="gap:8px;margin:3px 0"><input type="checkbox" data-k="ch" data-id="${esc(id)}" ${on(id)?'checked':''} style="width:18px;height:18px"><span class="grow sm">${esc(chCode(id)+' '+chTitle(id))}</span></label>`).join('')}</details>`}).join('')}
+    <h3>Tâches et projets</h3>${S.tasks.filter(x=>!(x.rec&&x.rec.f)).slice(0,200).map(x=>`<label class="row" style="gap:8px;margin:3px 0"><input type="checkbox" data-k="task" data-id="${x.id}" ${x.goal===gid?'checked':''} style="width:18px;height:18px"><span class="grow sm">${esc(x.t)}</span><span class="tag">${esc(x.cat||'')}</span></label>`).join('')||'<div class="mut sm">Aucune tâche. Crée-en dans Tâches, puis reviens ici.</div>'}
+    <h3>Échéances</h3>${S.deadlines.map(x=>`<label class="row" style="gap:8px;margin:3px 0"><input type="checkbox" data-k="dl" data-id="${x.id}" ${x.goal===gid?'checked':''} style="width:18px;height:18px"><span class="grow sm">${esc(x.t)}</span><span class="tag">${x.date?fmt(x.date):'sans date'}</span></label>`).join('')||'<div class="mut sm">Aucune échéance.</div>'}`};
+  body.addEventListener('change',e=>{const el=e.target,k=el.dataset.k,id=el.dataset.id;if(!k)return;
+    const keep=d.scrollTop;
+    if(k==='subj'){setCh(allIds().filter(c=>chSubjKey(c)===id),el.checked)}
+    else if(k==='ch')setCh([id],el.checked);
+    else if(k==='task')mut(()=>{const t=S.tasks.find(x=>x.id===id);if(t)t.goal=el.checked?gid:''},'Tâche reliée');
+    else if(k==='dl')mut(()=>{const t=S.deadlines.find(x=>x.id===id);if(t)t.goal=el.checked?gid:''},'Échéance reliée');
+    draw();d.scrollTop=keep});
+  body.addEventListener('input',e=>{if(e.target.id==='lkq'){q=e.target.value;const p=e.target.selectionStart;draw();const n=body.querySelector('#lkq');n.focus();n.setSelectionRange(p,p)}});
+  body.addEventListener('toggle',e=>{const s=e.target.dataset&&e.target.dataset.s;if(s)e.target.open?open.add(s):open.delete(s)},true);
+  draw()}
+
+
+/* ---------- Avis (sans serveur) : lien GitHub Discussions + rappel poli ---------- */
+const AVIS_URL='https://github.com/maiissa14/Planner/discussions/categories/livre-d-or',AVIS_K='espace_avis';
+const avis=()=>{try{return JSON.parse(localStorage.getItem(AVIS_K)||'{}')}catch(e){return{}}};
+function avisDue(){const a=avis(),p=getProfile()||{};if(!p.created||((p.A||{})['1.2']==='Moins de 15 ans'))return false;
+  if(a.s==='done'||a.s==='never'||(a.n||0)>=2)return false;
+  if(Date.now()-p.created<day)return false;return !a.until||Date.now()>a.until}
+const dash2=VIEWS.dash;
+VIEWS.dash=function(){const ban=avisDue()?`<div class="banner"><b>Ton avis compte.</b> Si l’appli t’aide, dis-nous ce que tu en penses et ce qui manque. C’est facultatif. Les avis sont publics. <span class="tiny">${window.avisEnabled&&avisEnabled()?'Sur la page Avis (compte Google) ou sur GitHub (compte GitHub).':'Sur GitHub, avec ton compte GitHub.'}</span> ${window.avisEnabled&&avisEnabled()?'<button class="btn sm pri" data-a="avisgo">Page Avis</button> ':''}<a href="${AVIS_URL}" target="_blank" rel="noopener" class="btn sm" data-a="avisdone">Sur GitHub</a> <button class="btn sm" data-a="avislater">Plus tard</button> <button class="btn sm" data-a="avisno">Non merci</button></div>`:'';return ban+dash2()};
+ACT.avisgo=function(){ACT.avisdone();__setView('avis')};
+ACT.avisdone=function(){localStorage.setItem(AVIS_K,JSON.stringify(Object.assign(avis(),{s:'done'})));setTimeout(render,200)};
+ACT.avislater=function(){const a=avis();a.n=(a.n||0)+1;a.until=Date.now()+14*day;localStorage.setItem(AVIS_K,JSON.stringify(a));render()};
+ACT.avisno=function(){localStorage.setItem(AVIS_K,JSON.stringify(Object.assign(avis(),{s:'never'})));render()};
+const set2=VIEWS.set;
+VIEWS.set=function(){return set2()+((((getProfile()||{}).A||{})['1.2']!=='Moins de 15 ans')?`<div class="card"><h2>Donner mon avis</h2><div class="sm mut">Une idée, un problème, un merci ? Écris-le dans le livre d’or public sur GitHub (compte GitHub nécessaire). Ton avis sera visible par tout le monde et lié à ton compte GitHub.</div><div class="row" style="margin-top:8px">${window.avisEnabled&&avisEnabled()?'<button class="btn pri" data-a="avisgo">Écrire sur la page Avis (Google)</button>':''}<a class="btn pri" href="${AVIS_URL}" target="_blank" rel="noopener">Donner mon avis</a></div></div>`:'')};
+
+/* ---------- Google Drive (facultatif) ---------- */
+const _persist=persist;persist=function(){_persist();driveSchedule()};
+const set1=VIEWS.set;
+VIEWS.set=function(){
+  let card='';
+  if(driveEnabled()){window.driveWarm&&driveWarm();const lk=driveLinked(),rd=driveReady();
+   card=`<div class="card" id="drvcard"><h2>Sauvegarde automatique Google Drive</h2>
+   <div class="sm mut">Facultatif. Une copie de tes données (envoyée en HTTPS) est gardée dans un dossier privé de ton Google Drive, réservé à cette appli : elle ne voit aucun autre fichier de ton Drive. Pratique si tu vides ton navigateur ou changes d’appareil. Aucun serveur de notre côté : tes données vont de ton navigateur vers ton propre Drive. Tu peux retirer l’accès à tout moment dans ton compte Google.</div>
+   <div class="sm" style="margin-top:6px">État : <b id="drvst">${lk?(rd?(window.__driveStatus||'connecté'):'connecté, en pause : reconnecte-toi pour reprendre'):'non connecté'}</b>${lk&&driveMeta().last?' · dernière sauvegarde '+esc(new Date(driveMeta().last).toLocaleString('fr-FR')):''}</div>
+   <div class="row" style="margin-top:8px">${lk?`<button class="btn pri" data-a="drvnow">${rd?'Sauvegarder maintenant':'Se reconnecter'}</button><button class="btn" data-a="drvunlink">Déconnecter</button>`:'<button class="btn pri" data-a="drvlink">Se connecter avec Google</button>'}</div>
+   <div class="tiny" style="margin-top:6px">L’accès Google dure 1 heure : après une pause, un clic sur « Se reconnecter » reprend la sauvegarde. Garde aussi un export de fichier.</div></div>`}
+  return set1()+card};
+window.driveWarm&&driveEnabled()&&0;
+ACT.drvlink=async function(){
+  const m=document.getElementById('drvst');if(m)m.textContent='Connexion…';
+  try{const r=await driveLink();
+    if(r.remote){const when=r.remote.date?new Date(r.remote.date).toLocaleString('fr-FR'):'date inconnue';
+      if(await confirmDlg('Une sauvegarde existe déjà dans ton Drive','Sauvegarde du '+when+'. La restaurer remplace tes données actuelles sur cet appareil. Sinon, la sauvegarde actuelle de cet appareil remplacera celle du Drive.','Restaurer celle du Drive')){driveRestoreApply(r.remote);return}
+      await drivePush()}
+    toast('Google Drive connecté');render()}
+  catch(e){toast(e.message||'Connexion impossible');try{render()}catch(_){}}};
+ACT.drvnow=async function(){try{if(!driveReady())await driveSignIn(true);await drivePush();render()}catch(e){toast(e.message)}};
+ACT.drvunlink=function(){driveUnlink();toast('Google Drive déconnecté (ta copie reste dans le Drive)');render()};
+const dash1=VIEWS.dash;
+VIEWS.dash=function(){const ban=(driveEnabled()&&driveLinked()&&!driveReady())?`<div class="banner">Sauvegarde Google Drive en pause. <button class="btn sm" data-a="drvnow">Reprendre</button></div>`:'';return ban+dash1()};
+})();
+
+/* ---------- couleur de fond (Paramètres) ---------- */
+ACT.setbg=function(el){mut(()=>{S.set.bg=el.dataset.v||'';applyTheme()},'Fond modifié');render()};
+ACT.bgc=function(el){mut(()=>{S.set.bg=el.value;applyTheme()},'Fond modifié')};
+
+/* ---------- tableau de bord : un grand carré à pages (cerveau, aujourd'hui, semaine) ---------- */
+(function(){
+let page=0;
+const _d=VIEWS.dash;
+VIEWS.dash=function(){
+  const t=document.createElement('template');t.innerHTML=_d();
+  const hero=t.content.querySelector('.hero.hb'),dash=t.content.querySelector('.dash');
+  if(!hero||!dash)return _d();
+  const cards=[...dash.children];
+  const find=re=>cards.find(c=>re.test((c.querySelector('h2')||{}).textContent||''));
+  const today=find(/^À faire aujourd/),week=find(/^Cette semaine/);
+  const pages=[['Bonjour',hero]];
+  const rest=[week,today,...cards.filter(c=>c!==today&&c!==week)].filter(Boolean);
+  if(rest.length){const box=document.createElement('div');box.className='dsuite';rest.forEach(c=>box.append(c));pages.push(['Cette semaine et à faire aujourd’hui',box])}
+  if(page>=pages.length)page=0;
+  const pg=document.createElement('div');pg.className='dpager';pg.id='dpager';pg.setAttribute('role','region');pg.setAttribute('aria-roledescription','carrousel');pg.setAttribute('aria-label','Tableau de bord');
+  const tr=document.createElement('div');tr.className='dtrack';tr.style.transform='translateX(-'+page*100+'%)';
+  pages.forEach(([n,el],i)=>{const s=document.createElement('section');s.className='dpage';s.setAttribute('aria-label',n);s.setAttribute('aria-hidden',i===page?'false':'true');if(i)el.removeAttribute('style');s.append(el);tr.append(s)});
+  pg.append(tr);
+  const nav=document.createElement('div');nav.className='dnav';
+  nav.innerHTML='<button type="button" class="dbtn dprev" data-a="dgo" data-v="-1" aria-label="Page précédente"'+(page?'':' hidden')+'>‹</button><span class="ddots">'+pages.map((p,i)=>'<button type="button" data-a="dpage" data-v="'+i+'" aria-label="'+p[0].replace(/"/g,'')+'" aria-current="'+(i===page)+'"></button>').join('')+'</span><button type="button" class="dbtn dnext" data-a="dgo" data-v="1" aria-label="Page suivante"'+(page<pages.length-1?'':' hidden')+'>›</button>';
+  pg.append(nav);
+  const out=document.createElement('div');while(t.content.firstChild){const n=t.content.firstChild;if(n===hero||n===dash){n.remove();continue}out.append(n)}
+  return out.innerHTML+pg.outerHTML};
+function go(i){const p=document.getElementById('dpager');if(!p)return;const n=p.querySelectorAll('.dpage').length;i=Math.max(0,Math.min(n-1,i));page=i;
+  p.querySelector('.dtrack').style.transform='translateX(-'+i*100+'%)';
+  p.querySelectorAll('.dpage').forEach((s,k)=>s.setAttribute('aria-hidden',k===i?'false':'true'));
+  p.querySelectorAll('.ddots button').forEach((b,k)=>b.setAttribute('aria-current',k===i));
+  p.querySelector('.dprev').hidden=i===0;p.querySelector('.dnext').hidden=i===n-1}
+window.__dashGo=go;
+ACT.dgo=function(el){go(page+(+el.dataset.v))};
+ACT.dpage=function(el){go(+el.dataset.v)};
+/* glisser horizontalement dans le carré */
+let g=null;
+document.addEventListener('pointerdown',e=>{const p=e.target.closest&&e.target.closest('#dpager');if(!p||e.button>0||e.target.closest('input,textarea,select,summary'))return;g={x:e.clientX,y:e.clientY,done:0}},true);
+document.addEventListener('pointermove',e=>{if(!g||g.done)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.6){g.done=1;window.__dMoved=1;go(page+(dx<0?1:-1))}},true);
+document.addEventListener('pointerup',()=>{g=null;setTimeout(()=>{window.__dMoved=0},0)},true);
+document.addEventListener('click',e=>{if(window.__dMoved&&e.target.closest&&e.target.closest('#dpager')){e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener('keydown',e=>{const p=document.getElementById('dpager');if(!p||!p.contains(document.activeElement)||document.activeElement.matches('input,textarea,select'))return;
+  if(e.key==='ArrowRight'){go(page+1);e.preventDefault()}else if(e.key==='ArrowLeft'){go(page-1);e.preventDefault()}});
+const st=document.createElement('style');st.textContent=`
+.dpager{position:relative;overflow:hidden;border-radius:22px;border:.5px solid var(--line);background:var(--bg2);height:clamp(420px,calc(100vh - 64px),760px);margin-bottom:16px}
+.dtrack{display:flex;height:100%;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.dpage{flex:0 0 100%;min-width:0;height:100%;overflow:auto;padding:0 0 64px}
+.dsuite>.card{margin:0!important;border:0!important;background:none!important;box-shadow:none!important;padding:24px 28px!important;border-radius:0!important}
+.dpage>.hero.hb{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;margin:0!important;height:100%!important;box-sizing:border-box;display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;justify-content:flex-start;padding:24px 28px!important}
+.dpage .hero.hb #brainslot{width:100%!important;align-self:stretch;flex:1 1 0;height:auto!important;min-height:240px;max-height:none;margin:6px 0!important}.dsuite{display:flex;flex-direction:column;gap:12px;padding:12px 0}.dsuite>.card{border-top:.5px solid var(--line)!important}.dsuite>.card:first-child{border-top:0!important}.dpage .hero.hb .zbtn{justify-content:center}
+.dpage .hero.hb .zbtn{margin-top:4px;flex:none}.dpage .hero.hb>div:first-child{flex:none!important}
+.dnav{position:absolute;left:0;right:0;bottom:12px;display:flex;align-items:center;justify-content:center;gap:12px;pointer-events:none}
+.dnav>*{pointer-events:auto}
+.dbtn{width:44px;height:44px;border-radius:22px;border:.5px solid var(--line);background:var(--bg3);color:var(--fg);font-size:22px;line-height:1;cursor:pointer;padding:0}
+.dbtn[hidden]{display:inline-block;visibility:hidden}
+.dbtn:focus-visible,.ddots button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.ddots{display:flex;gap:4px}.ddots button{width:28px;height:28px;border:0;background:none;padding:0;cursor:pointer;position:relative}
+.ddots button::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--fg3);opacity:.5;transition:all .25s}
+.ddots button[aria-current=true]::after{background:var(--fg);opacity:1;width:20px;margin-left:-10px;border-radius:4px}
+@media(max-width:640px){.dpager{height:clamp(420px,calc(100dvh - 150px),720px)}.dsuite>.card,.dpage>.hero.hb{padding:18px!important}}
+@media(prefers-reduced-motion:reduce){.dtrack,.ddots button::after{transition:none}}
+`;document.head.append(st);
+})();
+(function(){const s=document.createElement('style');s.textContent=`.dayflex{display:flex;gap:16px;align-items:flex-start}.dayg{flex:1;min-width:0}
+.daylist{width:min(320px,32vw);flex:none;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;margin:0!important}
+.daylist.dragging{overflow:visible;z-index:50}
+@media(max-width:800px){.dayflex{flex-direction:column-reverse}.daylist{width:auto;position:static;max-height:none;align-self:stretch}}
+`;document.head.append(s)})();
+window.__start();
+
+/* la semaine suit la hauteur de la fenêtre */
+(function(){let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{try{const c=(tab||{}).cal;if(__getView()==='cal'&&c&&c.mode==='week'){const hp=Math.max(26,Math.min(48,Math.floor((innerHeight-340)/16)));if(hp!==window.__calHP)render()}}catch(e){}},200)})})();
