@@ -1,6 +1,6 @@
 # Licences et origine des éléments
 
-Application créée par maiissa14 (https://github.com/maiissa14).
+Application créée par maiissa14 (https://github.com/maiissa14), © 2026, tous droits réservés (voir LICENSE). Les éléments tiers ci-dessous gardent leurs propres licences.
 
 Cette application est statique : aucun serveur, aucune bibliothèque chargée depuis Internet. Les bibliothèques ci-dessous sont copiées dans `lib/` et leurs licences dans `lib/licenses/`.
 

@@ -35,4 +35,4 @@ Planner est un espace de planning et de révisions qui se personnalise à la pre
 
 ## Licence et crédits
 
-Créé par [maiissa14](https://github.com/maiissa14). Les bibliothèques tierces incluses et leurs licences sont listées dans [LICENSES.md](LICENSES.md).
+© 2026 [maiissa14](https://github.com/maiissa14). Tous droits réservés : l'application est gratuite à utiliser, mais le code et le contenu ne peuvent pas être copiés, modifiés ni redistribués sans autorisation écrite (voir [LICENSE](LICENSE)). Les bibliothèques tierces incluses gardent leurs propres licences libres, listées dans [LICENSES.md](LICENSES.md).

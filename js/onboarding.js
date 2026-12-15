@@ -265,6 +265,16 @@ function finalizeSubjects(){
 
 /* ---------- écrans ---------- */
 function shell(...kids){root.replaceChildren($h('div',{class:'w'},...kids));root.scrollTop=0}
+function storageChoice(){
+  const pick=v=>{P.storage=v;try{localStorage.setItem('espace_storage',v)}catch(e){}save();welcome()};
+  const on=window.driveEnabled&&window.driveEnabled();
+  shell($h('h1',{},'Bienvenue dans ton espace de révisions'),
+   $h('p',{},'Première question : comment veux-tu garder tes données ?'),
+   $h('div',{class:'modes'},
+     $h('button',{class:'mode',onclick:()=>pick('local')},$h('b',{},'Sans sauvegarde'),$h('span',{},'Tout reste dans ton navigateur, sur cet appareil. Si tu vides l’historique ou les données du site, tout est effacé. Tu peux exporter un fichier à la main quand tu veux.')),
+     $h('button',{class:'mode pri',onclick:()=>pick('drive')},$h('b',{},'Avec sauvegarde Google Drive'),$h('span',{},on?'Une copie privée est gardée dans ton Drive : tu retrouves tout après avoir vidé ton navigateur ou sur un autre appareil. Tu choisiras à la fin du questionnaire de te connecter ou non.':'La connexion Google arrive bientôt sur ce site : tu pourras la faire plus tard, en attendant tout reste sur cet appareil.'))),
+   $h('p',{class:'mu',style:'margin-top:14px'},'Dans les deux cas, tu peux changer d’avis plus tard dans « Mon compte » ou dans Paramètres. La sauvegarde Google est proposée à partir de 15 ans.'),
+   $h('p',{class:'mu'},$h('a',{href:'confidentialite.html',target:'_blank'},'Confidentialité')))}
 function welcome(){
   shell($h('h1',{},'Ton espace de révisions, à ta façon'),
    $h('p',{},'Réponds à quelques questions : l’appli est ensuite préparée pour toi (matières, planning, routines, couleurs).'),
@@ -321,13 +331,14 @@ function create(){
 
 /* ---------- étape : sauvegarde avec le compte Google ---------- */
 function driveStep(next){
+  if(P.storage==='local'){next();return}
   const o=$h('div',{id:'ob'});document.body.append(o);root=o;
   const on=window.driveEnabled&&window.driveEnabled();if(on&&window.driveWarm)window.driveWarm();const msg=$h('div',{class:'mu',role:'status'});
   const go=async()=>{msg.textContent='Connexion à Google…';
     try{const r=await window.driveLink();msg.textContent=r.remote?'Une sauvegarde existe déjà sur ce compte. Tu pourras la restaurer dans Paramètres.':'Connecté : ta sauvegarde est créée.';setTimeout(()=>{o.remove();next()},1300)}
     catch(e){msg.textContent='Ça n’a pas marché : '+(e.message||'connexion refusée')+'. Tu pourras réessayer dans Paramètres.'}};
-  o.append($h('div',{class:'w'},$h('h1',{},'Garder tes données même si tu changes d’appareil ?'),
-   $h('p',{},'C’est facultatif. Tu peux sauvegarder automatiquement ton espace avec ton compte Google.'),
+  o.append($h('div',{class:'w'},$h('h1',{},'Connecter ton compte Google ?'),
+   $h('p',{},'Tu as choisi la version avec sauvegarde. Tu peux te connecter maintenant ou passer : l’espace fonctionne dans les deux cas, et tu pourras te connecter plus tard dans « Mon compte ».'),
    $h('div',{class:'q'},$h('ul',{},
      $h('li',{},'La copie est rangée dans un dossier privé et caché de ton Google Drive, que seule cette appli peut ouvrir.'),
      $h('li',{},'Sur un autre appareil ou après avoir vidé ton navigateur, tu te reconnectes et tu retrouves tout.'),
@@ -335,7 +346,7 @@ function driveStep(next){
      $h('li',{},'Tu peux te déconnecter à tout moment dans Paramètres.'))),
    on?null:$h('div',{class:'warn'},'La connexion Google n’est pas encore activée sur ce site : bientôt disponible. En attendant, utilise la sauvegarde par fichier (Paramètres).'),
    msg,
-   $h('div',{class:'nav'},$h('button',{class:'btn',onclick:()=>{o.remove();next()}},on?'Plus tard':'Continuer'),on?$h('button',{class:'btn pri',onclick:go},'Se connecter avec Google'):null)))}
+   $h('div',{class:'nav'},$h('button',{class:'btn',onclick:()=>{o.remove();next()}},on?'Passer, plus tard':'Continuer'),on?$h('button',{class:'btn pri',onclick:go},'Se connecter avec Google'):null)))}
 
 /* ---------- étape finale : IA ---------- */
 function aiStep(){
@@ -373,6 +384,6 @@ window.startOnboarding=function(){
   const st=document.createElement('style');st.textContent=CSS;document.head.append(st);
   root=$h('div',{id:'ob'});document.body.append(root);
   try{const d=JSON.parse(sessionStorage.getItem('ob_draft')||'null');if(d){A=d.A||{};P=d.P||P}}catch(e){}
-  welcome()};
+  storageChoice()};
 window.PARSE_PASTED=parsePasted;
 })();

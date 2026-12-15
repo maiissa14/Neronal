@@ -293,7 +293,7 @@ function panel(msg){
   if(d){const o=d;d=null;try{o.close()}catch(e){}}
   const en=window.driveEnabled&&driveEnabled(),lk=en&&driveLinked(),rd=en&&driveReady();
   const minor=((getProfile()||{}).A||{})['1.2']==='Moins de 15 ans';
-  if(window.driveWarm&&en)driveWarm();let h='<h2 style="margin-top:0">Mon compte</h2>';
+  if(window.driveWarm&&en)driveWarm();let h='<h2 style="margin-top:0">Mon compte</h2>';h+='<p class="mut"><b>Mode actuel :</b> '+(lk?'avec sauvegarde Google Drive':'sans sauvegarde, tes données restent sur cet appareil')+'.</p>';
   if(minor)h+='<p class="mut">Les fonctions en ligne (connexion Google, sauvegarde Drive) sont proposées à partir de 15 ans. Tes données restent sur cet appareil : exporte un fichier de sauvegarde dans Paramètres.</p>';
   else if(!en)h+='<p class="mut">La connexion Google n’est pas disponible pour le moment. Tes données restent sur cet appareil : exporte un fichier de sauvegarde dans Paramètres.</p>';
   else{
