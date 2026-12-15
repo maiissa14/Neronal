@@ -116,3 +116,5 @@ window.restoreBackup=async function(o){
   return o.state};
 storage.ask();
 })();
+
+window.goalsLabel=()=>((getProfile()||{}).concours?'Objectifs et concours':'Objectifs');

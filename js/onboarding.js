@@ -26,6 +26,7 @@ const Q=[
 {id:'1.4',s:1,t:'Quelles parties veux-tu utiliser ?',type:'multi',opts:['Études','Perso','Pro'],min:1,def:['Études'],hint:'Tu pourras en ajouter plus tard.'},
 {id:'1.5',t:'Dans quel pays étudies-tu ?',type:'single',opts:['France','Belgique','Suisse','Québec','Maghreb','Autre']},
 {id:'1.6',t:'Dans quelle zone de vacances es-tu ?',type:'single',opts:['A','B','C','Corse','Outre-mer','Je ne sais pas'],show:()=>A['1.5']==='France',hint:'Tu pourras saisir tes vacances à la main (question 4.7).'},
+{id:'1.7',t:'Prépares-tu un concours ?',type:'single',opts:['Non','Oui'],def:'Non',show:()=>zone('Études'),hint:'Si oui, la page Objectifs affiche aussi la partie concours. Tu pourras le changer dans Paramètres.'},
 {id:'2.1',s:1,t:'Quel est ton niveau ou ta classe ?',type:'level',show:()=>zone('Études')},
 {id:'2.2',s:1,t:'Quelle est ta filière ou tes spécialités ?',type:'filiere',show:()=>zone('Études')},
 {id:'2.3',s:1,t:'Quelles matières suis-tu ?',type:'subjects',show:()=>zone('Études'),hint:'C’est la liste centrale : presque tout dans l’appli en dépend. Tu peux en ajouter ou en retirer.'},
@@ -330,7 +331,7 @@ function recap(){
    $h('div',{class:'nav'},$h('button',{class:'btn',onclick:()=>next(steps().length-1)},'‹ Retour'),
      $h('button',{class:'btn pri',onclick:create},'Créer mon espace')))}
 function create(){
-  P.A=A;P.created=Date.now();
+  P.A=A;P.created=Date.now();P.concours=A['1.7']==='Oui';
   if(!A['1.2'])A['1.2']='18 à 24 ans';
   window.setProfile(P);
   try{localStorage.removeItem('espace_v1')}catch(e){}
