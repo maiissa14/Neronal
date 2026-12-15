@@ -220,7 +220,11 @@ VIEWS.dash=function(){
   const today=find(/^À faire aujourd/),week=find(/^Cette semaine/);
   const pages=[['Bonjour',hero]];
   const rest=[week,today,...cards.filter(c=>c!==today&&c!==week)].filter(Boolean);
-  rest.forEach(c=>{const h=c.querySelector('h2');if(h&&!h.querySelector('.dplus')){h.insertAdjacentHTML('beforeend',' <button type="button" class="dplus" data-a="caladd" data-date="'+TODAY()+'" aria-label="Ajouter" title="Ajouter">+</button>')}});
+  {const sd=(tab.dash&&tab.dash.day)||TODAY();const nm=fmtY?fmtY(sd):sd;
+   const pl=(k,cat,lab)=>'<button type="button" class="dplus" data-a="caladd" data-k="'+k+'"'+(cat?' data-cat="'+cat+'"':'')+' data-date="'+sd+'" aria-label="'+lab+'" title="'+lab+'">+</button>';
+   const KS={c:['ch','','Ajouter un chapitre le '],j:['ses','','Ajouter une séance le '],e:['task','','Ajouter une tâche le '],p:['task','Vie personnelle','Ajouter une tâche perso le '],w:['task','Professionnel','Ajouter une tâche pro le '],r:['rout','','Ajouter une routine le ']};
+   rest.forEach(c=>{const h=c.querySelector('h2');if(h&&c.classList.contains('c7')&&!h.querySelector('.dplus'))h.insertAdjacentHTML('beforeend',pl('','','Ajouter le '+nm));
+    c.querySelectorAll('details.acc').forEach(d=>{const s=d.querySelector('summary'),m=KS[d.dataset.acc];if(s&&m&&!s.querySelector('.dplus'))s.insertAdjacentHTML('beforeend',pl(m[0],m[1],m[2]+nm))})})}
   if(rest.length){const box=document.createElement('div');box.className='dsuite';rest.forEach(c=>box.append(c));pages.push(['Cette semaine et à faire aujourd’hui',box])}
   if(page>=pages.length)page=0;
   const pg=document.createElement('div');pg.className='dpager';pg.id='dpager';pg.setAttribute('role','region');pg.setAttribute('aria-roledescription','carrousel');pg.setAttribute('aria-label','Tableau de bord');
@@ -458,11 +462,12 @@ window.__calAddMenu=function(date,time){
   const b=(k,ico,t,s)=>`<button class="btn" style="justify-content:flex-start;text-align:left;width:100%;margin:3px 0" data-a="cadd" data-k="${k}" data-date="${date}" data-time="${time||''}"><b>${t}</b><span class="mut" style="margin-left:8px;font-size:12px">${s}</span></button>`;
   const d=dlg(`<h2 style="margin-top:0">Ajouter le ${esc(when)}${time?' à '+time:''}</h2><div>${b('task','','Tâche','à faire ce jour')}${b('ev','','Événement ou rendez-vous','avec heure de début et de fin')}${b('ses','','Séance de révision','liée à un chapitre')}${b('ch','','Chapitre','nouveau chapitre dans une matière')}${b('dl','','Échéance','devoir, examen, rendu')}${b('goal','','Objectif','lié à tes matières et chapitres')}${b('rout','','Routine','répétée chaque semaine')}</div><div class="row" style="margin-top:10px"><button class="btn" onclick="this.closest('dialog').close()">Annuler</button></div>`);
   return d};
-ACT.caladd=function(el){__calAddMenu(el.dataset.date||TODAY(),el.dataset.time||'')};
+ACT.caladd=function(el){if(el.dataset.k){ACT.cadd(el);return}__calAddMenu(el.dataset.date||TODAY(),el.dataset.time||'')};
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('summary .dplus'))e.preventDefault()},true);
 ACT.cadd=function(el){const k=el.dataset.k,date=el.dataset.date,time=el.dataset.time||'';
   document.querySelectorAll('dialog[open]').forEach(x=>{try{x.closeNow()}catch(e){}});
   const o={date,start:time,time:time};
-  if(k==='task')openModal('task',{o:{date,time}});
+  if(k==='task')openModal('task',Object.assign({o:Object.assign({date,time},el.dataset.cat?{cat:el.dataset.cat}:{})}));
   else if(k==='ev')openModal('ev',{o:{date,start:time,end:time?hm(Math.min(1439,(+time.slice(0,2))*60+(+time.slice(3))+60)):''}});
   else if(k==='ses')openModal('ses',{o:{cid:'',date,start:time}});
   else if(k==='ch')openModal('ch',{});
