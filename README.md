@@ -2,17 +2,37 @@
 
 Créé par [maiissa14](https://github.com/maiissa14).
 
-Appli de planning et de révisions, 100 % statique (HTML, CSS, JavaScript). Elle se personnalise à la première visite avec un questionnaire, puis tout reste dans le navigateur de la personne (localStorage et IndexedDB). Pas de compte, pas de serveur.
+Planner est un espace de planning et de révisions qui se personnalise à la première ouverture. Il s'adresse aux lycéens, aux étudiants et à toute personne qui prépare des examens ou des concours et veut tout garder au même endroit.
 
-- `index.html` : l'application
-- `js/` : questionnaire (`onboarding.js`), programmes types (`programmes.js`), génération (`generate.js`), services locaux et Gemini (`shim.js`), réglages et sauvegarde (`glue.js`)
-- `lib/` : bibliothèques hébergées localement, avec leurs licences (voir `LICENSES.md`)
-- `confidentialite.html` : page de confidentialité
+**Utiliser l'application : https://maiissa14.github.io/Planner/**
 
-## Publier sur GitHub Pages
+## Ce que tu peux faire
 
-Settings > Pages > Source : « Deploy from a branch », branche `main`, dossier `/ (root)`. L'adresse sera `https://<compte>.github.io/<dépôt>/`.
+- **Tableau de bord** : un grand cerveau 3D qui donne accès à tes zones (Études, Perso, Pro), puis un second écran avec ta semaine et ce qu'il y a à faire aujourd'hui.
+- **Calendrier** : vues jour, semaine et mois, avec des éléments à répartir dans la journée par glisser-déposer.
+- **Études** : tes matières, tes chapitres, leur avancement, un planning de révisions et tes ressources (fichiers, liens, exercices).
+- **Flashcards** : création de cartes, générateur et mode révision.
+- **Objectifs et tâches** : des objectifs reliés à tes matières, chapitres, fichiers et projets.
+- **Perso et Pro** : routines, projets et suivi en dehors des cours.
+- **Statistiques** pour suivre ta progression.
+- **Assistant IA** (facultatif, réservé aux personnes de 18 ans et plus) : il s'active avec ta propre clé Gemini gratuite.
+- **Avis** : une page pour laisser un commentaire, avec connexion Google.
+- Thèmes clair, sombre ou automatique, couleur d'accent, fond et couleur de chaque matière au choix.
 
-## Données et mémoire
+## Premiers pas
 
-Les données restent dans le navigateur de la personne. Elles disparaissent si elle vide les données du site, change d'appareil, ou si Safari iOS efface un site peu visité. L'appli demande un stockage persistant (`navigator.storage.persist`) et rappelle d'exporter un fichier de sauvegarde.
+1. Ouvre l'adresse ci-dessus dans Safari, Chrome ou un autre navigateur récent, sur ordinateur, tablette ou téléphone.
+2. Réponds au questionnaire : ton niveau, ta filière, tes matières, ton organisation et ton style. L'application se construit à partir de tes réponses.
+3. Suis la visite guidée, qui présente toutes les pages. Tu peux la relancer à tout moment depuis les Paramètres.
+4. Modifie tout ce que tu veux ensuite dans les Paramètres.
+
+## Tes données
+
+- Tout reste dans ton navigateur, sur ton appareil. Rien n'est envoyé à un serveur de l'application.
+- La sauvegarde Google Drive est facultative. Elle se trouve dans « Mon compte », en haut à gauche, et enregistre un fichier privé dans ton propre Drive, que seule l'application peut lire.
+- L'export et l'import de fichier sont aussi disponibles dans les Paramètres.
+- Détails dans la [politique de confidentialité](confidentialite.html).
+
+## Licence et crédits
+
+Créé par [maiissa14](https://github.com/maiissa14). Les bibliothèques tierces incluses et leurs licences sont listées dans [LICENSES.md](LICENSES.md).

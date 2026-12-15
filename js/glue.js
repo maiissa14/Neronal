@@ -10,7 +10,10 @@ const _at=applyTheme;
 function mixHex(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const x=p(a),y=p(b);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')}
 function lum(h){return[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(c=>c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)).reduce((a,c,i)=>a+c*[.2126,.7152,.0722][i],0)}
 function applyBg(r,s){const keys=['--bg','--bg2','--bg3','--glass'];
-  let b=s.bg;if(b&&window.BGS&&BGS[b]){s.theme=BGS[b][1];b=BGS[b][0]}
+  let b=s.bg;if(b&&window.BGS&&BGS[b]){b=BGS[b][0]}
+  const sysDark=matchMedia('(prefers-color-scheme: dark)').matches,want=s.theme==='auto'?(sysDark?'dark':'light'):s.theme;
+  /* le thème choisi prime : un fond personnalisé de l'autre famille est ignoré */
+  if(/^#[0-9a-f]{6}$/i.test(b||'')&&(lum(b)<.4?'dark':'light')!==want)b='';
   if(!/^#[0-9a-f]{6}$/i.test(b||'')){keys.forEach(k=>r.style.removeProperty(k));if(s.bgFx){delete (s.fx||{}).bg;delete (s.fx||{}).ink;s.bgFx=0;window.fxApply&&fxApply()}return}
   const dark=lum(b)<.4;
   if(!s.fx)s.fx={};const ink=dark?mixHex(b,'#ffffff',.85):mixHex(b,'#000000',.8);
@@ -21,7 +24,7 @@ function applyBg(r,s){const keys=['--bg','--bg2','--bg3','--glass'];
   r.style.setProperty('--glass',dark?mixHex(b,'#ffffff',.08)+'b8':mixHex(b,'#ffffff',.4)+'b8')}
 window.__applyBg=applyBg;
 applyTheme=function(){_at();const r=document.documentElement,s=S.set||{};
-  applyBg(r,s);
+  applyBg(r,s);window.fxApply&&fxApply();
   r.classList.toggle('big',s.textSize==='big');r.classList.toggle('hc',!!s.contrast);
   r.classList.toggle('noai',!window.aiVisible());r.classList.toggle('nobrain',s.brain3d===false)};
 const st=document.createElement('style');st.textContent=`
@@ -197,8 +200,9 @@ VIEWS.dash=function(){const ban=(driveEnabled()&&driveLinked()&&!driveReady())?`
 })();
 
 /* ---------- couleur de fond (Paramètres) ---------- */
-ACT.setbg=function(el){mut(()=>{S.set.bg=el.dataset.v||'';applyTheme()},'Fond modifié');render()};
-ACT.bgc=function(el){mut(()=>{S.set.bg=el.value;applyTheme()},'Fond modifié')};
+ACT.setbg=function(el){mut(()=>{const v=el.dataset.v||'';S.set.bg=v;if(v&&window.BGS&&BGS[v])S.set.theme=BGS[v][1];applyTheme()},'Fond modifié');render()};
+ACT.bgc=function(el){mut(()=>{S.set.bg=el.value;if(/^#[0-9a-f]{6}$/i.test(el.value))S.set.theme=lum(el.value)<.4?'dark':'light';applyTheme()},'Fond modifié')};
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.set&&S.set.theme==='auto')applyTheme()})}catch(e){}
 
 /* ---------- tableau de bord : un grand carré à pages (cerveau, aujourd'hui, semaine) ---------- */
 (function(){
@@ -247,7 +251,12 @@ const st=document.createElement('style');st.textContent=`
 .dsuite>.card{margin:0!important;border:0!important;background:none!important;box-shadow:none!important;padding:24px 28px!important;border-radius:0!important}
 .dpage>.hero.hb{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;margin:0!important;height:100%!important;box-sizing:border-box;display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;justify-content:flex-start;padding:24px 28px!important}
 .dpage .hero.hb #brainslot{width:100%!important;align-self:stretch;flex:1 1 0;height:auto!important;min-height:240px;max-height:none;margin:6px 0!important}.dsuite{display:flex;flex-direction:column;gap:12px;padding:12px 0}.dsuite>.card{border-top:.5px solid var(--line)!important}.dsuite>.card:first-child{border-top:0!important}.dpage .hero.hb .zbtn{justify-content:center}.dpage .hero.hb>div:first-child{text-align:left!important;align-self:flex-start!important;width:100%}.dpage .hero.hb h1,.dpage .hero.hb .hd,.dpage .hero.hb .tm{text-align:left!important;margin-left:0!important}
-.dpage .hero.hb .zbtn{margin-top:4px;flex:none}.dpage .hero.hb>div:first-child{flex:none!important}
+.dpage>.hero.hb{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);column-gap:16px;align-items:stretch!important}
+.dpage .hero.hb>div:first-child{flex:none!important;grid-column:1/-1;grid-row:1}
+.dpage .hero.hb #brainslot{grid-column:1;grid-row:2;min-height:0;height:100%!important;margin:0!important;overflow:visible}
+.dpage .hero.hb .zbtn{grid-column:2;grid-row:2;flex-direction:column;flex-wrap:nowrap;align-self:center;justify-content:center;margin:0;gap:10px}
+.dpage .hero.hb .zbtn .btn{justify-content:flex-start;min-width:112px}
+@media(max-width:640px){.dpage .hero.hb .zbtn .btn{min-width:0;padding-inline:12px}}
 .dnav{position:absolute;left:0;right:0;bottom:12px;display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:0 16px;pointer-events:none}
 .dnav>*{pointer-events:auto}
 .dbtn{background:color-mix(in srgb,var(--fg) 10%,transparent)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);width:44px;height:44px;border-radius:22px;border:.5px solid var(--line);background:var(--bg3);color:var(--fg);font-size:22px;line-height:1;cursor:pointer;padding:0}
@@ -265,6 +274,57 @@ const st=document.createElement('style');st.textContent=`
 .daylist.dragging{overflow:visible;z-index:50}
 @media(max-width:800px){.dayflex{flex-direction:column-reverse}.daylist{width:auto;position:static;max-height:none;align-self:stretch}}
 `;document.head.append(s)})();
+
+/* ---------- Mon compte : connexion Google et sauvegarde Drive, depuis le menu ---------- */
+(function(){
+const st=document.createElement('style');st.textContent=`
+.brandrow{display:flex;align-items:flex-start;justify-content:space-between;gap:4px}
+.brandrow .brand{flex:1;min-width:0}
+.acct{flex:none;width:36px;height:36px;margin:2px 6px 0 0;border-radius:18px;border:.5px solid var(--line);background:var(--bg3);color:var(--fg);display:grid;place-items:center;cursor:pointer;padding:0}
+.acct.on{background:var(--ink);color:var(--onink)}
+.acct:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+@media(max-width:1000px){.brandrow{justify-content:center}.brandrow .brand{display:none}.acct{margin:0 0 8px}}
+@media(max-width:640px){.brandrow{position:fixed;top:max(8px,env(safe-area-inset-top));right:8px;z-index:30}.acct{margin:0;background:color-mix(in srgb,var(--bg2) 80%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}}
+`;document.head.append(st);
+let d=null;
+function refreshBtn(){const b=document.querySelector('.acct');if(b)b.classList.toggle('on',!!(window.driveLinked&&driveLinked()))}
+const _r=window.render;window.render=function(){_r();refreshBtn()};
+function panel(msg){
+  if(d){const o=d;d=null;try{o.close()}catch(e){}}
+  const en=window.driveEnabled&&driveEnabled(),lk=en&&driveLinked(),rd=en&&driveReady();
+  const minor=((getProfile()||{}).A||{})['1.2']==='Moins de 15 ans';
+  if(window.driveWarm&&en)driveWarm();let h='<h2 style="margin-top:0">Mon compte</h2>';
+  if(minor)h+='<p class="mut">Les fonctions en ligne (connexion Google, sauvegarde Drive) sont proposées à partir de 15 ans. Tes données restent sur cet appareil : exporte un fichier de sauvegarde dans Paramètres.</p>';
+  else if(!en)h+='<p class="mut">La connexion Google n’est pas disponible pour le moment. Tes données restent sur cet appareil : exporte un fichier de sauvegarde dans Paramètres.</p>';
+  else{
+    h+='<p class="mut">Sauvegarde automatique dans un dossier privé et caché de ton Google Drive. L’appli ne lit aucun autre fichier.</p>';
+    h+='<p>État : <b id="acst">'+(lk?(rd?(window.__driveStatus||'connecté'):'connecté, en pause : reconnecte-toi pour reprendre'):'non connecté')+'</b></p>';
+    h+='<div class="row" style="gap:8px;flex-wrap:wrap">';
+    if(!lk)h+='<button class="btn pri" data-a="acctlink">Se connecter avec Google</button>';
+    else{h+='<button class="btn pri" data-a="acctnow">'+(rd?'Sauvegarder maintenant':'Se reconnecter')+'</button><button class="btn" data-a="acctrestore">Restaurer depuis le Drive</button><button class="btn bad" data-a="acctout">Se déconnecter</button>'}
+    h+='</div>'}
+  h+='<p class="tiny" style="margin-top:12px"><button class="lk" data-a="acctset" style="background:none;border:0;padding:0;color:var(--fg2);text-decoration:underline;cursor:pointer;font:inherit">Plus de réglages dans Paramètres</button></p>';
+  const me=dlg(h);d=me;me.onclose=()=>{me.remove();if(d===me)d=null};if(msg){const m=me.querySelector('#acst');if(m)m.textContent=msg}}
+window.__acctPanel=panel;
+ACT.acct=()=>panel();
+const say=t=>{const m=document.getElementById('acst');if(m)m.textContent=t};
+ACT.acctlink=async function(){say('Connexion…');
+  try{const r=await driveLink();
+    if(r.remote){const when=r.remote.date?new Date(r.remote.date).toLocaleString('fr-FR'):'date inconnue';
+      if(await confirmDlg('Une sauvegarde existe déjà dans ton Drive','Sauvegarde du '+when+'. La restaurer remplace tes données actuelles sur cet appareil. Sinon, la sauvegarde de cet appareil remplacera celle du Drive.','Restaurer celle du Drive')){driveRestoreApply(r.remote);return}
+      await drivePush()}
+    toast('Google Drive connecté');render();panel()}
+  catch(e){say(e.message||'Connexion impossible')}};
+ACT.acctnow=async function(){say('Sauvegarde…');try{if(!driveReady())await driveSignIn(true);await drivePush();render();panel()}catch(e){say(e.message||'Échec')}};
+ACT.acctrestore=async function(){say('Recherche de la sauvegarde…');
+  try{if(!driveReady())await driveSignIn(true);const r=await drivePull();
+    if(!r){say('Aucune sauvegarde sur ce Drive');return}
+    const when=r.date?new Date(r.date).toLocaleString('fr-FR'):'date inconnue';
+    if(await confirmDlg('Restaurer la sauvegarde du Drive ?','Sauvegarde du '+when+'. Elle remplace tes données actuelles sur cet appareil.','Restaurer')){driveRestoreApply(r)}else panel()}
+  catch(e){say(e.message||'Échec')}};
+ACT.acctout=function(){driveUnlink();toast('Google Drive déconnecté (ta copie reste dans le Drive)');render();panel()};
+ACT.acctset=function(){if(d){try{d.close()}catch(e){}}__setView('set')};
+})();
 window.__start();
 
 /* la semaine suit la hauteur de la fenêtre */

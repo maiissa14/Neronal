@@ -39,7 +39,7 @@
 .ytp{width:56px;height:56px;border-radius:50%;background:#e5484d;color:#fff;display:grid;place-items:center;font-size:20px;padding-left:3px}
 .fl{display:flex;flex-direction:column;gap:4px;padding:14px;min-height:90px;color:var(--fg);text-decoration:none;overflow-wrap:anywhere}
 </style></head><body>
-<script>window.APP_V='20261215224903';(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.APP_V&&!sessionStorage.getItem('app_reload_'+j.v)){sessionStorage.setItem('app_reload_'+j.v,'1');location.replace(location.pathname+'?v='+j.v)}}).catch(function(){})}catch(e){}})()</script><title>Mon espace de révisions</title>
+<script>window.APP_V='20261215230038';(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.APP_V&&!sessionStorage.getItem('app_reload_'+j.v)){sessionStorage.setItem('app_reload_'+j.v,'1');location.replace(location.pathname+'?v='+j.v)}}).catch(function(){})}catch(e){}})()</script><title>Mon espace de révisions</title>
 <meta name="description" content="Application gratuite d'organisation des révisions : calendrier, planning, flashcards, objectifs, routines. Les données restent dans ton navigateur, sans compte.">
 <style>
 /* Cahier de révisions: neutral surfaces, one accent (user setting), colour reserved for subjects */
@@ -218,13 +218,13 @@ h1,h2{letter-spacing:-.022em;font-weight:700}
 @media(max-width:640px){.side{margin:6px;height:auto;border-radius:24px}}
 @media(prefers-reduced-transparency:reduce){.side,.card,.modal,.pj,.cont,.stat,.tabs{background:var(--bg2)!important}}
 </style>
-<script src="js/shim.js?v=20261215224903"></script>
-<script src="js/programmes.js?v=20261215224903"></script>
-<script src="js/domaines.js?v=20261215224903"></script>
-<script src="js/generate.js?v=20261215224903"></script>
-<script src="js/onboarding.js?v=20261215224903"></script>
-<script src="js/config.js?v=20261215224903"></script>
-<script src="js/gdrive.js?v=20261215224903"></script>
+<script src="js/shim.js?v=20261215230038"></script>
+<script src="js/programmes.js?v=20261215230038"></script>
+<script src="js/domaines.js?v=20261215230038"></script>
+<script src="js/generate.js?v=20261215230038"></script>
+<script src="js/onboarding.js?v=20261215230038"></script>
+<script src="js/config.js?v=20261215230038"></script>
+<script src="js/gdrive.js?v=20261215230038"></script>
 <script>
 'use strict';
 /* ===== Utils ===== */
@@ -530,9 +530,7 @@ function _brainBack(){const b=fxBg();try{if(document.querySelector('.hero #brain
 function fitC(c,target,bg,side){const B=_h(bg||brainBack()),C=_h(c);if(!B||!C)return c;const W=[255,255,255],K=[0,0,0],E=side||(_cr(W,B)>=_cr(K,B)?W:K),T=Math.min(target,_cr(E,B)*.97);
  let lo=0,hi=1,P;if(_cr(C,B)>=T){P=t=>_mx(C,B,t);if(side&&(_lum(C)>_lum(B))!==(_lum(E)>_lum(B)))P=t=>_mx(B,E,t);else{for(let i=0;i<18;i++){const m=(lo+hi)/2;if(_cr(P(m),B)>=T)lo=m;else hi=m}return _hex(P(lo))}lo=0;hi=1;for(let i=0;i<18;i++){const m=(lo+hi)/2;if(_cr(P(m),B)>=T)hi=m;else lo=m}return _hex(P(hi))}
  P=t=>_mx(C,E,t);for(let i=0;i<18;i++){const m=(lo+hi)/2;if(_cr(P(m),B)>=T)hi=m;else lo=m}return _hex(P(hi))}
-function zoneColors(){const f=(S&&S.set&&S.set.fx)||{},ok=v=>/^#[0-9a-f]{6}$/i.test(v||''),a=ok(f.ink)?f.ink:'#e5e5ea',b=brainBack(),B=_h(b),dark=_cr([255,255,255],B)>=_cr([0,0,0],B);
- const W=[255,255,255],K=[0,0,0],cw=_cr(W,B),ck=_cr(K,B);if(Math.max(cw,ck)<7&&Math.min(cw,ck)>=3.2){const best=cw>=ck?W:K,opp=cw>=ck?K:W;return{etu:fitC(a,9,b,best),perso:fitC(a,3.2,b,best),pro:fitC(a,9,b,opp)}}
- return{etu:fitC(a,8,b),perso:fitC(a,5,b),pro:fitC(a,3,b)}}
+function zoneColors(){const b=brainBack();return{etu:fitC('#4f9dff',4.6,b),perso:fitC('#3fcf8e',4.6,b),pro:fitC('#ff9a3d',4.6,b)}}
 const hhmm=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
 setInterval(()=>{const e=document.getElementById('clk');if(e&&e.textContent!==hhmm())e.textContent=hhmm()},5000);
 function heroBrain(t){return `<div class="hero hb"><div><h1>Bonjour${S.set.userName?' '+esc(S.set.userName):''}</h1><p class="hd">${DOW[P(t).getDay()].replace('.','')} ${P(t).getDate()} ${MONL[P(t).getMonth()]}</p><p class="tm" id="clk" aria-label="Heure">${hhmm()}</p></div><div id="brainslot" data-mode="zones" aria-label="Cerveau 3D : touche une zone pour l’ouvrir"></div><div class="zbtn">${ZONES.filter(z=>window.zoneOn(z[0])).map(z=>`<button class="btn" data-a="go" data-v="${z[0]}"><span class="dot" style="background:${zoneColors()[z[0]]}"></span>${z[1]}</button>`).join('')}</div></div>`}
@@ -1375,7 +1373,7 @@ function render(){
   const root=$('#root');if(!root||!S)return;syncSubjects();if(view==='conv'){view='anki';accOpen.add('conv')}
   const mn=$('.main');const sc=mn?mn.scrollTop:0;
   const mods=MODS.slice();
-  const html=`<div class="app"><nav class="side"><div class="brand"><b>Mon espace</b><small>Révisions</small></div>${navHTML()}<div class="sp"></div><div class="tiny" id="stat" style="padding:4px 8px">${esc(dbStatus)}</div><button class="nav" data-a="undo" title="Annuler">${ic('undo')}<span>Annuler</span></button></nav>
+  const html=`<div class="app"><nav class="side"><div class="brandrow"><div class="brand"><b>Mon espace</b><small>Révisions</small></div><button type="button" class="acct" data-a="acct" aria-label="Mon compte" title="Mon compte"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c.9-3.6 3.7-5.6 7.2-5.6s6.3 2 7.2 5.6"/></svg></button></div>${navHTML()}<div class="sp"></div><div class="tiny" id="stat" style="padding:4px 8px">${esc(dbStatus)}</div><button class="nav" data-a="undo" title="Annuler">${ic('undo')}<span>Annuler</span></button></nav>
   <main class="main">${MIRROR&&view==='dash'?`<div class="banner">Une copie en ligne du ${new Date(MIRROR.ts).toLocaleString('fr-FR')} existe. <button class="btn sm" data-a="mirrorrestore">La restaurer</button> <button class="btn sm" data-a="mirrorno">Ignorer</button></div>`:''}${(()=>{if(!VIEWS[view]){window.__badView=view;view='dash';try{toast('Page inconnue, retour au tableau de bord')}catch(e){}}return VIEWS[view]()})()}</main></div>
   ${aiVisible()?`<button class="fab" data-a="openai" aria-label="Assistant">${ic('cloud')}</button>`:''}${modal?modalHTML():''}`;
   root.innerHTML=html;
@@ -1878,7 +1876,7 @@ function init(){gEl=document.createElement('div');gEl.style.cssText='position:ab
   .onNodeHover(n=>{const h=n?reg(n):'';if(h!==hover){hover=h;gEl.style.cursor=n?'pointer':'default';refresh()}})
   .onNodeClick(n=>open(reg(n)));
  const ctl=G.controls();ctl.autoRotate=!reduce;ctl.autoRotateSpeed=1.1;ctl.enableDamping=true;ctl.enableZoom=false;ctl.enableRotate=false;ctl.enablePan=false;
- G.cameraPosition({x:-92,y:37,z:92},{x:0,y:-4,z:0});
+ G.cameraPosition({x:-108,y:43,z:108},{x:0,y:-4,z:0});
  const cv=G.renderer().domElement;cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',()=>{refresh();G.refresh&&G.refresh()});
  new ResizeObserver(size).observe(host);
  (function tick(){if(host.isConnected&&host.parentNode!==park&&lab){for(const d of lab.children){const h=hubs.find(x=>x.id===d.dataset.id);if(!h)continue;const p=G.graph2ScreenCoords(h.x,h.y,h.z);d.style.transform=`translate(${p.x}px,${p.y}px) translate(-50%,-140%)`}}requestAnimationFrame(tick)})()}
@@ -1915,11 +1913,11 @@ function mount(){let g=document.getElementById('fxground');if(!g){g=document.cre
  if(!cv){cv=document.createElement('canvas');cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block';try{x=cv.getContext('2d',{alpha:false})}catch(e){x=null}
   if(!x){g.style.background=C.bg;return}g.style.background=C.bg;g.style.opacity='1';g.append(cv);size();addEventListener('resize',()=>{size();draw(performance.now())})}}
 window.fxApply=()=>{let f={};try{f=(typeof S!=='undefined'&&S&&S.set&&S.set.fx)||{}}catch(e){}
- C={bg:ok(f.bg)?f.bg:'#1c1c1e',ink:ok(f.ink)?f.ink:'#e5e5ea',ac:ok(f.ac)?f.ac:'#8e8e93'};mount();const g=document.getElementById('fxground');if(g)g.style.backgroundColor=C.bg;draw(performance.now());start()};
+ const _dk=(document.documentElement.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))==='dark';C={bg:ok(f.bg)?f.bg:(_dk?'#1c1c1e':'#ececf0'),ink:ok(f.ink)?f.ink:(_dk?'#e5e5ea':'#2c2c30'),ac:ok(f.ac)?f.ac:'#8e8e93'};mount();const g=document.getElementById('fxground');if(g)g.style.backgroundColor=C.bg;draw(performance.now());start()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){draw(performance.now());start()}});
 reduce.addEventListener?.('change',()=>{draw(performance.now());start()});
 fxApply();let n=0;const w=setInterval(()=>{n++;try{if(typeof S!=='undefined'&&S){clearInterval(w);fxApply()}}catch(e){}if(n>40)clearInterval(w)},250)}
 </script>
 
-<script src="js/avis.js?v=20261215224903"></script><script src="js/tour.js?v=20261215224903"></script><script src="js/glue.js?v=20261215224903"></script>
+<script src="js/avis.js?v=20261215230038"></script><script src="js/tour.js?v=20261215230038"></script><script src="js/glue.js?v=20261215230038"></script>
 </body></html>
