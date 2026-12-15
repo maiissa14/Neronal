@@ -23,10 +23,10 @@ var PAL={
  dark:{etudes:'#7f98ff',perso:'#ff9f78',pro:'#5fd2a8',centre:'#a9a9b2',hypophyse:'#f2c85a',gray:'#44444c'}};
 var KEYS=['etudes','perso','pro','centre','hypophyse'];
 var SC=0.019, CEN=[0,-19,5];
-var VS='attribute float aZone;attribute float aSub;attribute float aShade;uniform vec3 uCol[5];uniform vec3 uGray;uniform float uFocus;uniform float uSize;uniform float uPR;uniform float uZc;uniform float uDark;'+
+var VS='attribute float aZone;attribute float aSub;attribute float aShade;uniform vec3 uCol[20];uniform vec3 uGray;uniform float uFocus;uniform float uSize;uniform float uPR;uniform float uZc;uniform float uDark;'+
 'varying vec3 vC;varying float vA;'+
 'void main(){vec4 mv=modelViewMatrix*vec4(position,1.);int z=int(aZone+.5);vec3 c=uCol[0];'+
-' if(z==1)c=uCol[1];else if(z==2)c=uCol[2];else if(z==3)c=uCol[3];else if(z==4)c=uCol[4];'+
+' for(int q=0;q<20;q++){if(q==z)c=uCol[q];}'+
 ' c=mix(c,vec3(uDark>.5?0.:1.),aSub*(uDark>.5?.0:.28));'+
 ' float k=1.-aShade*.25;c*=uDark>.5?(1.+(-aShade)*.2):k;'+
 ' if(uFocus>=-.5&&abs(aZone-uFocus)>.5)c=uGray;'+
@@ -50,6 +50,22 @@ function build(el,opt,buf,THREE){
  var p=new Float32Array(N*3),az=new Float32Array(N),as=new Float32Array(N),ash=new Float32Array(N);
  for(var i=0;i<N;i++){var x=pos16[i*3]/100,y=pos16[i*3+1]/100,z=pos16[i*3+2]/100;
   p[i*3]=(x-CEN[0])*SC;p[i*3+1]=(z-CEN[2])*SC;p[i*3+2]=-(y-CEN[1])*SC;az[i]=zone[i];as[i]=sub[i];ash[i]=shade[i]/127;}
+ var az0=new Float32Array(az),regions=null,nc=3,cache={};
+ function partition(K){if(cache[K])return cache[K];
+  var idx=[],i,j,k;for(i=0;i<N;i++)if(zone[i]<=2)idx.push(i);
+  var sub=[];for(j=0;j<idx.length;j+=6)sub.push(idx[j]);
+  var C=[],bi=0,by=-1e9;for(j=0;j<sub.length;j++){if(p[sub[j]*3+2]*-1>by){by=-p[sub[j]*3+2];bi=sub[j]}}
+  C.push([p[bi*3],p[bi*3+1],p[bi*3+2]]);
+  function d2(a,i2){var x=a[0]-p[i2*3],y=a[1]-p[i2*3+1],z=a[2]-p[i2*3+2];return x*x+y*y+z*z}
+  while(C.length<K){var best=-1,bd=-1;for(j=0;j<sub.length;j++){var m=1e9;for(k=0;k<C.length;k++){var dd=d2(C[k],sub[j]);if(dd<m)m=dd}if(m>bd){bd=m;best=sub[j]}}C.push([p[best*3],p[best*3+1],p[best*3+2]])}
+  for(var it=0;it<8;it++){var S=C.map(function(){return[0,0,0,0]});
+   for(j=0;j<sub.length;j++){var s=sub[j],bk=0,bm=1e9;for(k=0;k<K;k++){var dd=d2(C[k],s);if(dd<bm){bm=dd;bk=k}}S[bk][0]+=p[s*3];S[bk][1]+=p[s*3+1];S[bk][2]+=p[s*3+2];S[bk][3]++}
+   for(k=0;k<K;k++)if(S[k][3])C[k]=[S[k][0]/S[k][3],S[k][1]/S[k][3],S[k][2]/S[k][3]]}
+  var order=C.map(function(c,ix){return ix}).sort(function(a,c){return (C[a][2]-C[c][2])||(C[c][1]-C[a][1])});
+  var rank=[];order.forEach(function(ix,r){rank[ix]=r});
+  var out=new Float32Array(N);
+  for(i=0;i<N;i++){if(zone[i]<=2){var bk2=0,bm2=1e9;for(k=0;k<K;k++){var dd2=d2(C[k],i);if(dd2<bm2){bm2=dd2;bk2=k}}out[i]=rank[bk2]}else out[i]=K+(zone[i]-3)}
+  cache[K]=out;return out}
  var g=new THREE.BufferGeometry();
  g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('aZone',new THREE.BufferAttribute(az,1));
  g.setAttribute('aSub',new THREE.BufferAttribute(as,1));g.setAttribute('aShade',new THREE.BufferAttribute(ash,1));
@@ -57,12 +73,13 @@ function build(el,opt,buf,THREE){
  var mq=global.matchMedia?global.matchMedia('(prefers-color-scheme: dark)'):null;
  var themeOpt=opt.theme||'auto',theme=themeOpt==='auto'?(mq&&mq.matches?'dark':'light'):themeOpt;
  var userColors=opt.colors||{};
- var uCol=[];for(var k=0;k<5;k++)uCol.push(new THREE.Color());
+ var uCol=[];for(var k=0;k<20;k++)uCol.push(new THREE.Color());
  var uGray=new THREE.Color();
  var mat=new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:FS,transparent:true,depthWrite:false,
   uniforms:{uCol:{value:uCol},uGray:{value:uGray},uFocus:{value:-1},uSize:{value:opt.pointSize||2.1},uPR:{value:1},uZc:{value:-6.4},uDark:{value:0}}});
  function applyTheme(){var pal=PAL[theme];
-  for(var k=0;k<5;k++)uCol[k].set(userColors[KEYS[k]]||pal[KEYS[k]]);
+  if(regions){var K=regions.length;for(var k=0;k<20;k++)uCol[k].set(k<K?regions[k].color:k===K?pal.centre:k===K+1?pal.hypophyse:pal.gray)}
+  else for(var k=0;k<5;k++)uCol[k].set(userColors[KEYS[k]]||pal[KEYS[k]]);
   uGray.set(pal.gray);mat.uniforms.uDark.value=theme==='dark'?1:0;
   mat.blending=theme==='dark'?THREE.AdditiveBlending:THREE.NormalBlending;mat.needsUpdate=true;}
  applyTheme();
@@ -78,7 +95,7 @@ function build(el,opt,buf,THREE){
  var auto=opt.autoRotate!==false&&!reduce,speed=opt.rotateSpeed||.18;
  function size(){var w=el.clientWidth||300,h=el.clientHeight||300;var pr=Math.min(global.devicePixelRatio||1,2);
   renderer.setPixelRatio(pr);renderer.setSize(w,h,false);cam.aspect=w/h;
-  cam.position.set(0,0,w<h?9.6:6.4);mat.uniforms.uZc.value=-cam.position.z;mat.uniforms.uPR.value=pr*Math.min(1,Math.max(.6,Math.min(w,h)/700));
+  var tn=Math.tan(17*Math.PI/180),dz=opt.fit?Math.max(1.5/tn,2.0/(tn*cam.aspect))*1.0:(w<h?9.6:6.4);cam.position.set(0,0,dz*(opt.zoom||1));mat.uniforms.uZc.value=-cam.position.z;mat.uniforms.uPR.value=pr*Math.min(1,Math.max(.6,Math.min(w,h)/700));
   cam.updateProjectionMatrix();draw();}
  function draw(){renderer.render(scene,cam)}
  function loop(t){raf=0;if(destroyed||!visible||document.hidden){last=0;return}
@@ -89,21 +106,24 @@ function build(el,opt,buf,THREE){
  function vis(){if(!document.hidden){last=0;start()}}document.addEventListener('visibilitychange',vis);
  // clic : on prend le point le plus proche du pointeur parmi les points de l'avant du cerveau
  var ray=new THREE.Raycaster();ray.params.Points={threshold:.035};
+ function nm(i){return regions?regions[i].name:NAMES[i]}
  function setFocus(f){focus=f;mat.uniforms.uFocus.value=f;draw()}
  function onClick(ev){
   var r=cv.getBoundingClientRect(),m=new THREE.Vector2(((ev.clientX-r.left)/r.width)*2-1,-((ev.clientY-r.top)/r.height)*2+1);
   root.updateMatrixWorld(true);cam.updateMatrixWorld(true);ray.setFromCamera(m,cam);
   var hits=ray.intersectObject(pts),z=-1;
-  for(var i=0;i<hits.length;i++){var zz=zone[hits[i].index];if(zz<=2){z=zz;break}}
+  for(var i=0;i<hits.length;i++){var zz=az[hits[i].index];if(zz<nc){z=zz;break}}
   if(z>=0&&opt.highlightOnClick!==false)setFocus(focus===z?-1:z);else if(z<0&&opt.highlightOnClick!==false)setFocus(-1);
-  if(typeof opt.onZone==='function')opt.onZone(focus>=0&&focus<=2?NAMES[focus]:(opt.highlightOnClick===false&&z>=0?NAMES[z]:null));
+  if(typeof opt.onZone==='function')opt.onZone(focus>=0&&focus<nc?nm(focus):(opt.highlightOnClick===false&&z>=0?nm(z):null));
  }
  cv.addEventListener('click',onClick);cv.style.cursor='pointer';
  size();start();
+ if(opt.regions&&opt.regions.length>1){regions=opt.regions.slice(0,16);nc=regions.length;az.set(partition(nc));g.attributes.aZone.needsUpdate=true;applyTheme();draw()}
  var inst={
   setTheme:function(t){themeOpt=t;theme=t==='auto'?(mq&&mq.matches?'dark':'light'):t;applyTheme();draw()},
   setColors:function(c){userColors=c||{};applyTheme();draw()},
-  setFocus:function(n){var f=n==null?-1:NAMES.indexOf(n);setFocus(f)},
+  setFocus:function(n){var f=-1;if(n!=null){if(regions){for(var i=0;i<regions.length;i++)if(regions[i].name===n)f=i}else f=NAMES.indexOf(n)}setFocus(f)},
+  setRegions:function(list){var ok=list&&list.length>1;var want=ok?list.slice(0,16):null;var same=JSON.stringify(want)===JSON.stringify(regions);if(same)return;regions=want;nc=ok?want.length:3;az.set(ok?partition(nc):az0);g.attributes.aZone.needsUpdate=true;focus=-1;mat.uniforms.uFocus.value=-1;applyTheme();draw()},
   destroy:function(){destroyed=true;if(raf)cancelAnimationFrame(raf);if(ro)ro.disconnect();else global.removeEventListener('resize',size);
    if(io)io.disconnect();document.removeEventListener('visibilitychange',vis);cv.removeEventListener('click',onClick);
    if(mq&&mq.removeEventListener)mq.removeEventListener('change',onMq);g.dispose();mat.dispose();renderer.dispose();

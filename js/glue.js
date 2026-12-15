@@ -220,6 +220,7 @@ VIEWS.dash=function(){
   const today=find(/^À faire aujourd/),week=find(/^Cette semaine/);
   const pages=[['Bonjour',hero]];
   const rest=[week,today,...cards.filter(c=>c!==today&&c!==week)].filter(Boolean);
+  rest.forEach(c=>{const h=c.querySelector('h2');if(h&&!h.querySelector('.dplus')){h.insertAdjacentHTML('beforeend',' <button type="button" class="dplus" data-a="caladd" data-date="'+TODAY()+'" aria-label="Ajouter" title="Ajouter">+</button>')}});
   if(rest.length){const box=document.createElement('div');box.className='dsuite';rest.forEach(c=>box.append(c));pages.push(['Cette semaine et à faire aujourd’hui',box])}
   if(page>=pages.length)page=0;
   const pg=document.createElement('div');pg.className='dpager';pg.id='dpager';pg.setAttribute('role','region');pg.setAttribute('aria-roledescription','carrousel');pg.setAttribute('aria-label','Tableau de bord');
@@ -259,11 +260,11 @@ const st=document.createElement('style');st.textContent=`
 .dpage .hero.hb #brainslot{grid-column:1;grid-row:2;min-height:0;height:100%!important;margin:0!important;overflow:visible}
 .dpage .hero.hb .zbtn{grid-column:2;grid-row:2;flex-direction:column;flex-wrap:nowrap;align-self:center;justify-content:center;margin:0;gap:10px}
 .dpage .hero.hb .zbtn .btn{justify-content:flex-start;min-width:112px}
-@media(max-width:640px){.dpage .hero.hb .zbtn .btn{min-width:0;padding-inline:12px}}
+@media(max-width:640px){.dpage>.hero.hb{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}.dpage .hero.hb #brainslot{grid-column:1;grid-row:2}.dpage .hero.hb .zbtn{grid-column:1;grid-row:3;flex-direction:row;flex-wrap:wrap;margin-top:8px}.dpage .hero.hb .zbtn .btn{min-width:0;padding-inline:12px}}
 .dnav{position:absolute;left:0;right:0;bottom:12px;display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:0 16px;pointer-events:none}
 .dnav>*{pointer-events:auto}
 .dbtn{background:color-mix(in srgb,var(--fg) 10%,transparent)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);width:44px;height:44px;border-radius:22px;border:.5px solid var(--line);background:var(--bg3);color:var(--fg);font-size:22px;line-height:1;cursor:pointer;padding:0}
-.dbtn[hidden]{display:none}.dnav .dprev{order:1}.dnav .dnext{order:2}.dnav .ddots{order:3}
+.dbtn[hidden]{display:none}.dpage .hero.hb>div:first-child{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}.dpage .hero.hb h1{font-size:clamp(40px,5.2vw,68px)!important;line-height:1.02!important;margin:0!important}.dpage .hero.hb .hd,.dpage .hero.hb .tm{margin:0!important}.dplus{float:right;width:30px;height:30px;border-radius:50%;border:1px solid var(--bd,rgba(255,255,255,.18));background:rgba(255,255,255,.08);color:inherit;font-size:18px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:transform .16s cubic-bezier(.2,.8,.2,1),background-color .16s}.dplus:active{transform:scale(.92)}.nav.addsp{opacity:.8}dialog{transition:opacity .22s cubic-bezier(.2,.8,.2,1),transform .22s cubic-bezier(.2,.8,.2,1),overlay .22s allow-discrete,display .22s allow-discrete}dialog[open]{opacity:1;transform:none}@starting-style{dialog[open]{opacity:0;transform:translateY(10px) scale(.98)}dialog[open]::backdrop{opacity:0}}dialog.closing{opacity:0!important;transform:translateY(8px) scale(.98)!important}dialog.closing::backdrop{opacity:0}dialog{will-change:opacity,transform}dialog::backdrop{transition:opacity .22s,background-color .22s}.btn:active,.nav:active,button:active{transition:transform .08s}.btn:active{transform:scale(.97)}@media(prefers-reduced-motion:reduce){dialog,dialog::backdrop,.dplus{transition:none!important}}.dnav .dprev{order:1}.dnav .dnext{order:2}.dnav .ddots{order:3}
 .dbtn:focus-visible,.ddots button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .ddots{display:flex;gap:4px}.ddots button{width:28px;height:28px;border:0;background:none;padding:0;cursor:pointer;position:relative}
 .ddots button::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--fg3);opacity:.5;transition:all .25s}
@@ -459,7 +460,7 @@ window.__calAddMenu=function(date,time){
   return d};
 ACT.caladd=function(el){__calAddMenu(el.dataset.date||TODAY(),el.dataset.time||'')};
 ACT.cadd=function(el){const k=el.dataset.k,date=el.dataset.date,time=el.dataset.time||'';
-  document.querySelectorAll('dialog[open]').forEach(x=>{try{x.close()}catch(e){}});
+  document.querySelectorAll('dialog[open]').forEach(x=>{try{x.closeNow()}catch(e){}});
   const o={date,start:time,time:time};
   if(k==='task')openModal('task',{o:{date,time}});
   else if(k==='ev')openModal('ev',{o:{date,start:time,end:time?hm(Math.min(1439,(+time.slice(0,2))*60+(+time.slice(3))+60)):''}});
@@ -581,7 +582,7 @@ ACT.spdel=function(el){const s=spaceOf(el.dataset.id);if(!s)return;
   d.querySelector('#spdelok').onclick=()=>{closeD();mut(()=>{S.set.spaces=S.set.spaces.filter(x=>x.id!==s.id);for(const x of S.tasks)if(x.cat===s.name)x.cat='Perso';for(const x of S.events)if(x.cat===s.name)x.cat='Perso';S.set.cats=S.set.cats.filter(c=>c[0]!==s.name);S.set.zones=(S.set.zones||[]).filter(z=>z!==s.name)},'Espace supprimé : '+s.name);if(view===s.id)view='dash';syncSpaces();render();toast('Espace supprimé','undo')}};
 /* carte dans Paramètres */
 const sv0=VIEWS.set;VIEWS.set=function(){let h=sv0.apply(this,arguments);const l=spaces();
-  const card=`<div class="card lk-card"><h2>Mes espaces</h2><div class="sm mut">Études, Perso et Pro existent toujours. Ajoute tes propres espaces (Sport, Musique, Association…), jusqu’à ${MAX}.</div>${l.map(s=>`<div class="row" style="margin-top:8px;gap:8px;align-items:center"><span class="dot" style="background:${s.color}"></span><b>${esc(s.name)}</b>${s.on===false?'<span class="mut">désactivé</span>':''}<span class="grow"></span><button class="btn sm" data-a="spedit" data-id="${esc(s.id)}">Modifier</button></div>`).join('')}<div class="row" style="margin-top:10px"><button class="btn" data-a="newspace" ${l.length>=MAX?'disabled':''}>Ajouter un espace</button></div></div>`;
+  const card=`<div class="card lk-card"><h2>Mes espaces</h2><div class="sm mut">Études, Perso et Pro existent toujours. Ajoute tes propres espaces (Sport, Musique, Association…), jusqu’à ${MAX}.</div>${l.map(s=>`<div class="row" style="margin-top:8px;gap:8px;align-items:center"><span class="dot" style="background:${s.color}"></span><b>${esc(s.name)}</b>${s.on===false?'<span class="mut">désactivé</span>':''}<span class="grow"></span><button class="btn sm" data-a="spedit" data-id="${esc(s.id)}">Modifier</button></div>`).join('')}<div class="row" style="margin-top:10px"><button class="btn" data-a="newspace" ${l.length>=MAX?'disabled':''}>+ Ajouter un espace</button></div></div>`;
   return h.replace('<div class="card lk-card"><h2>Objectifs et concours</h2>',card+'<div class="card lk-card"><h2>Objectifs et concours</h2>')};
 syncSpaces();
 })();
@@ -593,7 +594,14 @@ let host=null,park=null,inst=null,state=0,mode='',busy=false;
 const NAME2V={'Études':'etu','Perso':'perso','Pro':'pro'};
 const dark=()=>{const t=document.documentElement.getAttribute('data-theme');return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
 zoneColors=function(){const b=dark()?{etu:'#7f98ff',perso:'#ff9f78',pro:'#5fd2a8'}:{etu:'#5b7cfa',perso:'#f08a5d',pro:'#3fb68b'};return Object.assign(b,window.spaceColors?spaceColors():{})};
-function onZone(n){if(!n)return;const v=NAME2V[n];if(!v||!zoneOn(v))return;if(mode==='subj')return;view=v;modal=null;render();const m=document.querySelector('.main');if(m)m.scrollTop=0}
+function regionsFor(m){
+  if(m==='subj'){const l=SUBJ_ORDER.filter(k=>SUBJ[k]);return l.length>=2?l.map(k=>({name:SUBJ[k],color:colOf(k),k})):null}
+  const zc=zoneColors();const l=[['Études',zc.etu,'etu'],['Perso',zc.perso,'perso'],['Pro',zc.pro,'pro']].filter(x=>zoneOn(x[2])).map(x=>({name:x[0],color:x[1]}));
+  (S.set.spaces||[]).filter(s=>s.on!==false).forEach(s=>l.push({name:s.name,color:s.color,id:s.id}));return (l.length>3||(l.length>1&&(S.set.spaces||[]).some(s=>s.on!==false)))?l:null}
+function onZone(n){if(!n)return;
+  if(mode==='subj'){const k=SUBJ_ORDER.find(k=>SUBJ[k]===n);if(k)ACT.brsub({dataset:{k}});return}
+  let v=NAME2V[n];if(!v){const s=(S.set.spaces||[]).find(x=>x.name===n);if(s&&s.on!==false)v=s.id}
+  if(!v||!zoneOn(v))return;view=v;modal=null;render();const m=document.querySelector('.main');if(m)m.scrollTop=0}
 function load(){return new Promise((ok,ko)=>{if(window.BrainViz&&window.THREE)return ok();let n=0;const w=setInterval(()=>{if(window.BrainViz&&window.THREE){clearInterval(w);ok()}else if(++n>100){clearInterval(w);ko()}},50)})}
 function chips(slot){const old=slot.parentNode.querySelector('.brainchips');if(old)old.remove();
   if(slot.dataset.mode!=='subj')return;const l=SUBJ_ORDER.filter(k=>SUBJ[k]);if(!l.length)return;
@@ -609,16 +617,62 @@ window.Brain={
     if(!slot){if(host.parentNode!==park)park.append(host);return}
     mode=slot.dataset.mode;slot.append(host);slot.setAttribute('role','img');slot.setAttribute('aria-label','Cerveau 3D : '+(mode==='zones'?'touche un espace (Études, Perso, Pro) pour l’ouvrir':'cerveau décoratif ; choisis une matière dans la liste'));
     chips(slot);
-    if(inst){try{inst.setTheme(dark()?'dark':'light');inst.setFocus(mode==='subj'?'Études':null)}catch(e){}return}
+    if(inst){try{inst.setTheme(dark()?'dark':'light');const rg=regionsFor(mode);inst.setRegions(rg);inst.setFocus(mode==='subj'&&!rg?'Études':null)}catch(e){}return}
     if(busy||state===3)return;busy=true;
     host.innerHTML='<div class="mut" style="display:grid;place-items:center;height:100%">Chargement du cerveau…</div>';
-    load().then(()=>{host.innerHTML='';return BrainViz.mountBrain(host,{dataUrl:'lib/points.bin',theme:dark()?'dark':'light',autoRotate:true,highlightOnClick:false,onZone})})
-     .then(b=>{inst=b;busy=false;state=2;try{b.setFocus(mode==='subj'?'Études':null)}catch(e){}})
+    load().then(()=>{host.innerHTML='';return BrainViz.mountBrain(host,{dataUrl:'lib/points.bin',theme:dark()?'dark':'light',fit:true,autoRotate:true,highlightOnClick:false,onZone,regions:regionsFor(mode)})})
+     .then(b=>{inst=b;busy=false;state=2;try{b.setFocus(mode==='subj'&&!regionsFor(mode)?'Études':null)}catch(e){}})
      .catch(()=>{busy=false;state=3;host.innerHTML='<div class="mut" style="display:grid;place-items:center;height:100%">Le cerveau 3D n’a pas pu se charger. Utilise les boutons.</div>'})},
   refresh(){if(inst){try{inst.setTheme(dark()?'dark':'light')}catch(e){}}}};
 const _at2=applyTheme;applyTheme=function(){_at2.apply(this,arguments);try{Brain.refresh()}catch(e){}};
 })();
 
+
+(function(){const _n=window.navHTML;if(!_n)return;window.navHTML=function(){let h=_n();const m=h.match(/<button class="nav [^"]*" data-a="go" data-v="(ai|avis|set)"/);const btn='<button class="nav addsp" data-a="newspace" title="Ajouter un espace">'+ic('plus')+'<span>Ajouter un espace</span></button>';return m?h.replace(m[0],btn+m[0]):h+btn}})();
+
+(function(){const oc=HTMLDialogElement.prototype.close,os=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.closeNow=function(v){this.__g=(this.__g||0)+1;this.__cl=0;this.classList.remove('closing');if(this.open)oc.call(this,v)};HTMLDialogElement.prototype.showModal=function(){this.__g=(this.__g||0)+1;this.__cl=0;this.classList.remove('closing');if(this.open)return;return os.call(this)};HTMLDialogElement.prototype.close=function(v){const d=this;if(!d.open||d.__cl)return;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return oc.call(d,v);d.__cl=1;const gen=d.__g=(d.__g||0)+1;d.classList.add('closing');setTimeout(()=>{if(d.__g!==gen)return;d.__cl=0;d.classList.remove('closing');oc.call(d,v)},190)};document.addEventListener('cancel',e=>{if(e.target&&e.target.tagName==='DIALOG'){e.preventDefault();e.target.close()}},true)})();
+
+/* ---------- Export calendrier (.ics) avec rappels ---------- */
+(function(){
+const cfg=()=>Object.assign({al:[10,1440],days:90,hide:[]},(S.set&&S.set.ics)||{});
+const p2=n=>String(n).padStart(2,'0');
+const ymd=d=>d.replace(/-/g,'');
+const esc2=s=>String(s==null?'':s).replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\;');
+const fold=l=>{let o='';while(l.length>74){o+=l.slice(0,74)+'\r\n ';l=l.slice(74)}return o+l};
+const fmt=(m)=>p2(Math.floor(m/60)%24)+p2(m%60)+'00';
+const addDays=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+p2(x.getMonth()+1)+'-'+p2(x.getDate())};
+const KIND={ch:'Chapitre',ses:'Séance',ev:'Événement',task:'Tâche',dl:'Échéance',fc:'Flashcards'};
+window.__icsBuild=function(){
+  const c=cfg(),out=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Planner//Export//FR','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Planner'];
+  const t0=TODAY(),now=new Date(),stamp=now.getUTCFullYear()+p2(now.getUTCMonth()+1)+p2(now.getUTCDate())+'T'+p2(now.getUTCHours())+p2(now.getUTCMinutes())+p2(now.getUTCSeconds())+'Z';
+  let n=0;
+  for(let i=0;i<c.days;i++){const d=addDays(t0,i);let L=[];try{L=dayItems(d)||[]}catch(e){}
+    for(const it of L){if(it.done||c.hide.includes(it.k))continue;
+      const ev=['BEGIN:VEVENT','UID:'+it.k+'-'+it.id+'-'+d+'@planner','DTSTAMP:'+stamp,'SUMMARY:'+esc2((KIND[it.k]?KIND[it.k]+' · ':'')+it.t)];
+      if(it.st!=null){const en=it.en!=null?it.en:it.st+60;ev.push('DTSTART:'+ymd(d)+'T'+fmt(it.st),'DTEND:'+ymd(d)+'T'+fmt(Math.min(en,1439)))}
+      else ev.push('DTSTART;VALUE=DATE:'+ymd(d),'DTEND;VALUE=DATE:'+ymd(addDays(d,1)));
+      if(it.sub)ev.push('DESCRIPTION:'+esc2(it.sub));
+      for(const m of c.al){ev.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc2(it.t),'TRIGGER:'+(it.st!=null?'-PT'+m+'M':'-PT'+m+'M'),'END:VALARM')}
+      ev.push('END:VEVENT');out.push(...ev);n++}}
+  out.push('END:VCALENDAR');window.__icsCount=n;return out.map(fold).join('\r\n')+'\r\n'};
+ACT.icsexp=function(){const txt=__icsBuild(),n=window.__icsCount;if(!n){toast('Rien à exporter sur la période choisie');return}
+  const b=new Blob([txt],{type:'text/calendar;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='planner.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast(n+' éléments exportés')};
+document.addEventListener('change',e=>{const el=e.target;if(!el.dataset)return;
+  if(el.dataset.c==='icsal'){const c=cfg(),m=+el.dataset.m;mut(()=>{const a=new Set(c.al);el.checked?a.add(m):a.delete(m);S.set.ics=Object.assign({},c,{al:[...a].sort((x,y)=>x-y)})},'Rappels du calendrier')}
+  else if(el.dataset.c==='icsdays'){const c=cfg();mut(()=>{S.set.ics=Object.assign({},c,{days:+el.value})},'Période du calendrier')}
+  else if(el.dataset.c==='icsk'){const c=cfg();mut(()=>{const h=new Set(c.hide);el.checked?h.delete(el.dataset.k):h.add(el.dataset.k);S.set.ics=Object.assign({},c,{hide:[...h]})},'Types exportés')}});
+const sv=VIEWS.set;VIEWS.set=function(){let h=sv.apply(this,arguments);const c=cfg();
+  const ck=(m,l)=>`<label class="row" style="gap:6px;margin:3px 0"><input type="checkbox" data-c="icsal" data-m="${m}" ${c.al.includes(m)?'checked':''}> ${l}</label>`;
+  const kk=Object.keys(KIND).map(k=>`<label class="row" style="gap:6px;margin:3px 0"><input type="checkbox" data-c="icsk" data-k="${k}" ${c.hide.includes(k)?'':'checked'}> ${KIND[k]}s</label>`).join('');
+  const card=`<div class="card lk-card"><h2>Rappels sur ton calendrier</h2>
+   <div class="sm" style="margin-bottom:8px"><b>Notifications du site.</b> Sur iPhone et iPad (iOS 16.4 ou plus), le site ne peut envoyer des notifications que s’il est ajouté à l’écran d’accueil (Partager, puis « Sur l’écran d’accueil »). Comme il n’y a pas de serveur, elles n’arrivent que lorsque le site est ouvert.</div>
+   <div class="sm" style="margin-bottom:8px"><b>Solution fiable : exporter vers ton calendrier.</b> Le fichier contient tes tâches, événements, séances, échéances et chapitres planifiés à venir, avec des alertes gérées par Apple Calendrier ou Google Agenda, même quand le site est fermé.</div>
+   <div class="row" style="gap:24px;align-items:flex-start;flex-wrap:wrap"><div><div class="tiny mut">Alertes</div>${ck(10,'10 minutes avant')}${ck(60,'1 heure avant')}${ck(1440,'1 jour avant')}${ck(2880,'2 jours avant')}</div><div><div class="tiny mut">Contenu</div>${kk}</div>
+   <div><div class="tiny mut">Période</div><select data-c="icsdays">${[30,60,90,180,365].map(n=>`<option value="${n}" ${c.days===n?'selected':''}>${n} jours</option>`).join('')}</select></div></div>
+   <div style="margin-top:12px"><button class="btn" data-a="icsexp">Télécharger le fichier calendrier (.ics)</button></div>
+   <div class="tiny mut" style="margin-top:8px">Sur iPad : ouvre le fichier téléchargé, puis « Ajouter tout » dans Calendrier. Pour mettre à jour, retélécharge le fichier et ouvre-le à nouveau : les éléments existants sont remplacés, sans doublon. Un abonnement automatique demanderait un serveur, ce que cette version n’utilise pas, pour garder tes données sur ton appareil.</div></div>`;
+  return h.replace('<div class="card"><h2>Méthodes de révision</h2>',card+'<div class="card"><h2>Méthodes de révision</h2>')};
+})();
 window.__start();
 
 /* la semaine suit la hauteur de la fenêtre */
