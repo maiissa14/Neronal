@@ -405,7 +405,7 @@ const st=document.createElement('style');st.textContent=`
 .apv-glass{background:color-mix(in srgb,var(--pb2) 55%,transparent);border:.5px solid var(--pl);border-radius:12px;padding:10px;display:grid;grid-template-columns:1fr auto;gap:2px 8px;backdrop-filter:blur(8px)}
 .apv-glass b{font-size:18px;font-weight:600;grid-column:1/-1}.apv-glass span{color:var(--pf2);grid-column:1/-1}
 .apv-brain{height:44px;border-radius:50%;margin:6px 0;background:radial-gradient(circle at 30% 40%,var(--pa) 0 18%,transparent 19%),radial-gradient(circle at 60% 50%,color-mix(in srgb,var(--pa) 60%,var(--pf2)) 0 14%,transparent 15%),radial-gradient(circle at 45% 65%,var(--pf2) 0 10%,transparent 11%)}
-.apv-btns{display:flex;gap:6px}.apv-btns u{text-decoration:none;padding:4px 10px;border-radius:999px;border:.5px solid var(--pl);background:color-mix(in srgb,var(--pb2) 80%,transparent)}.apv-btns u:first-child{background:var(--pa);color:#fff;border-color:transparent}
+.apv-btns{display:flex;gap:6px}.apv-btns u{text-decoration:none;padding:4px 10px;border-radius:999px;border:.5px solid var(--pl);background:color-mix(in srgb,var(--pb2) 80%,transparent)}.apv-btns u:first-child{background:var(--p1,var(--pa));color:var(--pi1,#fff);border-color:transparent}.apv-btns u:nth-child(2){background:var(--p2,var(--pb2));color:var(--pi2,var(--pf));border-color:transparent}
 .apv-card{background:var(--pb2);border:.5px solid var(--pl);border-radius:10px;padding:8px;display:flex;align-items:center;gap:8px}.apv-card em{width:8px;height:8px;border-radius:50%;background:var(--pa)}.apv-card span{flex:1}.apv-card s{width:36px;height:5px;border-radius:3px;background:var(--pa);opacity:.7;text-decoration:none}
 .apprbar{display:flex;gap:8px;align-items:center}.apprbar .mut{font-size:12px}
 .apprprev.pb{background:var(--pb)}.obprev{position:sticky;top:0;z-index:2;margin-bottom:12px}.obprev .apprprev{min-height:150px}`;
@@ -418,7 +418,7 @@ function resolve(d){let th=d.theme==='auto'?(matchMedia('(prefers-color-scheme: 
   const fx=d.fx||{};return{th,P,fxbg:hexOk(fx.bg)?fx.bg:(cb||P[5]),fxac:hexOk(fx.ac)?fx.ac:'#8e8e93',acc:hexOk(d.accent)?d.accent:'#8e8e93'}}
 window.__prevHTML=()=>`<div class="apprprev" id="apprprev" role="img" aria-label="Aperçu de l’apparence"><div class="apv-side"><i></i><i></i><i></i><i></i></div><div class="apv-main"><div class="apv-glass"><b>Bonjour</b><span>mar 15 décembre</span><div class="apv-brain"></div><div class="apv-btns"><u>Études</u><u>Perso</u></div></div><div class="apv-card"><em></em><span>Matière · Chapitre 3</span><s></s></div></div></div>`;
 window.__prevApply=function(d,root){const el=(root||document).querySelector('#apprprev');if(!el)return;const r=resolve(d),P=r.P;
-  const set=(k,v)=>el.style.setProperty(k,v);set('--pb',P[0]);set('--pb2',P[1]);set('--pf',P[2]);set('--pf2',P[3]);set('--pl',P[4]);set('--pa',r.acc);set('--pw',r.fxbg);set('--pwa',r.fxac)};
+  const set=(k,v)=>el.style.setProperty(k,v);set('--pb',P[0]);set('--pb2',P[1]);set('--pf',P[2]);set('--pf2',P[3]);set('--pl',P[4]);set('--pa',r.acc);try{const h=__hues({accent:r.acc,bg:P[0],dark:r.th==='dark'});set('--p1',h.etu);set('--p2',h.perso);set('--p3',h.pro);set('--pi1',lum(h.etu)>.4?'#111':'#fff');set('--pi2',lum(h.perso)>.4?'#111':'#fff')}catch(e){}set('--pw',r.fxbg);set('--pwa',r.fxac)};
 let D=null;const cur=()=>{const s=S.set||{};return{theme:s.theme||'dark',accent:s.accent||'#8e8e93',bg:s.bg||'',fx:Object.assign({},s.fxu||{}),fxAnim:s.fxAnim!==false}};
 const live=()=>D||cur();
 window.__apprBar=()=>`<div class="apprbar"><button class="btn pri" id="approk" data-appr="ok" disabled>Appliquer</button><button class="btn" id="apprno" data-appr="no" disabled>Annuler</button><span class="mut" id="apprmsg">Aperçu : rien n’est appliqué avant de valider.</span></div>`;
@@ -527,10 +527,28 @@ const MAX=5,PAL=['#e5484d','#e5a53d','#c2d63d','#3fcf8e','#2bb8c4','#4f9dff','#8
 const BASE=[['etu','Études'],['perso','Perso'],['pro','Pro']];
 const spaces=()=>((S.set&&S.set.spaces)||[]);
 window.spaceOf=k=>spaces().find(x=>x.id===k);
-window.spaceColors=()=>{const o={};for(const s of spaces())o[s.id]=s.color;return o};
+
+/* teintes de l'accent pour les espaces */
+window.__hues=function(o2){o2=o2||{};
+  const cs=getComputedStyle(document.documentElement);
+  const dk=o2.dark!==undefined?o2.dark:(()=>{const t=document.documentElement.getAttribute('data-theme');return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches})();
+  const parse=v=>{v=(v||'').trim();if(/^#[0-9a-f]{6}$/i.test(v))return v;const m=v.match(/rgba?\((\d+)[ ,]+(\d+)[ ,]+(\d+)/);return m?'#'+[m[1],m[2],m[3]].map(x=>(+x).toString(16).padStart(2,'0')).join(''):null};
+  const bg=o2.bg||parse(cs.getPropertyValue('--bg'))||(dk?'#0f0f0f':'#f7f7f5');
+  const acc=o2.accent&&/^#[0-9a-f]{6}$/i.test(o2.accent)?o2.accent:(S.set&&/^#[0-9a-f]{6}$/i.test(S.set.accent||''))?S.set.accent:'#8e8e93';
+  const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+  const toHsl=h=>{const[r,g,b]=rgb(h),mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let H=0,Sx=0;if(mx!==mn){const d=mx-mn;Sx=l>.5?d/(2-mx-mn):d/(mx+mn);H=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;H*=60}return[H,Sx,l]};
+  const fromHsl=(H,Sx,l)=>{H=((H%360)+360)%360;const c=(1-Math.abs(2*l-1))*Sx,x=c*(1-Math.abs((H/60)%2-1)),m=l-c/2;const[r,g,b]=H<60?[c,x,0]:H<120?[x,c,0]:H<180?[0,c,x]:H<240?[0,x,c]:H<300?[x,0,c]:[c,0,x];return'#'+[r,g,b].map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('')};
+  const L=window.__lum||lum,ct=(a,b)=>{const x=L(a),y=L(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+  let[h0,s0]=toHsl(acc);if(s0<.2){h0=215;s0=.55}const s=Math.min(.85,Math.max(.5,s0));
+  const off=[0,26,-26,52,-52,78,-78,104],lt=dk?[.7,.62,.78,.66,.74,.6,.8,.68]:[.44,.52,.37,.48,.41,.55,.34,.5];
+  const ids=['etu','perso','pro'].concat(((S.set&&S.set.spaces)||[]).map(x=>x.id)),o={};
+  ids.forEach((id,i)=>{let l=lt[i%8],c=fromHsl(h0+off[i%8],s,l),n=0;while(ct(c,bg)<3&&n++<30){l+=dk?.015:-.015;c=fromHsl(h0+off[i%8],s,Math.max(.12,Math.min(.9,l)))}o[id]=c});
+  return o};
+window.spaceColors=()=>{const o={},h=__hues();for(const s of spaces())o[s.id]=h[s.id]||s.color;return o};
 window.syncSpaces=function(){
   if(typeof S==='undefined'||!S||!S.set)return;
   ZONES.length=3;NAVG.length=3;
+  const HU=__hues();for(const s of spaces())if(HU[s.id])s.color=HU[s.id];
   for(const s of spaces()){
     if(!S.set.cats.some(c=>c[0]===s.name))S.set.cats.push([s.name,s.color]);else{const c=S.set.cats.find(c=>c[0]===s.name);if(c[1]!==s.color)c[1]=s.color}
     VIEWS[s.id]=()=>vSpace(s.id);
@@ -548,7 +566,7 @@ function form(sp){const n=!sp,s=Object.assign({name:'',color:PAL[5],desc:'',sect
   return `<div class="spw"><h2 style="margin-top:0">${n?'Nouvel espace':'Modifier l’espace'}</h2>
   <p class="mut" style="margin-top:0">Quelques questions pour créer un espace qui te ressemble. Rien n’est obligatoire sauf le nom.</p>
   <label class="f" style="display:flex;flex-direction:column;gap:4px">Nom de l’espace<input id="sp_name" maxlength="24" placeholder="Ex. Sport, Musique, Association" value="${esc(s.name)}"></label>
-  <fieldset><legend>Couleur</legend><div class="sw8" role="radiogroup">${PAL.map(c=>`<label><input type="radio" name="sp_col" value="${c}" ${c===s.color?'checked':''}><i style="background:${c}"></i></label>`).join('')}</div></fieldset>
+  <div class="sm mut" style="margin:8px 0">La couleur de l’espace suit ta couleur d’accent (Paramètres, Apparence).</div>
   <label class="f" style="display:flex;flex-direction:column;gap:4px;margin-top:14px">À quoi sert cet espace ?<textarea id="sp_desc" rows="2" placeholder="Ex. suivre mes entraînements et mes compétitions">${esc(s.desc)}</textarea></label>
   <fieldset><legend>Quelles rubriques veux-tu ?</legend>${sec.map(([k,l])=>`<label class="chk"><input type="checkbox" name="sp_sec" value="${k}" ${(s.sections||[]).includes(k)?'checked':''}> ${l}</label>`).join('')}</fieldset>
   <fieldset><legend>À quelle fréquence ?</legend><select id="sp_freq" style="padding:9px">${[['daily','Tous les jours'],['weekly','Quelques fois par semaine'],['once','Une fois par semaine'],['rare','Occasionnellement']].map(([v,l])=>`<option value="${v}" ${s.freq===v?'selected':''}>${l}</option>`).join('')}</select>
@@ -587,9 +605,20 @@ ACT.spon=function(el){closeD();mut(()=>{const s=spaceOf(el.dataset.id);if(s)s.on
 ACT.spdel=function(el){const s=spaceOf(el.dataset.id);if(!s)return;
   const d=dlg(`<h2 style="margin-top:0">Supprimer « ${esc(s.name)} » ?</h2><p>L’espace disparaît du menu, du tableau de bord et du calendrier. Ses tâches et événements sont conservés, rangés dans la catégorie « Perso ». Tu peux annuler juste après avec « Annuler » (ou Annuler dans le menu).</p><div class="row" style="gap:8px"><button class="btn bad" id="spdelok">Supprimer l’espace</button><button class="btn" onclick="this.closest('dialog').close()">Garder</button></div>`);
   d.querySelector('#spdelok').onclick=()=>{closeD();mut(()=>{S.set.spaces=S.set.spaces.filter(x=>x.id!==s.id);for(const x of S.tasks)if(x.cat===s.name)x.cat='Perso';for(const x of S.events)if(x.cat===s.name)x.cat='Perso';S.set.cats=S.set.cats.filter(c=>c[0]!==s.name);S.set.zones=(S.set.zones||[]).filter(z=>z!==s.name)},'Espace supprimé : '+s.name);if(view===s.id)view='dash';syncSpaces();render();toast('Espace supprimé','undo')}};
+
+const actCount=()=>BASE.filter(b=>zoneOn(b[0])).length+(S.set.spaces||[]).filter(s=>s.on!==false).length;
+const lastOne=()=>{dlg('<h2 style="margin-top:0">Garde au moins un espace</h2><p>Crée d’abord un autre espace, puis retire celui-ci.</p><p><button class="btn pri" data-a="newspace">Créer un espace</button></p>')};
+const CATOF={etu:'Études',perso:'Vie personnelle',pro:'Professionnel'};
+const OWN={etu:['etu','study','js','anki'],perso:['perso'],pro:['pro','stage']};
+ACT.zoneoff=function(el){const id=el.dataset.id,b=BASE.find(x=>x[0]===id);if(!b||!zoneOn(id))return;if(actCount()<=1){lastOne();return}
+  const nt=S.tasks.filter(t=>t.cat===CATOF[id]).length,ne=S.events.filter(t=>t.cat===CATOF[id]).length;
+  const d=dlg(`<h2 style="margin-top:0">Retirer « ${b[1]} » ?</h2><p>L’espace disparaît du menu, du tableau de bord, du cerveau et de la visite guidée. Tes données ne sont pas supprimées (${nt} tâche(s), ${ne} événement(s) restent dans le calendrier) : tu peux le réactiver ici quand tu veux. Les objectifs, projets et statistiques restent accessibles.</p><div class="row" style="gap:8px"><button class="btn bad" id="zoffok">Retirer</button></div>`);
+  d.querySelector('#zoffok').onclick=()=>{closeD();mut(()=>{S.set.zones=(S.set.zones||['Études','Perso','Pro']).filter(z=>z!==b[1])},'Espace retiré : '+b[1]);if(OWN[id].includes(view))view='dash';render();toast('« '+b[1]+' » retiré. Tu peux annuler dans le menu Annuler.')}};
+ACT.zoneon=function(el){const b=BASE.find(x=>x[0]===el.dataset.id);if(!b)return;mut(()=>{const z=new Set(S.set.zones||['Études','Perso','Pro']);z.add(b[1]);const cust=(S.set.spaces||[]).map(s=>s.name);S.set.zones=['Études','Perso','Pro'].filter(x=>z.has(x)).concat([...z].filter(x=>!['Études','Perso','Pro'].includes(x)))},'Espace réactivé : '+b[1]);render();toast('« '+b[1]+' » réactivé')};
+{const so=ACT.spon,sd=ACT.spdel;ACT.spon=function(el){const s=spaceOf(el.dataset.id);if(s&&s.on!==false&&actCount()<=1){lastOne();return}so(el)};ACT.spdel=function(el){const s=spaceOf(el.dataset.id);if(s&&s.on!==false&&actCount()<=1){lastOne();return}sd(el)}}
 /* carte dans Paramètres */
 const sv0=VIEWS.set;VIEWS.set=function(){let h=sv0.apply(this,arguments);const l=spaces();
-  const card=`<div class="card lk-card"><h2>Mes espaces</h2><div class="sm mut">Études, Perso et Pro existent toujours. Ajoute tes propres espaces (Sport, Musique, Association…), jusqu’à ${MAX}.</div>${l.map(s=>`<div class="row" style="margin-top:8px;gap:8px;align-items:center"><span class="dot" style="background:${s.color}"></span><b>${esc(s.name)}</b>${s.on===false?'<span class="mut">désactivé</span>':''}<span class="grow"></span><button class="btn sm" data-a="spedit" data-id="${esc(s.id)}">Modifier</button></div>`).join('')}<div class="row" style="margin-top:10px"><button class="btn" data-a="newspace" ${l.length>=MAX?'disabled':''}>+ Ajouter un espace</button></div></div>`;
+  const card=`<div class="card lk-card"><h2>Mes espaces</h2><div class="sm mut">Garde seulement les espaces qui te servent : Études, Perso et Pro peuvent être retirés puis réactivés avec leurs données. Au moins un espace reste actif. Tu peux ajouter tes propres espaces (Sport, Musique, Association…), jusqu’à ${MAX}.</div>${BASE.map(b=>{const on=zoneOn(b[0]);return`<div class="row" style="margin-top:8px;gap:8px;align-items:center"><span class="dot" style="background:${zoneColors()[b[0]]}"></span><b>${b[1]}</b>${on?'':'<span class="mut">retiré</span>'}<span class="grow"></span><button class="btn sm" data-a="${on?'zoneoff':'zoneon'}" data-id="${b[0]}">${on?'Retirer':'Réactiver'}</button></div>`}).join('')}${l.map(s=>`<div class="row" style="margin-top:8px;gap:8px;align-items:center"><span class="dot" style="background:${s.color}"></span><b>${esc(s.name)}</b>${s.on===false?'<span class="mut">désactivé</span>':''}<span class="grow"></span><button class="btn sm" data-a="spedit" data-id="${esc(s.id)}">Modifier</button></div>`).join('')}<div class="row" style="margin-top:10px"><button class="btn" data-a="newspace" ${l.length>=MAX?'disabled':''}>+ Ajouter un espace</button></div></div>`;
   return h.replace('<div class="card lk-card"><h2>Objectifs et concours</h2>',card+'<div class="card lk-card"><h2>Objectifs et concours</h2>')};
 syncSpaces();
 })();
@@ -600,7 +629,7 @@ syncSpaces();
 let host=null,park=null,inst=null,state=0,mode='',busy=false;
 const NAME2V={'Études':'etu','Perso':'perso','Pro':'pro'};
 const dark=()=>{const t=document.documentElement.getAttribute('data-theme');return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
-zoneColors=function(){const b=dark()?{etu:'#7f98ff',perso:'#ff9f78',pro:'#5fd2a8'}:{etu:'#5b7cfa',perso:'#f08a5d',pro:'#3fb68b'};return Object.assign(b,window.spaceColors?spaceColors():{})};
+zoneColors=function(){const h=__hues();return Object.assign({etu:h.etu,perso:h.perso,pro:h.pro},window.spaceColors?spaceColors():{})};
 function regionsFor(m){
   if(m==='subj'){const l=SUBJ_ORDER.filter(k=>SUBJ[k]);return l.length>=2?l.map(k=>({name:SUBJ[k],color:colOf(k),k})):null}
   const zc=zoneColors();const l=[['Études',zc.etu,'etu'],['Perso',zc.perso,'perso'],['Pro',zc.pro,'pro']].filter(x=>zoneOn(x[2])).map(x=>({name:x[0],color:x[1]}));
@@ -624,18 +653,21 @@ window.Brain={
     if(!slot){if(host.parentNode!==park)park.append(host);return}
     mode=slot.dataset.mode;slot.append(host);slot.setAttribute('role','img');slot.setAttribute('aria-label','Cerveau 3D : '+(mode==='zones'?'touche un espace (Études, Perso, Pro) pour l’ouvrir':'cerveau décoratif ; choisis une matière dans la liste'));
     chips(slot);
-    if(inst){try{inst.setTheme(dark()?'dark':'light');const rg=regionsFor(mode);inst.setRegions(rg);inst.setFocus(mode==='subj'&&!rg?'Études':null)}catch(e){}return}
+    if(inst){try{inst.setTheme(dark()?'dark':'light');const rg=regionsFor(mode);const zc=zoneColors();inst.setColors({etudes:zc.etu,perso:zc.perso,pro:zc.pro});inst.setRegions(rg);inst.setFocus(mode==='subj'&&!rg?'Études':null)}catch(e){}return}
     if(busy||state===3)return;busy=true;
     host.innerHTML='<div class="mut" style="display:grid;place-items:center;height:100%">Chargement du cerveau…</div>';
-    load().then(()=>{host.innerHTML='';return BrainViz.mountBrain(host,{dataUrl:'lib/points.bin',theme:dark()?'dark':'light',fit:true,autoRotate:true,highlightOnClick:false,onZone,regions:regionsFor(mode)})})
+    load().then(()=>{host.innerHTML='';return BrainViz.mountBrain(host,{dataUrl:'lib/points.bin',theme:dark()?'dark':'light',fit:true,autoRotate:true,highlightOnClick:false,onZone,regions:regionsFor(mode),colors:{etudes:zoneColors().etu,perso:zoneColors().perso,pro:zoneColors().pro}})})
      .then(b=>{inst=b;busy=false;state=2;try{b.setFocus(mode==='subj'&&!regionsFor(mode)?'Études':null)}catch(e){}})
      .catch(()=>{busy=false;state=3;host.innerHTML='<div class="mut" style="display:grid;place-items:center;height:100%">Le cerveau 3D n’a pas pu se charger. Utilise les boutons.</div>'})},
-  refresh(){if(inst){try{inst.setTheme(dark()?'dark':'light')}catch(e){}}}};
+  refresh(){if(inst){try{inst.setTheme(dark()?'dark':'light');const zc=zoneColors();inst.setColors({etudes:zc.etu,perso:zc.perso,pro:zc.pro});if(mode)inst.setRegions(regionsFor(mode))}catch(e){}}}};
 const _at2=applyTheme;applyTheme=function(){_at2.apply(this,arguments);try{Brain.refresh()}catch(e){}};
 })();
 
 
-(function(){const _n=window.navHTML;if(!_n)return;window.navHTML=function(){let h=_n();const m=h.match(/<button class="nav [^"]*" data-a="go" data-v="(ai|avis|set)"/);const btn='<button class="nav addsp" data-a="newspace" title="Ajouter un espace">'+ic('plus')+'<span>Ajouter un espace</span></button>';return m?h.replace(m[0],btn+m[0]):h+btn}})();
+(function(){const _n=window.navHTML;if(!_n)return;window.navHTML=function(){let h=_n();const m=h.match(/<button class="nav [^"]*" data-a="go" data-v="(ai|avis|set)"/);const btn='<button class="nav addsp" data-a="newspace" title="Ajouter un espace">'+ic('plus')+'<span>Ajouter un espace</span></button>';const nb=(v,l)=>'<button class="nav '+(view===v?'on':'')+'" data-a="go" data-v="'+v+'" title="'+l+'">'+ic('dot')+'<span>'+l+'</span></button>';let ex='';
+ if(!zoneOn('etu'))ex+=nb('tasks','Projets')+nb('goals',window.goalsLabel?goalsLabel():'Objectifs')+nb('stats','Suivi et statistiques');
+ if(!zoneOn('perso'))ex+=nb('rout','Routines et habitudes');
+ return m?h.replace(m[0],ex+btn+m[0]):h+ex+btn}})();
 
 (function(){const oc=HTMLDialogElement.prototype.close,os=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.closeNow=function(v){this.__g=(this.__g||0)+1;this.__cl=0;this.classList.remove('closing');if(this.open)oc.call(this,v)};HTMLDialogElement.prototype.showModal=function(){this.__g=(this.__g||0)+1;this.__cl=0;this.classList.remove('closing');if(this.open)return;return os.call(this)};HTMLDialogElement.prototype.close=function(v){const d=this;if(!d.open||d.__cl)return;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return oc.call(d,v);d.__cl=1;const gen=d.__g=(d.__g||0)+1;d.classList.add('closing');setTimeout(()=>{if(d.__g!==gen)return;d.__cl=0;d.classList.remove('closing');oc.call(d,v)},190)};document.addEventListener('cancel',e=>{if(e.target&&e.target.tagName==='DIALOG'){e.preventDefault();e.target.close()}},true)})();
 
