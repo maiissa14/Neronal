@@ -62,6 +62,7 @@ VIEWS.dash=function(){
 const set0=VIEWS.set;
 VIEWS.set=function(){
   const ai=aiVisible(),on=aiAvailable();
+  const noAi=isAdult()&&!ai,aiOff=noAi?`<div class="card lk-card"><h2>IA (Gemini)</h2><div class="sm mut">Tu as choisi d’utiliser l’appli sans IA. Les fonctions IA sont masquées. Tu peux les activer quand tu veux : un guide t’explique comment créer ta clé gratuite (18 ans et plus).</div><div class="row" style="margin-top:8px"><button class="btn" data-a="aienable">Activer l’IA</button></div></div>`:'';
   const aiCard=ai?`<div class="card lk-card"><h2>IA (Gemini)</h2>
    <div class="sm mut">${on?'Connectée. Modèle : '+esc(geminiModel())+'. Les textes envoyés partent directement vers Google avec ta clé ; sur l’offre gratuite Google peut les utiliser pour améliorer ses produits. N’envoie rien de sensible.':'Non connectée. L’IA est facultative : l’appli fonctionne entièrement sans elle.'}</div>
    <ol class="sm mut" style="padding-left:20px"><li>Ouvre <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--ac-t)">aistudio.google.com/apikey</a> et connecte-toi avec Google.</li><li>Clique sur « Créer une clé API », copie-la.</li><li>Colle-la ci-dessous. Réservé aux 18 ans et plus.</li></ol>
@@ -77,7 +78,7 @@ VIEWS.set=function(){
    <div class="sm" style="margin-top:6px">Protection du stockage demandée au navigateur : <b>${persisted===true?'accordée':persisted===false?'non accordée (exporte souvent)':'inconnue'}</b>.</div>
    <div class="row" style="margin-top:8px"><button class="btn pri" data-a="export">Exporter ma sauvegarde</button><button class="btn" data-a="importbox">Importer une sauvegarde</button></div>
    <div class="row" style="margin-top:8px"><label class="row" style="gap:8px;font-size:14px">Rappel d’export <select data-c="bkev" style="padding:6px"><option value="7" ${S.set.backupEvery===7?'selected':''}>chaque semaine</option><option value="30" ${S.set.backupEvery===30?'selected':''}>chaque mois</option><option value="0" ${!S.set.backupEvery?'selected':''}>jamais</option></select></label></div></div>
-  ${aiCard}
+  ${aiCard}${aiOff}
   <div class="card"><h2>Questionnaire et effacement</h2><div class="row"><button class="btn" data-a="redoq">Refaire le questionnaire</button><button class="btn bad" data-a="wipeall">Effacer toutes mes données sur cet appareil</button></div><div class="tiny" style="margin-top:6px">Refaire le questionnaire remplace ton planning actuel. Exporte une sauvegarde avant.</div></div>`};
 document.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.c==='bkev')mut(()=>{S.set.backupEvery=+el.value},'Rappel d’export')});
 ACT.keysave=async function(){
@@ -200,6 +201,7 @@ VIEWS.dash=function(){const ban=(driveEnabled()&&driveLinked()&&!driveReady())?`
 })();
 
 /* ---------- couleur de fond (Paramètres) ---------- */
+ACT.aienable=function(){const p=getProfile()||{};p.wantAI='oui';setProfile(p);applyTheme();render();toast('IA activée : colle ta clé Gemini dans la carte IA')};
 ACT.setbg=function(el){mut(()=>{const v=el.dataset.v||'';S.set.bg=v;if(v&&window.BGS&&BGS[v])S.set.theme=BGS[v][1];applyTheme()},'Fond modifié');render()};
 ACT.bgc=function(el){mut(()=>{S.set.bg=el.value;if(/^#[0-9a-f]{6}$/i.test(el.value))S.set.theme=lum(el.value)<.4?'dark':'light';applyTheme()},'Fond modifié')};
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.set&&S.set.theme==='auto')applyTheme()})}catch(e){}
@@ -325,6 +327,61 @@ ACT.acctrestore=async function(){say('Recherche de la sauvegarde…');
 ACT.acctout=function(){driveUnlink();toast('Google Drive déconnecté (ta copie reste dans le Drive)');render();panel()};
 ACT.acctset=function(){if(d){try{d.close()}catch(e){}}__setView('set')};
 })();
+
+/* ---------- Flashcards : importer des cartes (texte, CSV, collage) ---------- */
+(function(){
+const IMP={txt:'',set:'Import'};
+const EX="Capitale de la France / Paris\nDérivée de x² / 2x\nFormule de l’énergie cinétique / Ec = 1/2 m v²";
+const EX2="Qu’est-ce qu’une fonction convexe ?\n/\nUne fonction dont le graphe est sous ses cordes.\n-\nThéorème de Pythagore\n/\nDans un triangle rectangle, a² + b² = c².\n-";
+function parse(t){
+  const cards=[],errs=[];t=String(t||'').replace(/\r/g,'').replace(/^﻿/,'');
+  const L=t.split('\n');
+  const block=L.some(l=>/^\s*(-|---)\s*$/.test(l));
+  if(block){
+    let cur=[],n0=1;const flush=(end)=>{if(!cur.some(x=>x.trim()))return;
+      const i=cur.findIndex(x=>/^\s*[\/|]\s*$/.test(x));let q,a;
+      if(i>=0){q=cur.slice(0,i).join('\n').trim();a=cur.slice(i+1).join('\n').trim()}
+      else{const j=cur.findIndex(x=>/\s[\/|]\s/.test(x));if(j>=0){const m=cur[j].split(/\s[\/|]\s(.*)/s);q=(cur.slice(0,j).concat(m[0])).join('\n').trim();a=[m[1]].concat(cur.slice(j+1)).join('\n').trim()}}
+      if(q&&a)cards.push({q,a});else errs.push('Ligne '+n0+' : carte incomplète (il faut un recto, un « / » et un verso)')};
+    L.forEach((l,k)=>{if(/^\s*(-|---)\s*$/.test(l)){flush();cur=[];n0=k+2}else{if(!cur.some(x=>x.trim()))n0=k+1;cur.push(l)}});flush();
+  }else{
+    L.forEach((l,k)=>{if(!l.trim())return;let m=l.split(/\s[\/|]\s(.*)/s);
+      if(m.length<2)m=l.split(/\t(.*)/s);if(m.length<2&&/;/.test(l))m=l.split(/;(.*)/s);
+      const q=(m[0]||'').trim().replace(/^"|"$/g,''),a=(m[1]||'').trim().replace(/^"|"$/g,'');
+      if(q&&a)cards.push({q,a});else errs.push('Ligne '+(k+1)+' : pas de « / » entre le recto et le verso → « '+l.slice(0,50)+(l.length>50?'…':'')+' »')})}
+  return{cards,errs}}
+function prev(){const el=document.getElementById('impprev');if(!el)return;const r=parse(IMP.txt),ch=ankiCh;
+  const ok=r.cards.length>0&&!!ch;
+  el.innerHTML=(IMP.txt.trim()?`<p><b>${r.cards.length}</b> carte(s) reconnue(s)${r.errs.length?`, <b>${r.errs.length}</b> ligne(s) à corriger`:''}.</p>`:'<p class="mut">Colle du texte ou choisis un fichier : l’aperçu apparaît ici.</p>')
+   +(r.errs.length?`<div class="warn" style="margin:6px 0">${r.errs.slice(0,8).map(esc).join('<br>')}${r.errs.length>8?'<br>… et '+(r.errs.length-8)+' autre(s)':''}</div>`:'')
+   +(r.cards.length?`<div style="max-height:260px;overflow:auto;border:.5px solid var(--line);border-radius:10px"><table style="width:100%;border-collapse:collapse;font-size:13px"><tr><th style="text-align:left;padding:6px 8px">Recto</th><th style="text-align:left;padding:6px 8px">Verso</th></tr>${r.cards.slice(0,50).map(c=>`<tr style="border-top:.5px solid var(--line)"><td style="padding:6px 8px;vertical-align:top;white-space:pre-wrap">${esc(c.q)}</td><td style="padding:6px 8px;vertical-align:top;white-space:pre-wrap">${esc(c.a)}</td></tr>`).join('')}</table></div>${r.cards.length>50?`<p class="mut">Aperçu des 50 premières cartes sur ${r.cards.length}.</p>`:''}`:'')
+   +`<div class="row" style="margin-top:10px;gap:8px"><button class="btn pri" ${ok?'':'disabled'} onclick="__imp.go()">Importer ${r.cards.length||''} carte(s)</button><button class="btn" onclick="__imp.clear()">Effacer</button></div>`
+   +(!ch&&r.cards.length?'<p class="mut">Choisis d’abord le chapitre où ranger les cartes.</p>':'')}
+window.__imp={
+  input(v){IMP.txt=v;prev()},set(v){IMP.set=v.trim()||'Import'},ch(v){ankiCh=pickCh(v)||'';prev()},
+  clear(){IMP.txt='';const t=document.getElementById('imptxt');if(t)t.value='';prev()},
+  async file(inp){const f=inp.files[0];if(!f)return;if(f.size>2e6){toast('Fichier trop gros (2 Mo maximum)');return}
+    let t=await f.text();IMP.txt=t;const el=document.getElementById('imptxt');if(el)el.value=t;inp.value='';prev()},
+  newch(){const t=(document.getElementById('impnt').value||'').trim(),sk=document.getElementById('impns').value;if(!t){toast('Donne un titre au chapitre');return}
+    const id='C'+uid();mut(()=>{const c={id,s:SK2G[sk],n:0,t,o:'',th:'',res:[],custom:1,ord:9999+S.custom.length};S.custom.push(c);CHS[id]=c;cst(id).s=sk},'Nouveau chapitre');ankiCh=id;render()},
+  copy(){navigator.clipboard&&navigator.clipboard.writeText(EX).then(()=>toast('Exemple copié'),()=>{})},
+  model(){const b=new Blob(['﻿'+EX2.replace(/\n/g,'\r\n')],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='modele-flashcards.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)},
+  go(){const r=parse(IMP.txt);if(!r.cards.length||!ankiCh)return;const ch=ankiCh,set=IMP.set||'Import';
+    mut(()=>{((S.cards??={})[ch]??=[]).push(...r.cards.map(c=>({q:c.q,a:c.a,set,cat:'',p:0,doc:''})))},r.cards.length+' flashcard(s) importée(s)');
+    toast(r.cards.length+' carte(s) ajoutée(s) dans « '+chTitle(ch)+' »');IMP.txt='';tab.anki.t='cards';render()}};
+window.fcImport=function(){
+  return `<div class="card"><h2>Importer des flashcards</h2>
+  <p class="mut" style="margin-top:0">Pas besoin d’IA : écris tes cartes dans un fichier texte (.txt, .csv ou .md) ou colle-les ici. Chaque carte a un <b>recto</b> et un <b>verso</b> séparés par « / » (ou « | »).</p>
+  <div class="q"><b>Format simple : une carte par ligne</b><pre style="white-space:pre-wrap;margin:6px 0">${esc(EX)}</pre>
+  <b>Format long : plusieurs lignes par carte</b><p class="mut" style="margin:4px 0">Mets « / » seul sur une ligne entre le recto et le verso, et un tiret « - » seul sur une ligne pour passer à la carte suivante.</p><pre style="white-space:pre-wrap;margin:6px 0">${esc(EX2)}</pre>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" onclick="__imp.copy()">Copier l’exemple</button><button class="btn" onclick="__imp.model()">Télécharger un fichier modèle</button></div></div></div>
+  <div class="card"><p><b>1. Le chapitre</b> où ranger les cartes</p>${chList()}<div class="row" style="gap:8px;flex-wrap:wrap"><input list="chl" placeholder="Chercher un chapitre" value="${esc(ankiCh?chCode(ankiCh)+' '+chTitle(ankiCh):'')}" style="flex:1;min-width:200px;padding:9px" onchange="__imp.ch(this.value)"><input placeholder="Nom du set (ex. Import)" value="${esc(IMP.set)}" style="width:200px;padding:9px" onchange="__imp.set(this.value)"></div><details style="margin-top:8px"><summary class="mut" style="cursor:pointer">Pas de chapitre qui convient ? En créer un</summary><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px"><select id="impns" style="padding:9px">${Object.keys(SUBJ).map(k=>`<option value="${esc(k)}">${esc(SUBJ[k])}</option>`).join('')}</select><input id="impnt" placeholder="Titre du chapitre" style="flex:1;min-width:160px;padding:9px"><button class="btn" onclick="__imp.newch()">Créer</button></div></details>
+  <p style="margin-top:14px"><b>2. Tes cartes</b> : colle du texte ou choisis un fichier</p>
+  <textarea id="imptxt" rows="8" style="width:100%;padding:10px;box-sizing:border-box" placeholder="Recto / Verso" oninput="__imp.input(this.value)">${esc(IMP.txt)}</textarea>
+  <div class="row" style="margin-top:8px"><label class="btn">Choisir un fichier<input type="file" accept=".txt,.csv,.md,.markdown,text/plain,text/csv" hidden onchange="__imp.file(this)"></label></div>
+  <p style="margin-top:14px"><b>3. Aperçu</b></p><div id="impprev"></div></div>`}
+})();
+
 window.__start();
 
 /* la semaine suit la hauteur de la fenêtre */

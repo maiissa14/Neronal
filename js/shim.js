@@ -19,7 +19,7 @@ window.setProfile=p=>localStorage.setItem(PROFILE_KEY,JSON.stringify(p));
 window.isAdult=()=>{const p=getProfile();return !!p&&(p.A||{})['1.2']==='18 à 24 ans'||!!p&&(p.A||{})['1.2']==='25 ans et plus'};
 window.aiKey=()=>localStorage.getItem(KEY_KEY)||'';
 window.aiAvailable=()=>isAdult()&&!!aiKey()&&!!(getProfile()||{}).aiConsent;
-window.aiVisible=()=>isAdult();   // l'IA reste cachée pour les mineurs
+window.aiVisible=()=>isAdult()&&((getProfile()||{}).wantAI!=='non'||aiAvailable());   // cachée pour les mineurs et pour qui a choisi « sans IA »
 window.lastExport=()=>+localStorage.getItem(EXPORT_KEY)||0;
 window.markExport=()=>localStorage.setItem(EXPORT_KEY,String(Date.now()));
 

@@ -266,7 +266,7 @@ function finalizeSubjects(){
 /* ---------- écrans ---------- */
 function shell(...kids){root.replaceChildren($h('div',{class:'w'},...kids));root.scrollTop=0}
 function storageChoice(){
-  const pick=v=>{P.storage=v;try{localStorage.setItem('espace_storage',v)}catch(e){}save();welcome()};
+  const pick=v=>{P.storage=v;try{localStorage.setItem('espace_storage',v)}catch(e){}save();aiChoice()};
   const on=window.driveEnabled&&window.driveEnabled();
   shell($h('h1',{},'Bienvenue dans ton espace de révisions'),
    $h('p',{},'Première question : comment veux-tu garder tes données ?'),
@@ -275,6 +275,15 @@ function storageChoice(){
      $h('button',{class:'mode pri',onclick:()=>pick('drive')},$h('b',{},'Avec sauvegarde Google Drive'),$h('span',{},on?'Une copie privée est gardée dans ton Drive : tu retrouves tout après avoir vidé ton navigateur ou sur un autre appareil. Tu choisiras à la fin du questionnaire de te connecter ou non.':'La connexion Google arrive bientôt sur ce site : tu pourras la faire plus tard, en attendant tout reste sur cet appareil.'))),
    $h('p',{class:'mu',style:'margin-top:14px'},'Dans les deux cas, tu peux changer d’avis plus tard dans « Mon compte » ou dans Paramètres. La sauvegarde Google est proposée à partir de 15 ans.'),
    $h('p',{class:'mu'},$h('a',{href:'confidentialite.html',target:'_blank'},'Confidentialité')))}
+function aiChoice(){
+  const pick=v=>{P.wantAI=v;save();welcome()};
+  shell($h('h1',{},'Un agent IA pour t’aider ?'),
+   $h('p',{},'Veux-tu utiliser une IA pour construire tes flashcards, réorganiser tes contenus ou discuter avec un assistant ?'),
+   $h('div',{class:'modes'},
+     $h('button',{class:'mode pri',onclick:()=>pick('oui')},$h('b',{},'Oui, avec l’IA'),$h('span',{},'À la fin du questionnaire, un guide pas à pas t’explique comment créer ta clé Gemini gratuite et la coller. Réservé aux personnes de 18 ans et plus.')),
+     $h('button',{class:'mode',onclick:()=>pick('non')},$h('b',{},'Non, sans IA'),$h('span',{},'L’appli fonctionne entièrement sans IA : les fonctions IA sont masquées. Tu peux importer tes flashcards depuis un fichier texte.'))),
+   $h('p',{class:'mu',style:'margin-top:14px'},'Tu pourras changer d’avis plus tard dans Paramètres.'),
+   $h('div',{class:'nav'},$h('button',{class:'btn',onclick:storageChoice},'‹ Retour')))}
 function welcome(){
   shell($h('h1',{},'Ton espace de révisions, à ta façon'),
    $h('p',{},'Réponds à quelques questions : l’appli est ensuite préparée pour toi (matières, planning, routines, couleurs).'),
@@ -327,7 +336,7 @@ function create(){
   try{localStorage.removeItem('espace_v1')}catch(e){}
   sessionStorage.removeItem('ob_draft');
   root.remove();
-  window.__bootApp(()=>{const nx=()=>{if(window.isAdult())aiStep();else done()};if(A['1.2']!=='Moins de 15 ans')driveStep(nx);else nx()})}
+  window.__bootApp(()=>{const nx=()=>{if(P.wantAI!=='non'&&window.isAdult())aiStep();else done()};if(A['1.2']!=='Moins de 15 ans')driveStep(nx);else nx()})}
 
 /* ---------- étape : sauvegarde avec le compte Google ---------- */
 function driveStep(next){
