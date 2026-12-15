@@ -95,7 +95,7 @@ function build(el,opt,buf,THREE){
  var auto=opt.autoRotate!==false&&!reduce,speed=opt.rotateSpeed||.18;
  function size(){var w=el.clientWidth||300,h=el.clientHeight||300;var pr=Math.min(global.devicePixelRatio||1,2);
   renderer.setPixelRatio(pr);renderer.setSize(w,h,false);cam.aspect=w/h;
-  var tn=Math.tan(17*Math.PI/180),dz=opt.fit?Math.max(1.5/tn,2.0/(tn*cam.aspect))*1.0:(w<h?9.6:6.4);cam.position.set(0,0,dz*(opt.zoom||1));mat.uniforms.uZc.value=-cam.position.z;mat.uniforms.uPR.value=pr*Math.min(1,Math.max(.6,Math.min(w,h)/700));
+  var tn=Math.tan(17*Math.PI/180),dz=opt.fit?Math.max(1.55/tn,2.05/(tn*cam.aspect))*1.0:(w<h?9.6:6.4);cam.position.set(0,0,dz*(opt.zoom||1));mat.uniforms.uZc.value=-cam.position.z;mat.uniforms.uPR.value=pr*Math.min(1,Math.max(.6,Math.min(w,h)/700));
   cam.updateProjectionMatrix();draw();}
  function draw(){renderer.render(scene,cam)}
  function loop(t){raf=0;if(destroyed||!visible||document.hidden){last=0;return}
