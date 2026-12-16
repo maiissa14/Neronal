@@ -331,7 +331,7 @@ function aiChoice(){
    $h('div',{class:'ok'},$h('b',{},'L’IA ne touche jamais au style du site. '),'Les couleurs, le thème, les polices et la mise en page ne changent que si tu les modifies toi-même. Elle sert uniquement à créer et organiser du contenu (matières, chapitres, planning, cartes).'),
    $h('div',{class:'modes'},
      $h('button',{class:'mode pri',onclick:()=>pick('oui')},$h('b',{},'Oui, avec l’IA'),$h('span',{},'Tu pourras créer ta clé Gemini gratuite tout de suite, avec un guide pas à pas, puis la coller ici. Réservé aux personnes de 18 ans et plus.')),
-     $h('button',{class:'mode',onclick:()=>pick('non')},$h('b',{},'Non, sans IA'),$h('span',{},'L’appli fonctionne entièrement sans IA : les fonctions IA sont masquées. Tu peux importer tes flashcards depuis un fichier texte.'))),
+     $h('button',{class:'mode',onclick:()=>pick('non')},$h('b',{},'Non, sans IA'),$h('span',{},'L’appli fonctionne entièrement sans IA. L’onglet « Avec IA » reste visible dans Flashcards : tu pourras activer l’IA plus tard si tu changes d’avis. Tu peux importer tes flashcards depuis un fichier texte.'))),
    $h('p',{class:'mu',style:'margin-top:14px'},'Tu pourras changer d’avis plus tard dans Paramètres.'),
    $h('div',{class:'nav'},$h('button',{class:'btn',onclick:storageChoice},'‹ Retour')))}
 function welcome(){

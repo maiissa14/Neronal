@@ -118,7 +118,7 @@ window.PERSONALIZE=function(S,profile){
   /* routines */
   S.routines=[];
   const RT={'Réveil':['07:00',['Se lever','Boire un verre d’eau','Ouvrir les volets']],'Sport':['18:00',['Séance de sport','Étirements']],'Lecture':['21:00',['Lire 20 minutes']],
-   'Respiration ou méditation':['08:00',['5 minutes de respiration']],'Révision du soir':['20:30',['Relire la journée','Préparer demain']],'Préparer le sac':['21:30',['Vérifier l’emploi du temps','Préparer le sac']],'Coucher':['22:30',['Écrans éteints','Se coucher']]};
+   'Respiration ou méditation':['08:00',['5 minutes de respiration']],'Révision du soir':['20:30',['Relire les cours du jour','Revoir les flashcards du jour','Noter ce qui bloque','Préparer la liste de demain']],'Préparer le sac':['21:30',['Vérifier l’emploi du temps','Préparer le sac']],'Coucher':['22:30',['Écrans éteints','Se coucher']]};
   for(const r of(A['5.4']||[])){const name=typeof r==='string'?r:r.name;if(!name)continue;const p=RT[name]||['',['Faire : '+name]];
    S.routines.push({id:uid(),name,time:(r.time)||p[0],freq:'daily',start:today,days:[0,1,2,3,4,5,6],steps:p[1].map(t=>({id:uid(),t})),log:{}})}
   /* événements : cours fixes, activités, travail */
