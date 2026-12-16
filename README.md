@@ -2,7 +2,7 @@
 
 Créé par **Maïssa Oufkir**, étudiante ([maiissa14](https://github.com/maiissa14) sur GitHub).
 
-Planner est un espace de planning et de révisions qui se personnalise à la première ouverture. Il s'adresse aux lycéens, aux étudiants et à toute personne qui prépare des examens ou des concours et veut tout garder au même endroit.
+Planner est un espace pour organiser tes études, ta vie perso et pro, qui se personnalise à la première ouverture. Il s'adresse aux lycéens, aux étudiants et à toute personne qui prépare des examens ou des concours et veut tout garder au même endroit.
 
 **Utiliser l'application : https://maiissa14.github.io/Planner/**
 
