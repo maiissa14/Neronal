@@ -292,7 +292,10 @@ const st=document.createElement('style');st.textContent=`
 (function(){const s=document.createElement('style');s.textContent=`.dayflex{display:flex;gap:16px;align-items:flex-start}.dayg{flex:1;min-width:0}
 .daylist{width:min(320px,32vw);flex:none;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;margin:0!important}
 .daylist.dragging{overflow:visible;z-index:50}
-@media(max-width:800px){.dayflex{flex-direction:column-reverse}.daylist{width:auto;position:static;max-height:none;align-self:stretch}}
+@media(max-width:800px){.dayflex{flex-direction:column-reverse;align-items:stretch}.dayg{width:100%}.daylist{width:auto;position:static;max-height:none;align-self:stretch}}
+[data-slotdrag],[data-slotsize]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html.slotdragging,html.slotdragging *{-webkit-user-select:none!important;user-select:none!important;cursor:grabbing!important}
+@media(pointer:coarse){[data-slotsize]{height:24px!important;line-height:22px!important}}
 `;document.head.append(s)})();
 
 /* ---------- Mon compte : connexion Google et sauvegarde Drive, depuis le menu ---------- */
@@ -938,7 +941,7 @@ window.__pgPaint=paint;const _r=render;render=function(){const r=_r.apply(this,a
 /* geste */
 let g=null;
 function blocked(t){if(!t||!t.closest)return true;
-  return !!t.closest('input,textarea,select,dialog,#modal,#tour,[draggable=true],[data-drag],[contenteditable],.pgnav,.noswipe,[data-noswipe]')}
+  return !!t.closest('input,textarea,select,dialog,#modal,#tour,[draggable=true],[data-drag],[data-slotdrag],[data-slotsize],[contenteditable],.pgnav,.noswipe,[data-noswipe]')}
 /* zones qui défilent de côté : on ne change de page que si elles sont déjà au bout */
 function scrollers(t){const L=[];for(let e=t;e&&e!==document.body&&!e.classList.contains('main');e=e.parentElement){const s=getComputedStyle(e);if((s.overflowX==='auto'||s.overflowX==='scroll')&&e.scrollWidth>e.clientWidth+4)L.push([e,e.scrollLeft])}return L}
 function mainTabs(){return [...document.querySelectorAll('.side .nav[data-v]')].filter(b=>!b.classList.contains('sub')&&b.dataset.a!=='newspace'&&!['newspace','undo','acct'].includes(b.dataset.v)&&b.offsetParent!==null)}
