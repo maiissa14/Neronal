@@ -427,8 +427,8 @@ function aiKeyEarly(){
     if(!adult.checked){msg.textContent='La clé gratuite est réservée aux 18 ans et plus : coche la case si c’est ton cas, ou choisis « Plus tard ».';return}
     if(!consent.checked){msg.textContent='Coche la case de compréhension pour continuer.';return}
     const k=keyI.value.trim();if(!k){msg.textContent='Colle d’abord ta clé.';return}
-    msg.textContent='Test en cours…';
-    try{const model=await window.geminiTest(k);window.geminiSetKey(k);window.geminiSetModel(model);P.aiKeyOk=1;P.aiConsent=Date.now();save();
+    const pg=window.__keyProg(msg);
+    try{const model=await window.geminiTest(k,pg);window.geminiSetKey(k);window.geminiSetModel(model);P.aiKeyOk=1;P.aiConsent=Date.now();save();
       msg.textContent='Clé acceptée (modèle '+model+'). L’IA est connectée.';setTimeout(welcome,900)}
     catch(e){msg.textContent='Ça n’a pas marché : '+(e.message||'clé refusée')+'. Vérifie que tu as copié toute la clé.'}};
   shell($h('h1',{},'Connecter l’IA (clé Gemini gratuite)'),
@@ -451,8 +451,8 @@ function aiStep(){
   const test=async()=>{
     if(!consent.checked){msg.textContent='Coche la case pour continuer.';return}
     const k=keyI.value.trim();if(!k){msg.textContent='Colle d’abord ta clé.';return}
-    msg.textContent='Test en cours…';
-    try{const model=await window.geminiTest(k);window.geminiSetKey(k);window.geminiSetModel(model);P.aiConsent=Date.now();window.setProfile(P);
+    const pg=window.__keyProg(msg);
+    try{const model=await window.geminiTest(k,pg);window.geminiSetKey(k);window.geminiSetModel(model);P.aiConsent=Date.now();window.setProfile(P);
       if(C)window.__applyAI&&window.__applyAI({tone:tone.value,len:len.value,vous:vous.value,know:know.value.trim()});
       msg.textContent='Clé acceptée (modèle '+model+'). L’IA est connectée.';
       if(A['2.7']&&A['2.7'].startsWith('Laisser'))await window.__aiProgram&&window.__aiProgram();

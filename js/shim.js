@@ -86,14 +86,27 @@ const sample=async function(input,opt){
 sample.json=async function(prompt,opt){
   const r=await sample(prompt,Object.assign({},opt,{json:true}));
   try{return JSON.parse(r.text.replace(/^```(?:json)?\s*|\s*```$/g,''))}catch(e){throw gerr('invalid_json','Réponse illisible.')}};
-window.geminiTest=async function(key){
-  /* vérifie la clé et choisit un modèle disponible gratuitement */
-  const r=await _fetch(API+'models?pageSize=200',{headers:{'x-goog-api-key':key}});
-  if(!r.ok)throw gerr('key','Clé refusée par Google ('+r.status+').',r.status);
+window.geminiTest=async function(key,onStep){
+  /* vérifie la clé et choisit un modèle disponible gratuitement : 2 appels légers, 15 s maximum chacun */
+  const step=(n,t)=>{try{onStep&&onStep(n,t)}catch(e){}};
+  const timed=async(url,o,what)=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),15000);
+    try{return await _fetch(url,Object.assign({},o,{signal:ac.signal}))}
+    catch(e){if(e&&e.name==='AbortError')throw gerr('timeout','Google ne répond pas après 15 secondes ('+what+'). Vérifie ta connexion internet et réessaie.');throw gerr('net','Connexion à Google impossible : vérifie ta connexion internet.')}
+    finally{clearTimeout(tm)}};
+  step(1,'Vérification de la clé…');
+  const r=await timed(API+'models?pageSize=200',{headers:{'x-goog-api-key':key}},'vérification de la clé');
+  if(!r.ok)throw gerr('key',r.status===400||r.status===403?'Clé refusée par Google : vérifie que tu as copié toute la clé.':'Clé refusée par Google ('+r.status+').',r.status);
   const names=((await r.json()).models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/',''));
   const pick=PREFERRED.find(p=>names.includes(p))||names.find(n=>/flash/.test(n)&&!/(preview|live|tts|image|audio|thinking)/.test(n))||names[0];
   if(!pick)throw gerr('model','Aucun modèle utilisable avec cette clé.');
-  await call([{text:'Réponds seulement : ok'}],{},key,pick);
+  /* essai de génération sur le modèle le plus rapide disponible, avec une réponse de quelques mots */
+  const lite=names.find(n=>/flash-lite/.test(n)&&!/(preview|live|tts|image|audio)/.test(n))||pick;
+  step(2,'Connexion à Gemini…');
+  const g=await timed(API+'models/'+lite+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts:[{text:'Réponds seulement : ok'}]}],generationConfig:{maxOutputTokens:16,temperature:0}})},'premier message');
+  if(!g.ok){if(g.status===429)throw gerr('quota','La clé marche, mais la limite gratuite de Gemini est atteinte pour l’instant. Réessaie dans quelques minutes.',429);
+    if(g.status===401||g.status===403)throw gerr('key','Clé refusée par Google : vérifie-la.',g.status);
+    let m='';try{m=(await g.json()).error.message}catch(e){}throw gerr('api','Erreur Gemini ('+g.status+') '+m.slice(0,160),g.status)}
+  step(3,'Réponse reçue');
   return pick};
 
 window.appSvc={async use(n){
@@ -118,3 +131,12 @@ storage.ask();
 })();
 
 window.goalsLabel=()=>((getProfile()||{}).concours?'Objectifs et concours':'Objectifs');
+
+/* barre de progression du test de clé Gemini */
+window.__keyProg=function(el){if(!el)return()=>{};
+  if(!document.getElementById('kprogcss')){const st=document.createElement('style');st.id='kprogcss';st.textContent='.kprog{display:flex;flex-direction:column;gap:6px;margin-top:6px}.kbar{height:6px;border-radius:3px;background:color-mix(in srgb,var(--fg,#f5f5f7) 14%,transparent);overflow:hidden}.kbar i{display:block;height:100%;width:0;border-radius:3px;background:var(--ac,#8e8e93);transition:width 1.2s cubic-bezier(.2,.8,.2,1)}.kprog small{font-size:13px;opacity:.85}@media(prefers-reduced-motion:reduce){.kbar i{transition:none}}';document.head.appendChild(st)}
+  el.innerHTML='<div class="kprog" role="progressbar" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0"><div class="kbar"><i></i></div><small>Préparation…</small></div>';
+  const bar=el.querySelector('.kbar i'),lab=el.querySelector('small'),pb=el.querySelector('.kprog');let t0=Date.now(),tick=null;
+  const W={1:45,2:90,3:100};
+  tick=setInterval(()=>{if(!lab.isConnected){clearInterval(tick);return}const s=Math.round((Date.now()-t0)/1000);if(s>=4&&lab&&!/s\)$/.test(lab.textContent))lab.textContent=lab.textContent.replace(/…$/,'… ('+s+' s)');else if(lab)lab.textContent=lab.textContent.replace(/\(\d+ s\)$/,'('+s+' s)')},1000);
+  return (n,t)=>{requestAnimationFrame(()=>{bar.style.width=W[n]+'%'});lab.textContent=t;pb.setAttribute('aria-valuenow',n);if(n>=3)clearInterval(tick)}};
