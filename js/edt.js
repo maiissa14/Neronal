@@ -409,7 +409,7 @@ html.ez-dragging,html.ez-dragging *{cursor:grabbing!important;user-select:none!i
 .ez-dlg .ez-choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.ez-dlg .ez-choices .btn{min-height:44px}
 .ez-dlg .ez-choices .btn{height:auto;line-height:1.3;padding-top:9px;padding-bottom:9px;white-space:normal;text-align:center}
 .ez-dlg.ez-ask .ez-choices{flex-direction:column;align-items:stretch}
-@media(max-width:520px){.ez-dlg .ez-form{grid-template-columns:1fr}}
+.ez-dlg .ez-form label{min-width:0}.ez-dlg .ez-form input.ttin{width:100%}
 `;document.head.appendChild(css);
 
 /* ---------- branchements dans l’appli ---------- */
