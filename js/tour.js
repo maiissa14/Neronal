@@ -19,6 +19,7 @@ const STEPS=[
  {sec:'Études',z:'etu',v:'etu',sel:'[data-a="addsubj"]',t:'Ajouter une matière',x:'Ajoute ou supprime une matière à tout moment. Les chapitres, les flashcards et les statistiques suivent.'},
  {sec:'Études',z:'etu',v:'etu',sel:{tx:'Progression'},t:'Progression',x:'Ton avancement par matière : chapitres vus, révisés, maîtrisés.'},
  {sec:'Études',z:'etu',v:'etu',sel:{tx:'Prochaines échéances'},opt:1,t:'Prochaines échéances',x:'Les prochaines dates à ne pas rater, et ce qui est en retard juste en dessous.'},
+ {sec:'Études',z:'etu',v:'etu',sel:'.pgnav',t:'Glisse de page en page',x:'Dans un menu comme Études, tu passes d’une page à la suivante en glissant le doigt vers la gauche ou la droite (sur ordinateur : les flèches ← → du clavier). Les petits points et les flèches en bas font la même chose et montrent où tu es.'},
  /* ---- Planning ---- */
  {sec:'Planning',z:'etu',v:'study',sel:'.main .tabs',t:'Planning',x:'« Révisions » montre ton planning par période, « Tous les chapitres » la liste complète de tes chapitres.'},
  {sec:'Planning',z:'etu',v:'study',sel:'[data-a="newch"]',t:'Ajouter un chapitre',x:'Crée un chapitre : choisis la matière, le nom et la date prévue. Tu peux aussi y joindre des fichiers.'},

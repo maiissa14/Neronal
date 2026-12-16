@@ -3,7 +3,7 @@
 (function(){
 'use strict';
 const COLS=['#e5484d','#2f7cf6','#30a46c','#8e5bd8','#f08a24','#e660a8','#12a594','#c9a227','#6e6ef0','#d6409f'];
-const ACCENTS={gris:'#8e8e93',ambre:'#d9822b',bleu:'#2f7cf6',vert:'#30a46c',violet:'#8e5bd8',rose:'#e660a8',graphite:'#52525b'};
+const ACCENTS={blanc:'#f5f5f7',gris:'#8e8e93',ambre:'#d9822b',bleu:'#2f7cf6',vert:'#30a46c',violet:'#8e5bd8',rose:'#e660a8',graphite:'#52525b'};
 const pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const addD=(s,n)=>{const [a,b,c]=s.split('-').map(Number),d=new Date(a,b-1,c);d.setDate(d.getDate()+n);return iso(d)};
 const dow=s=>{const [a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c).getDay()};
@@ -70,7 +70,8 @@ window.PERSONALIZE=function(S,profile){
   const wake=(A['4.3']||{}).wake,sleep=(A['4.3']||{}).sleep;
   S.set.startHour=wake?Math.max(0,Math.min(12,+wake.split(':')[0])):({'Le matin':7,'L’après-midi':9,'Le soir':9}[A['4.2']]||7);
   S.set.theme={'Sombre':'dark','Clair':'light','Suivre l’appareil':'auto'}[A['8.1']]||'dark';
-  const acc=A['8.1b'];S.set.accent=hexOk(acc)?acc:(ACCENTS[acc]||'#8e8e93');S.set.acv2=1;const bgc=A['8.1c'];S.set.bg=hexOk(bgc)?bgc:(BGS[bgc]?bgc:'');
+  const acc=A['8.1b']||'blanc';S.set.accent=hexOk(acc)?acc:(ACCENTS[acc]||'#f5f5f7');S.set.acv2=1;const bgc=A['8.1c']||(S.set.theme==='dark'?'Noir':'');S.set.bg=hexOk(bgc)?bgc:(BGS[bgc]?bgc:'');
+  if(bgc==='Noir'&&!S.set.fxu){S.set.fxu={bg:'#000000',ink:'#3a3a3c',ac:'#636366'};S.set.fx=Object.assign({},S.set.fxu)}
   S.set.fxAnim=!(A['8.2']==='Non'||(A['8.2']==='Seulement sur ordinateur'&&matchMedia('(pointer:coarse)').matches));
   S.set.brain3d=A['8.3']!=='Non, juste des boutons';
   S.set.textSize=A['8.5']==='Grand'?'big':'normal';S.set.contrast=A['8.5']==='Contraste élevé';
