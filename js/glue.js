@@ -1121,6 +1121,34 @@ VIEWS.routs=function(){return vRout().replace('<h1>Routines et habitudes</h1>','
 
 /* ---------- verre sans flou de fond sur les grandes surfaces : le flou d'un dégradé sombre recrée des stries (marches de 1 niveau) ---------- */
 (function(){const st=document.createElement('style');st.textContent='.dpager,.side,.card,.lk-card,.brand,.dpage{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}';document.head.appendChild(st)})();
+
+/* ---------- nouveau chapitre : toujours rattaché à une matière (existante ou créée sur place) ---------- */
+(function(){
+const subs=()=>((typeof S!=='undefined'&&S&&S.subjects)||[]).filter(x=>x&&x.k&&x.name);
+const COLS=['#5e8bff','#e5484d','#30a46c','#f08a24','#8e4ec6','#d6409f','#12a594','#ffb224'];
+function ncOpen(o){o=o||{};const L=subs(),none=!L.length,pre=o.sk&&L.some(x=>x.k===o.sk)?o.sk:(L[0]&&L[0].k)||'__new';
+  const d=dlg('<h2 style="margin-top:0">Nouveau chapitre</h2><p class="mut" style="margin-top:0">Un chapitre appartient toujours à une matière : il apparaîtra ensuite dans Études, le planning, le calendrier et les flashcards.</p>'
+   +'<label class="mut">Titre du chapitre</label><input id="nct" value="'+esc(o.t||'')+'" maxlength="80" style="width:100%;padding:10px;margin:4px 0 12px" autocomplete="off">'
+   +'<label class="mut">Matière</label><select id="ncs" style="width:100%;padding:10px;margin:4px 0 12px">'+L.map(x=>'<option value="'+esc(x.k)+'"'+(x.k===pre?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'<option value="__new"'+(pre==='__new'?' selected':'')+'>＋ Créer une nouvelle matière…</option></select>'
+   +'<div id="ncnew" style="display:'+(pre==='__new'?'block':'none')+'">'+(none?'<p class="mut">Tu n’as pas encore de matière : crée la première ici.</p>':'')+'<label class="mut">Nom de la nouvelle matière</label><input id="ncn" maxlength="40" style="width:100%;padding:10px;margin:4px 0 8px" autocomplete="off"><label class="mut">Couleur</label> <input id="ncc" type="color" value="'+COLS[L.length%COLS.length]+'" style="vertical-align:middle;margin:4px 0 12px"></div>'
+   +(o.date!==undefined?'<label class="mut">Date prévue (facultatif)</label><input id="ncd" type="date" value="'+esc(o.date||'')+'" style="width:100%;padding:10px;margin:4px 0 12px">':'')
+   +'<div class="row" style="margin-top:8px"><button class="btn pri" data-a="ncok">Créer le chapitre</button></div>');
+  window.__nc=o;
+  setTimeout(()=>{const s=d.querySelector('#ncs');s&&s.addEventListener('change',()=>{d.querySelector('#ncnew').style.display=s.value==='__new'?'block':'none'});const t=d.querySelector('#nct');t&&t.focus()},60)}
+ACT.ncok=function(){const q=id=>document.getElementById(id),t=(q('nct').value||'').trim();let sk=q('ncs').value;const o=window.__nc||{};
+  if(!t){toast('Donne un titre au chapitre');return}
+  let nn='',col='';if(sk==='__new'){nn=(q('ncn').value||'').trim();col=q('ncc').value||COLS[0];if(!nn){toast('Donne un nom à la nouvelle matière');return}
+    if(Object.values(SUBJ).some(v=>v.toLowerCase()===nn.toLowerCase())){toast('Cette matière existe déjà : choisis-la dans la liste');return}}
+  const dt=q('ncd')?q('ncd').value:(o.date||'');const id='C'+uid();let sname='';
+  document.querySelectorAll('dialog[open]').forEach(x=>x.close());
+  mut(()=>{if(sk==='__new'){sk='m'+uid();(S.subjects=S.subjects||[]).push({k:sk,name:nn,col});S.set.colors[sk]=col;syncSubjects()}
+    sname=SUBJ[sk]||'';const c={id,s:SK2G[sk]||sk,n:0,t,o:'',th:'',res:[],custom:1,ord:9999+S.custom.length};S.custom.push(c);CHS[id]=c;cst(id).s=sk;if(dt)cst(id).d=dt},'Nouveau chapitre');
+  ankiCh=id;try{toast('Chapitre créé dans « '+(SUBJ[sk]||sname)+' »')}catch(e){}if(o.after)try{o.after(id)}catch(e){}};
+window.__ncOpen=ncOpen;
+ACT.newch=function(){ncOpen({})};
+if(window.__imp)window.__imp.newch=function(){const t=(document.getElementById('impnt')||{}).value,sk=(document.getElementById('impns')||{}).value;ncOpen({t:(t||'').trim(),sk})};
+const _ae=window.addEco;window.addEco=function(b,d){const sl=b&&b.previousElementSibling,sk=sl&&sl.value,t=sl&&sl.previousElementSibling&&sl.previousElementSibling.value.trim();ncOpen({t:t||'',sk,date:d||''})};
+})();
 window.__start();
 
 /* la semaine suit la hauteur de la fenêtre */
