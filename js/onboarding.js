@@ -156,10 +156,12 @@ const CSS=`
 #ob .q.solo .qt{font:600 28px/1.15 var(--disp);letter-spacing:-.018em;margin:4px 0 8px}
 #ob .q.solo>.hint{font-size:16px}
 #ob details.more{margin:-4px 0 12px;color:var(--fg2);font-size:15px}#ob details.more summary{cursor:pointer;color:var(--fg);text-decoration:underline;text-underline-offset:3px;list-style:none;display:inline-block;min-height:32px;line-height:32px}#ob details.more summary::-webkit-details-marker{display:none}#ob details.more>div{margin-top:4px;line-height:1.5}
-#ob .swh{position:fixed;left:0;right:0;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 76px);margin:0;text-align:center;font-size:13px;color:var(--fg3);pointer-events:none}
+#ob .nav.slnav{flex-wrap:wrap}#ob .nav.slnav .btn{flex:1 1 0}#ob .nav.slnav .btn.pri{flex:2 1 0}
+#ob .swh{flex:1 1 100%;margin:0 0 2px;text-align:center;font-size:13px;color:var(--fg3);pointer-events:none}
 #ob .swh.first{color:var(--fg);font-weight:600;font-size:14px;animation:obnudge 1.6s ease-in-out .6s 3}
 @keyframes obnudge{0%,100%{transform:none}40%{transform:translateX(-10px)}60%{transform:translateX(4px)}}
 #ob .swpad{height:28px}
+@media(min-width:700px) and (min-height:700px){#ob .w.slide{padding-top:max(28px,9vh)}}
 #ob .nav .btn.back{flex:0 0 52px;font-size:22px!important;padding:0}
 #ob .lead{font-size:19px;line-height:1.45;margin:4px 0 16px}
 @media(max-width:520px){#ob .modes{grid-template-columns:1fr}#ob h1{font-size:30px}#ob .w{padding-left:16px;padding-right:16px}#ob .q{padding:16px;border-radius:20px}}
@@ -260,7 +262,7 @@ function build(q,redraw){
     return out}
   if(q.type==='filiere'){const L=P.levelId&&PROG[P.levelId];
     {const first=L?[P.levelId]:[],order=first.concat(Object.keys(PROG).filter(k=>!first.includes(k)));
-     out.push($h('p',{class:'hint'},'Tous les parcours types, avec des chapitres indicatifs (touches-en un, ou passe directement aux domaines plus bas) :'));
+     out.push($h('p',{class:'hint'},'Touche un parcours type, ou choisis des domaines plus bas.'));
      out.push($h('input',{type:'text',placeholder:'Rechercher un parcours (maths, droit, biologie…)',value:P.fq||'',oninput:e=>{P.fq=e.target.value;drawFil()}}));
      const fwrap=$h('div',{});out.push(fwrap);
      const drawFil=()=>{const f=(P.fq||'').toLowerCase();fwrap.replaceChildren(...order.flatMap(k=>{const Lk=PROG[k],fl=Lk.filieres.filter(x=>!f||x.label.toLowerCase().includes(f)||(Lk.label||'').toLowerCase().includes(f));if(!fl.length)return[];
@@ -438,15 +440,15 @@ function page(dir){
   const progBox=$h('div',{},prog());
   const content=$h('div');
   const draw=()=>{content.replaceChildren(...sl.qs.filter(q=>!q.show||q.show()||sl.qs.length===1).map(q=>renderQ(q,solo)));progBox.replaceChildren(prog())};draw();
-  content.addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>{const y=root.scrollTop;draw();root.scrollTop=y},0)});
+  content.addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>{const y=root.scrollTop;err.hidden=true;draw();root.scrollTop=y},0)});
   const hint=$h('p',{class:'swh'+(i===0&&!EDIT?' first':'')},TOUCH?'Glisse vers la gauche pour continuer':'Flèches ← →, molette ou pavé tactile pour défiler');
-  const nav=$h('div',{class:'nav'},
-    $h('button',{class:'btn back','aria-label':EDIT?'Retour aux sections':'Page précédente',onclick:()=>EDIT&&i===0?editMenu():go(-1)},'‹'),
-    EDIT?$h('button',{class:'btn',onclick:()=>{step='recap';save();recap()}},'Terminer'):$h('button',{class:'btn',onclick:()=>next(S.indexOf(th)+1)},'Passer la section'),
+  const nav=$h('div',{class:'nav slnav'},hint,
+    $h('button',{class:'btn back','aria-label':EDIT?'Retour aux sections':'Page précédente',onclick:()=>EDIT&&pos===1?editMenu():go(-1)},'‹'),
+    EDIT?$h('button',{class:'btn',onclick:()=>{step='recap';save();recap()}},'Terminer'):$h('button',{class:'btn',onclick:()=>next(S.indexOf(th)+1)},'Passer'),
     $h('button',{class:'btn pri',onclick:()=>fwd('btn')},'Continuer ›'));
   shell(head,progBox,content,err,$h('div',{class:'swpad'}));
-  const w=root.querySelector('.w');w.classList.add(dir<0?'from-l':'from-r');
-  root.append(hint,nav);NAV={next:fwd,prev:()=>go(-1)};bindSwipe()}
+  const w=root.querySelector('.w');w.classList.add('slide',dir<0?'from-l':'from-r');
+  root.append(nav);NAV={next:fwd,prev:()=>go(-1)};bindSwipe()}
 function snap(){const w=root.querySelector('.w');if(!w)return;w.style.transition='transform .25s cubic-bezier(.2,.7,.2,1),opacity .25s';w.style.transform='';w.style.opacity=''}
 /* gestes : glisser au doigt, flèches du clavier, molette ou pavé tactile */
 function hScroll(t){for(let e=t;e&&e!==root;e=e.parentElement){if(e.scrollWidth>e.clientWidth+2&&/auto|scroll/.test(getComputedStyle(e).overflowX))return true}return false}
