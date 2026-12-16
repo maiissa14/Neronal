@@ -58,6 +58,9 @@ const Q=[
 {id:'5.6',t:'Veux-tu un bilan régulier ?',type:'single',opts:['Chaque semaine','Chaque mois','Jamais']},
 {id:'6.1',t:'Quels domaines de ta vie perso veux-tu suivre ?',type:'multi',opts:['Sport','Santé (rendez-vous seulement)','Budget','Administratif','Famille et amis','Loisirs et projets','Maison','Voyages'],show:()=>zone('Perso'),hint:'N’écris rien de détaillé sur ta santé.'},
 {id:'6.2',t:'As-tu des activités régulières ?',type:'list',max:15,fields:[['title','Nom',{ph:'Ex. basket'}],['day','Jour',{days:true}],['start','Début',{type:'time'}],['end','Fin',{type:'time'}]],show:()=>zone('Perso')},
+{id:'6.4',t:'Veux-tu suivre et réguler ton sommeil ?',type:'single',opts:['Non','Oui, suivre mon sommeil'],def:'Non',hint:'Si oui, des plages de sommeil apparaissent dans le calendrier et un suivi (durée, qualité, courbes) s’ajoute dans Routines. Tu pourras le changer plus tard.'},
+{id:'6.5',t:'À quelle heure veux-tu te coucher ?',type:'single',opts:['21:30','22:00','22:30','23:00','23:30','00:00','00:30'],def:'23:00',show:()=>/^Oui/.test(A['6.4']||'')},
+{id:'6.6',t:'À quelle heure veux-tu te lever ?',type:'single',opts:['05:30','06:00','06:30','07:00','07:30','08:00','08:30','09:00'],def:'07:00',show:()=>/^Oui/.test(A['6.4']||''),hint:'La durée de sommeil visée se calcule toute seule (une nuit de 7 à 9 heures convient à la plupart des adultes, un peu plus pour les adolescents).'},
 {id:'6.3',t:'Quel est ton objectif perso du moment ?',type:'text',ph:'Une phrase (facultatif)',show:()=>zone('Perso')},
 {id:'7.1',s:1,t:'Quelle est ta situation professionnelle ?',type:'single',opts:['Aucune pour l’instant','Je cherche un stage','Stage en cours','Alternance','Job étudiant','Emploi','Indépendant'],show:()=>zone('Pro')},
 {id:'7.2',t:'Quel poste ou secteur vises-tu ?',type:'text',ph:'Un à trois intitulés',show:()=>zone('Pro')&&/cherche|Alternance|Emploi/.test(A['7.1']||'')},
@@ -200,10 +203,10 @@ function build(q,redraw){
     return out}
   /* --- types spéciaux : niveau, filière, matières, types, programme --- */
   if(q.type==='level'){
-    const grp=sitKey(),rel=CURSUS.filter(c=>c.g.includes(grp)),all=P.allCursus||!rel.length,list=all?CURSUS:rel;
-    out.push($h('div',{class:'opts'},list.map(c=>chip(c.label,P.cursusId===c.id,()=>{P.cursusId=c.id;P.year=null;P.levelId=null;P.filiereId=null;dropSrc('sante');dropSrc('preset');A['2.1']=c.years.length?'':c.label;
-      if(!c.years.length){}save();redraw()})),
-      all?null:chip('Autre cursus…',false,()=>{P.allCursus=true;redraw()})));
+    const grp=sitKey(),rel=CURSUS.filter(c=>c.g.includes(grp)),oth=CURSUS.filter(c=>!rel.includes(c));
+    const pick=c=>chip(c.label,P.cursusId===c.id,()=>{P.cursusId=c.id;P.year=null;P.levelId=null;P.filiereId=null;dropSrc('sante');dropSrc('preset');A['2.1']=c.years.length?'':c.label;save();redraw()});
+    if(rel.length){out.push($h('div',{class:'opts'},rel.map(pick)))}
+    if(oth.length){out.push($h('p',{class:'hint',style:'margin-top:14px'},rel.length?'Tous les autres cursus :':'Choisis ton cursus :'),$h('div',{class:'opts',style:'margin-top:0'},oth.map(pick)))}
     const c=CURSUS.find(x=>x.id===P.cursusId);
     if(c&&c.years.length){out.push($h('p',{class:'hint',style:'margin-top:16px'},'Quelle année ?'),
       $h('div',{class:'opts',style:'margin-top:0'},c.years.map(y=>chip(y,P.year===y,()=>{P.year=y;A['2.1']=c.label+' · '+y;P.levelId=presetFor(c,y);P.filiereId=null;
@@ -212,9 +215,13 @@ function build(q,redraw){
     if(c&&!c.years.length)out.push($h('input',{type:'text',placeholder:'Ton cursus (ex. formation de pilote, concours de la fonction publique…)',value:A['2.1']||'',style:'margin-top:12px',oninput:e=>{A['2.1']=e.target.value;save()}}));
     return out}
   if(q.type==='filiere'){const L=P.levelId&&PROG[P.levelId];
-    if(L){out.push($h('p',{class:'hint'},'Programme type avec chapitres (indicatif) :'),
-      $h('div',{class:'opts',style:'flex-direction:column;margin-top:0'},L.filieres.map(f=>chip(f.label,P.filiereId===f.id,()=>{P.filiereId=f.id;A['2.2']=f.label;
-        dropSrc('preset');addSubjects(f.subjects.map(s=>({name:s[0],type:s[1],chapters:s[2].split('|')})),'preset',true);save();redraw()}))))}
+    {const first=L?[P.levelId]:[],order=first.concat(Object.keys(PROG).filter(k=>!first.includes(k)));
+     out.push($h('p',{class:'hint'},'Tous les parcours types, avec des chapitres indicatifs (touches-en un, ou passe directement aux domaines plus bas) :'));
+     out.push($h('input',{type:'text',placeholder:'Rechercher un parcours (maths, droit, biologie…)',value:P.fq||'',oninput:e=>{P.fq=e.target.value;drawFil()}}));
+     const fwrap=$h('div',{});out.push(fwrap);
+     const drawFil=()=>{const f=(P.fq||'').toLowerCase();fwrap.replaceChildren(...order.flatMap(k=>{const Lk=PROG[k],fl=Lk.filieres.filter(x=>!f||x.label.toLowerCase().includes(f)||(Lk.label||'').toLowerCase().includes(f));if(!fl.length)return[];
+       return[$h('p',{class:'hint',style:'margin:12px 0 4px'},Lk.label||k),$h('div',{class:'opts',style:'flex-direction:column;margin-top:0'},fl.map(x=>chip(x.label,P.filiereId===x.id,()=>{P.levelId=k;P.filiereId=x.id;A['2.2']=x.label;dropSrc('preset');addSubjects(x.subjects.map(s=>({name:s[0],type:s[1],chapters:s[2].split('|')})),'preset',true);save();redraw()})))]}))};
+     drawFil()}
     out.push($h('p',{class:'hint',style:'margin-top:16px'},'Domaines : choisis-en un ou plusieurs.'));
     out.push($h('input',{type:'text',placeholder:'Rechercher un domaine (droit, physique, sociologie…)',value:P.domq||'',oninput:e=>{P.domq=e.target.value;const p=e.target.selectionStart;drawDom();}}));
     const dwrap=$h('div',{class:'opts'});out.push(dwrap);

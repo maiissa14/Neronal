@@ -76,6 +76,7 @@ window.PERSONALIZE=function(S,profile){
   S.set.textSize=A['8.5']==='Grand'?'big':'normal';S.set.contrast=A['8.5']==='Contraste élevé';
   S.set.userName=(A['1.1']||'').trim();
   S.set.zones=(A['1.4']&&A['1.4'].length)?A['1.4']:['Études'];
+  S.set.sleep={on:/^Oui/.test(A['6.4']||''),bed:A['6.5']||'23:00',wake:A['6.6']||'07:00',cal:true,rem:true};S.sleepLog=S.sleepLog||{};
   S.set.hide=[];
   if(A['5.2']==='Non')S.set.hide.push('anki');
   if(A['2.10']==='Jamais')S.set.hide.push('ex');
