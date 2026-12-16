@@ -539,8 +539,8 @@ window.__hues=function(o2){o2=o2||{};
   const toHsl=h=>{const[r,g,b]=rgb(h),mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let H=0,Sx=0;if(mx!==mn){const d=mx-mn;Sx=l>.5?d/(2-mx-mn):d/(mx+mn);H=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;H*=60}return[H,Sx,l]};
   const fromHsl=(H,Sx,l)=>{H=((H%360)+360)%360;const c=(1-Math.abs(2*l-1))*Sx,x=c*(1-Math.abs((H/60)%2-1)),m=l-c/2;const[r,g,b]=H<60?[c,x,0]:H<120?[x,c,0]:H<180?[0,c,x]:H<240?[0,x,c]:H<300?[x,0,c]:[c,0,x];return'#'+[r,g,b].map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('')};
   const L=window.__lum||lum,ct=(a,b)=>{const x=L(a),y=L(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
-  let[h0,s0]=toHsl(acc);if(s0<.2){h0=215;s0=.55}const s=Math.min(.85,Math.max(.5,s0));
-  const off=[0,26,-26,52,-52,78,-78,104],lt=dk?[.7,.62,.78,.66,.74,.6,.8,.68]:[.44,.52,.37,.48,.41,.55,.34,.5];
+  let[h0,s0]=toHsl(acc);if(s0<.2){h0=215;s0=.55}const s=dk?Math.min(.68,Math.max(.42,s0*.85)):Math.min(.85,Math.max(.5,s0));
+  const off=[0,34,-34,68,-68,102,-102,136],lt=dk?[.66,.5,.76,.42,.6,.72,.46,.56]:[.44,.6,.33,.52,.66,.39,.56,.28];
   const ids=['etu','perso','pro'].concat(((S.set&&S.set.spaces)||[]).map(x=>x.id)),o={};
   ids.forEach((id,i)=>{let l=lt[i%8],c=fromHsl(h0+off[i%8],s,l),n=0;while(ct(c,bg)<3&&n++<30){l+=dk?.015:-.015;c=fromHsl(h0+off[i%8],s,Math.max(.12,Math.min(.9,l)))}o[id]=c});
   return o};
@@ -645,6 +645,7 @@ function chips(slot){const old=slot.parentNode.querySelector('.brainchips');if(o
   d.innerHTML=l.map(k=>`<button class="btn sm" data-a="brsub" data-k="${esc(k)}"><span class="dot" style="background:${colOf?colOf(k):'#888'}"></span>${esc(SUBJ[k])}</button>`).join('');
   slot.after(d)}
 ACT.brsub=function(el){exSub=el.dataset.k;exCh='';view='res';modal=null;render()};
+window.__brainInst=()=>inst;
 window.Brain={
   place(){
     const slot=document.getElementById('brainslot');
@@ -653,13 +654,13 @@ window.Brain={
     if(!slot){if(host.parentNode!==park)park.append(host);return}
     mode=slot.dataset.mode;slot.append(host);slot.setAttribute('role','img');slot.setAttribute('aria-label','Cerveau 3D : '+(mode==='zones'?'touche un espace (Études, Perso, Pro) pour l’ouvrir':'cerveau décoratif ; choisis une matière dans la liste'));
     chips(slot);
-    if(inst){try{inst.setTheme(dark()?'dark':'light');const rg=regionsFor(mode);const zc=zoneColors();inst.setColors({etudes:zc.etu,perso:zc.perso,pro:zc.pro});inst.setRegions(rg);inst.setFocus(mode==='subj'&&!rg?'Études':null)}catch(e){}return}
+    if(inst){try{inst.setTheme(dark()?'dark':'light');const rg=regionsFor(mode);const zc=zoneColors();inst.setColors({etudes:zc.etu,perso:zc.perso,pro:zc.pro,hypophyse:zc.etu,centre:zc.etu});inst.setRegions(rg);inst.setFocus(mode==='subj'&&!rg?'Études':null)}catch(e){}return}
     if(busy||state===3)return;busy=true;
     host.innerHTML='<div class="mut" style="display:grid;place-items:center;height:100%">Chargement du cerveau…</div>';
-    load().then(()=>{host.innerHTML='';return BrainViz.mountBrain(host,{dataUrl:'lib/points.bin',theme:dark()?'dark':'light',fit:true,autoRotate:true,highlightOnClick:false,onZone,regions:regionsFor(mode),colors:{etudes:zoneColors().etu,perso:zoneColors().perso,pro:zoneColors().pro}})})
+    load().then(()=>{host.innerHTML='';return BrainViz.mountBrain(host,{dataUrl:'lib/points.bin',theme:dark()?'dark':'light',fit:true,autoRotate:true,highlightOnClick:false,onZone,regions:regionsFor(mode),colors:{etudes:zoneColors().etu,perso:zoneColors().perso,pro:zoneColors().pro,hypophyse:zoneColors().etu,centre:zoneColors().etu}})})
      .then(b=>{inst=b;busy=false;state=2;try{b.setFocus(mode==='subj'&&!regionsFor(mode)?'Études':null)}catch(e){}})
      .catch(()=>{busy=false;state=3;host.innerHTML='<div class="mut" style="display:grid;place-items:center;height:100%">Le cerveau 3D n’a pas pu se charger. Utilise les boutons.</div>'})},
-  refresh(){if(inst){try{inst.setTheme(dark()?'dark':'light');const zc=zoneColors();inst.setColors({etudes:zc.etu,perso:zc.perso,pro:zc.pro});if(mode)inst.setRegions(regionsFor(mode))}catch(e){}}}};
+  refresh(){if(inst){try{inst.setTheme(dark()?'dark':'light');const zc=zoneColors();inst.setColors({etudes:zc.etu,perso:zc.perso,pro:zc.pro,hypophyse:zc.etu,centre:zc.etu});if(mode)inst.setRegions(regionsFor(mode))}catch(e){}}}};
 const _at2=applyTheme;applyTheme=function(){_at2.apply(this,arguments);try{Brain.refresh()}catch(e){}};
 })();
 
