@@ -169,7 +169,7 @@ function linkDlg(gid){
 
 
 /* ---------- Avis (sans serveur) : lien GitHub Discussions + rappel poli ---------- */
-const AVIS_URL='https://github.com/maiissa14/Planner/discussions/categories/livre-d-or',AVIS_K='espace_avis';
+const AVIS_URL='https://github.com/maiissa14/Neuronly/discussions/categories/livre-d-or',AVIS_K='espace_avis';
 const avis=()=>{try{return JSON.parse(localStorage.getItem(AVIS_K)||'{}')}catch(e){return{}}};
 function avisDue(){const a=avis(),p=getProfile()||{};if(!p.created||((p.A||{})['1.2']==='Moins de 15 ans'))return false;
   if(a.s==='done'||a.s==='never'||(a.n||0)>=2)return false;
@@ -718,7 +718,7 @@ const fmt=(m)=>p2(Math.floor(m/60)%24)+p2(m%60)+'00';
 const addDays=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+p2(x.getMonth()+1)+'-'+p2(x.getDate())};
 const KIND={ch:'Chapitre',ses:'Séance',ev:'Événement',task:'Tâche',dl:'Échéance',fc:'Flashcards',rt:'Routine'};
 window.__icsBuild=function(){
-  const c=cfg(),out=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Planner//Export//FR','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Planner'];
+  const c=cfg(),out=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Neuronly//Export//FR','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Neuronly'];
   const t0=TODAY(),now=new Date(),stamp=now.getUTCFullYear()+p2(now.getUTCMonth()+1)+p2(now.getUTCDate())+'T'+p2(now.getUTCHours())+p2(now.getUTCMinutes())+p2(now.getUTCSeconds())+'Z';
   let n=0;
   for(let i=0;i<c.days;i++){const d=addDays(t0,i);let L=[];try{L=dayItems(d)||[]}catch(e){}
@@ -733,7 +733,7 @@ window.__icsBuild=function(){
      const dd=st>=1440?addDays(d,1):d,mm=st%1440;out.push('BEGIN:VEVENT','UID:sleep-'+d+'@planner','DTSTAMP:'+stamp,'SUMMARY:'+esc2('Coucher'),'DTSTART:'+ymd(dd)+'T'+fmt(mm),'DTEND:'+ymd(dd)+'T'+fmt(Math.min(mm+15,1439)),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc2('Bientôt l’heure de te coucher'),'TRIGGER:-PT30M','END:VALARM','END:VEVENT');n++}}}catch(e){}
   out.push('END:VCALENDAR');window.__icsCount=n;return out.map(fold).join('\r\n')+'\r\n'};
 ACT.icsexp=function(){const txt=__icsBuild(),n=window.__icsCount;if(!n){toast('Rien à exporter sur la période choisie');return}
-  const b=new Blob([txt],{type:'text/calendar;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='planner.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast(n+' éléments exportés')};
+  const b=new Blob([txt],{type:'text/calendar;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='neuronly.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast(n+' éléments exportés')};
 document.addEventListener('change',e=>{const el=e.target;if(!el.dataset)return;
   if(el.dataset.c==='icsal'){const c=cfg(),m=+el.dataset.m;mut(()=>{const a=new Set(c.al);el.checked?a.add(m):a.delete(m);S.set.ics=Object.assign({},c,{al:[...a].sort((x,y)=>x-y)})},'Rappels du calendrier')}
   else if(el.dataset.c==='icsdays'){const c=cfg();mut(()=>{S.set.ics=Object.assign({},c,{days:+el.value})},'Période du calendrier')}
@@ -893,8 +893,8 @@ const ctE=()=>{const c=window.APP_CONTACT||{};return String(c.email||((c.u&&c.h)
 ACT.ctmail=function(){const e=ctE();if(e)location.href='mailto:'+e};
 ACT.ctcopy=function(){const e=ctE();if(!e)return;const ok=()=>toast('Adresse copiée');try{navigator.clipboard.writeText(e).then(ok,()=>toast(e))}catch(x){toast(e)}};
 ACT.ctavis=function(){document.querySelectorAll('dialog[open]').forEach(d=>d.close());view='avis';modal=null;render()};
-ACT.ftlicence=function(){dlg('<h2 style="margin-top:0">Licence</h2><p>© '+yr+' Maïssa Oufkir (maiissa14). Tous droits réservés.</p><p>Tu peux utiliser l’application en ligne et lire le code. Sans autorisation écrite de l’auteur, tu ne peux pas copier, modifier, republier, redistribuer ni vendre tout ou partie du projet.</p><p>Les bibliothèques tierces (three.js, FreeSurfer et nilearn pour le cerveau, etc.) gardent leurs propres licences libres, listées dans <a href="https://github.com/maiissa14/Planner/blob/main/LICENSES.md" target="_blank" rel="noopener">LICENSES.md</a>.</p><p><a href="https://github.com/maiissa14/Planner/blob/main/LICENSE" target="_blank" rel="noopener">Lire la licence complète</a></p>')};
-ACT.ftabout=function(){dlg('<h2 style="margin-top:0">À propos et crédits</h2><p>Planner est une application gratuite de planning et de révisions, créée par <b>Maïssa Oufkir</b>, étudiante (<a href="https://github.com/maiissa14" target="_blank" rel="noopener">maiissa14</a> sur GitHub). Tes données restent dans ton navigateur ; la sauvegarde Google Drive est facultative.</p><p class="mut sm">Crédits : three.js (MIT) ; cortex fsaverage5 de FreeSurfer (Fischl et al., 1999) via nilearn (BSD-3) ; modèle de cerveau ICBM152 (Fonov et al.). Détails dans la page Paramètres, carte « À propos ».</p>')};
+ACT.ftlicence=function(){dlg('<h2 style="margin-top:0">Licence</h2><p>© '+yr+' Maïssa Oufkir (maiissa14). Tous droits réservés.</p><p>Tu peux utiliser l’application en ligne et lire le code. Sans autorisation écrite de l’auteur, tu ne peux pas copier, modifier, republier, redistribuer ni vendre tout ou partie du projet.</p><p>Les bibliothèques tierces (three.js, FreeSurfer et nilearn pour le cerveau, etc.) gardent leurs propres licences libres, listées dans <a href="https://github.com/maiissa14/Neuronly/blob/main/LICENSES.md" target="_blank" rel="noopener">LICENSES.md</a>.</p><p><a href="https://github.com/maiissa14/Neuronly/blob/main/LICENSE" target="_blank" rel="noopener">Lire la licence complète</a></p>')};
+ACT.ftabout=function(){dlg('<h2 style="margin-top:0">À propos et crédits</h2><p>Neuronly est une application gratuite de planning et de révisions, créée par <b>Maïssa Oufkir</b>, étudiante (<a href="https://github.com/maiissa14" target="_blank" rel="noopener">maiissa14</a> sur GitHub). Tes données restent dans ton navigateur ; la sauvegarde Google Drive est facultative.</p><p class="mut sm">Crédits : three.js (MIT) ; cortex fsaverage5 de FreeSurfer (Fischl et al., 1999) via nilearn (BSD-3) ; modèle de cerveau ICBM152 (Fonov et al.). Détails dans la page Paramètres, carte « À propos ».</p>')};
 })();
 
 /* ---------- bulle « IA » toujours présente ---------- */

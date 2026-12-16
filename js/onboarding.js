@@ -324,7 +324,7 @@ function intro(){
   const host=$h('div',{class:'ibrain',role:'button',tabindex:'0','aria-label':'Appuie sur le cerveau pour commencer'});
   const go=()=>{stopIntro();storageChoice()};
   host.addEventListener('click',go);host.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
-  shell($h('h1',{class:'ihead'},'Bienvenue dans ton espace de révisions'),host,
+  shell($h('h1',{class:'ihead'},'Bienvenue dans Neuronly'),host,
     $h('p',{class:'mu ihint'},'Appuie sur le cerveau pour commencer'),
     window.driveEnabled&&driveEnabled()?$h('div',{class:'igoogle'},$h('button',{class:'btn',type:'button',onclick:()=>{restoreDrive()}},'Se connecter avec Google'),$h('div',{class:'mu',id:'obrmsg',role:'status'},'Tu as déjà un espace sauvegardé sur Google Drive ? Reconnecte-toi pour le retrouver.')):null,
     $h('p',{class:'mu',style:'text-align:center'},$h('a',{href:'confidentialite.html',target:'_blank'},'Confidentialité')));
@@ -356,7 +356,7 @@ function aiChoice(){
    $h('p',{class:'mu',style:'margin-top:14px'},'Tu pourras changer d’avis plus tard dans Paramètres.'),
    $h('div',{class:'nav'},$h('button',{class:'btn',onclick:storageChoice},'‹ Retour')))}
 function welcome(){
-  shell($h('h1',{},'Ton espace de révisions, à ta façon'),
+  shell($h('h1',{},'Ton Neuronly, à ta façon'),
    $h('p',{},'Réponds à quelques questions : l’appli est ensuite préparée pour toi (matières, planning, routines, couleurs).'),
    (P.storage==='drive'
      ?$h('div',{class:'ok'},$h('b',{},'Sauvegarde Google Drive. '),'Tes données restent d’abord dans ton navigateur ; si tu te connectes à Google (à la fin du questionnaire ou plus tard dans « Mon compte »), une copie privée est gardée dans un dossier caché de ton Drive que seule cette appli peut ouvrir. Il n’y a aucun serveur : nous ne recevons rien. On ne te demande ni nom de famille, ni école, ni ville.')
@@ -434,7 +434,7 @@ function driveStep(next){
      $h('li',{},'Sur un autre appareil ou après avoir vidé ton navigateur, tu te reconnectes et tu retrouves tout.'),
      $h('li',{},'L’appli ne lit aucun autre fichier de ton Drive, et nous ne recevons rien : il n’y a pas de serveur.'),
      $h('li',{},'Tu peux te déconnecter à tout moment dans Paramètres.'))),
-   on&&window.gcalSetOn?$h('div',{class:'q'},$h('label',{style:'display:flex;gap:10px;align-items:flex-start;cursor:pointer'},cal,$h('span',{},$h('b',{},'Synchroniser aussi avec Google Agenda'),$h('br'),'Tes tâches, révisions et routines vont dans un agenda « Planner » de ton compte Google, et tes événements Google s’affichent dans ton calendrier. Facultatif : tu peux l’activer ou l’arrêter plus tard dans « Mon compte » ou Paramètres.'))):null,
+   on&&window.gcalSetOn?$h('div',{class:'q'},$h('label',{style:'display:flex;gap:10px;align-items:flex-start;cursor:pointer'},cal,$h('span',{},$h('b',{},'Synchroniser aussi avec Google Agenda'),$h('br'),'Tes tâches, révisions et routines vont dans un agenda « Neuronly » de ton compte Google, et tes événements Google s’affichent dans ton calendrier. Facultatif : tu peux l’activer ou l’arrêter plus tard dans « Mon compte » ou Paramètres.'))):null,
    on?null:$h('div',{class:'warn'},'La connexion Google n’est pas encore activée sur ce site : bientôt disponible. En attendant, utilise la sauvegarde par fichier (Paramètres).'),
    msg,
    $h('div',{class:'nav'},$h('button',{class:'btn',onclick:()=>{o.remove();next()}},on?'Passer, plus tard':'Continuer'),on?$h('button',{class:'btn pri',onclick:go},'Se connecter avec Google'):null)))}

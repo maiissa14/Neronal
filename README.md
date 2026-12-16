@@ -1,13 +1,13 @@
-# Planner
+# Neuronly
 
 Créé par **Maïssa Oufkir**, étudiante ([maiissa14](https://github.com/maiissa14) sur GitHub).
 
-Planner est un espace pour organiser tes études, ta vie perso et pro, qui se personnalise à la première ouverture. Il s'adresse aux lycéens, aux étudiants et à toute personne qui prépare des examens ou des concours et veut tout garder au même endroit.
+Neuronly est un espace pour organiser tes études, ta vie perso et pro, qui se personnalise à la première ouverture. Il s'adresse aux lycéens, aux étudiants et à toute personne qui prépare des examens ou des concours et veut tout garder au même endroit.
 
-**Utiliser l'application : https://maiissa14.github.io/Planner/**
+**Utiliser l'application : https://maiissa14.github.io/Neuronly/**
 
 <p align="center">
-  <a href="https://maiissa14.github.io/Planner/"><img src="apercu/ordinateur-tableau-de-bord.jpg" alt="Tableau de bord de Planner avec le cerveau 3D" width="860"></a>
+  <a href="https://maiissa14.github.io/Neuronly/"><img src="apercu/ordinateur-tableau-de-bord.jpg" alt="Tableau de bord de Neuronly avec le cerveau 3D" width="860"></a>
 </p>
 
 ## Aperçu
@@ -22,7 +22,7 @@ Planner est un espace pour organiser tes études, ta vie perso et pro, qui se pe
 <tr><td width="50%"><img src="apercu/galerie/questionnaire.jpg" alt="Questionnaire du début : l'appli se construit à ta mesure"><br><sub><b>Questionnaire du début : l'appli se construit à ta mesure</b></sub></td><td width="50%"><img src="apercu/galerie/accueil.jpg" alt="Écran d'accueil"><br><sub><b>Écran d'accueil</b></sub></td></tr>
 </table>
 
-<p align="center"><img src="apercu/galerie/iphone-tableau-de-bord.jpg" alt="Planner sur iPhone" width="260"><img src="apercu/ipad.jpg" alt="Planner sur iPad" width="380"><br><sub><b>Aussi sur iPhone et iPad</b></sub></p>
+<p align="center"><img src="apercu/galerie/iphone-tableau-de-bord.jpg" alt="Neuronly sur iPhone" width="260"><img src="apercu/ipad.jpg" alt="Neuronly sur iPad" width="380"><br><sub><b>Aussi sur iPhone et iPad</b></sub></p>
 
 *Captures prises avec des données d'exemple.*
 
@@ -67,7 +67,7 @@ Planner est un espace pour organiser tes études, ta vie perso et pro, qui se pe
 
 - Tout reste dans ton navigateur, sur ton appareil. Rien n'est envoyé à un serveur de l'application.
 - La sauvegarde Google Drive est facultative. Elle se trouve dans « Mon compte », en haut à gauche, et enregistre un fichier privé dans ton propre Drive, que seule l'application peut lire.
-- La synchronisation Google Agenda est facultative (Paramètres) : tes tâches, révisions et routines vont dans un agenda « Planner » de ton compte Google, et tes événements Google s'affichent dans le Calendrier.
+- La synchronisation Google Agenda est facultative (Paramètres) : tes tâches, révisions et routines vont dans un agenda « Neuronly » de ton compte Google, et tes événements Google s'affichent dans le Calendrier.
 - L'export et l'import de fichier sont aussi disponibles dans les Paramètres.
 - Détails dans la [politique de confidentialité](confidentialite.html).
 
