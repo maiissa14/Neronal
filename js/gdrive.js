@@ -53,6 +53,8 @@ window.drivePull=async function(){
   return o};
 const setStatus=t=>{window.__driveStatus=t;const e=document.getElementById('drvst');if(e)e.textContent=t};
 window.driveSchedule=function(){if(!driveLinked()||!driveReady())return;clearTimeout(timer);timer=setTimeout(drivePush,15000)};
+window.driveEmail=()=>meta().email||'';
+window.driveWho=async function(){const r=await(await api('drive/v3/about?fields=user(displayName,emailAddress)')).json();const m=meta();m.email=(r.user||{}).emailAddress||'';m.gname=(r.user||{}).displayName||'';setMeta(m);return m};
 window.driveUnlink=function(){const t=token;token=null;meta().linked=false;localStorage.removeItem(K);try{t&&window.google&&google.accounts.oauth2.revoke(t,()=>{})}catch(e){}};
 window.driveMeta=meta;
 /* première connexion sur cet appareil : proposer de restaurer si une sauvegarde existe déjà */

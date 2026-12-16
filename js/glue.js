@@ -300,22 +300,29 @@ const st=document.createElement('style');st.textContent=`
 let d=null;
 function refreshBtn(){const b=document.querySelector('.acct');if(b)b.classList.toggle('on',!!(window.driveLinked&&driveLinked()))}
 const _r=window.render;window.render=function(){_r();refreshBtn()};
-function panel(msg){
-  if(d){const o=d;d=null;try{o.close()}catch(e){}}
-  const en=window.driveEnabled&&driveEnabled(),lk=en&&driveLinked(),rd=en&&driveReady();
-  const minor=((getProfile()||{}).A||{})['1.2']==='Moins de 15 ans';
-  if(window.driveWarm&&en)driveWarm();let h='<h2 style="margin-top:0">Mon compte</h2>';h+='<p class="mut"><b>Mode actuel :</b> '+(lk?'avec sauvegarde Google Drive':'sans sauvegarde, tes données restent sur cet appareil')+'.</p>';
+function panel(msg){window.__acctMsg=msg||'';if(typeof __getView==='function'&&__getView()==='acct')render();else __setView('acct')}
+VIEWS.acct=function(){const msg=window.__acctMsg||'';window.__acctMsg='';
+  const P=getProfile()||{},A=P.A||{};const en=window.driveEnabled&&driveEnabled(),lk=en&&driveLinked(),rd=en&&driveReady();
+  const minor=A['1.2']==='Moins de 15 ans';if(window.driveWarm&&en)driveWarm();
+  const name=(S.set.userName||A['1.1']||'').trim();
+  const row=(l,v)=>v?'<div class="acrow"><span class="mut">'+esc(l)+'</span><b>'+esc(v)+'</b></div>':'';
+  const subs=(S.subjects||[]).map(x=>x.name).filter(Boolean);
+  let h='<div class="top"><div><h1>Mon compte</h1><div class="sub">Ces informations viennent de ton questionnaire et restent sur cet appareil.</div></div></div>';
+  h+='<div class="card acme"><div class="acav" aria-hidden="true">'+esc((name||'?').slice(0,1).toUpperCase())+'</div><div class="grow"><h2 style="margin:0">'+esc(name||'Sans nom')+'</h2>'
+   +'<div class="acgrid">'+row('Âge',A['1.2'])+row('Situation',A['1.3'])+row('Niveau',typeof A['2.1']==='string'?A['2.1']:'')+row('Filière',typeof A['2.2']==='string'?A['2.2']:(Array.isArray(A['2.2'])?A['2.2'].join(', '):''))+row('Matières',subs.join(', '))+row('Objectif principal',A['3.1'])+row('Parties utilisées',(S.set.zones||[]).join(', '))+'</div>'
+   +'<div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn" data-a="acname">Changer mon nom</button><button class="btn" data-a="go" data-v="set">Paramètres</button></div></div></div>';
+  h+='<div class="card"><h2 style="margin-top:0">Connexion</h2>';
   if(minor)h+='<p class="mut">Les fonctions en ligne (connexion Google, sauvegarde Drive) sont proposées à partir de 15 ans. Tes données restent sur cet appareil : exporte un fichier de sauvegarde dans Paramètres.</p>';
   else if(!en)h+='<p class="mut">La connexion Google n’est pas disponible pour le moment. Tes données restent sur cet appareil : exporte un fichier de sauvegarde dans Paramètres.</p>';
-  else{
-    h+='<p class="mut">Sauvegarde automatique dans un dossier privé et caché de ton Google Drive. L’appli ne lit aucun autre fichier.</p>';
-    h+='<p>État : <b id="acst">'+(lk?(rd?(window.__driveStatus||'connecté'):'connecté, en pause : reconnecte-toi pour reprendre'):'non connecté')+'</b></p>';
-    h+='<div class="row" style="gap:8px;flex-wrap:wrap">';
-    if(!lk)h+='<button class="btn pri" data-a="acctlink">Se connecter avec Google</button>';
-    else{h+='<button class="btn pri" data-a="acctnow">'+(rd?'Sauvegarder maintenant':'Se reconnecter')+'</button><button class="btn" data-a="acctrestore">Restaurer depuis le Drive</button><button class="btn bad" data-a="acctout">Se déconnecter</button>'}
-    h+='</div>'}
-  h+='<p class="tiny" style="margin-top:12px"><button class="lk" data-a="acctset" style="background:none;border:0;padding:0;color:var(--fg2);text-decoration:underline;cursor:pointer;font:inherit">Plus de réglages dans Paramètres</button></p>';
-  const me=dlg(h);d=me;me.onclose=()=>{me.remove();if(d===me)d=null};if(msg){const m=me.querySelector('#acst');if(m)m.textContent=msg}}
+  else if(!lk)h+='<p class="mut">Aucun compte Google n’est connecté. Te connecter garde une copie privée de ton espace dans ton Google Drive : tu le retrouves après avoir vidé ton navigateur ou sur un autre appareil. L’appli ne lit aucun autre fichier.</p><p class="mut" id="acst" role="status">'+esc(msg)+'</p><button class="btn pri" data-a="acctlink">Se connecter avec Google</button>';
+  else{const em=window.driveEmail&&driveEmail();
+    h+='<p style="margin:0 0 4px"><b>'+(em?esc(em):'Compte Google connecté')+'</b></p><p class="mut" id="acst" role="status">'+esc(msg||(rd?(window.__driveStatus||'Sauvegarde automatique active.'):'En pause : reconnecte-toi pour reprendre la sauvegarde.'))+'</p>'
+     +'<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="acctnow">'+(rd?'Sauvegarder maintenant':'Se reconnecter')+'</button><button class="btn" data-a="acctrestore">Restaurer depuis le Drive</button><button class="btn bad" data-a="acctout">Se déconnecter</button></div>';
+    if(!em&&rd&&window.driveWho)setTimeout(()=>driveWho().then(()=>{if(__getView()==='acct')render()}).catch(()=>{}),0)}
+  return h+'</div>'};
+ACT.acname=function(){const d=dlg('<h2 style="margin-top:0">Ton nom</h2><input id="acn" value="'+esc(S.set.userName||'')+'" maxlength="40" style="width:100%;padding:10px" aria-label="Nom"><div class="row" style="margin-top:12px"><button class="btn pri" id="acnok">Enregistrer</button></div>');
+  const i=d.querySelector('#acn');setTimeout(()=>i.focus(),50);d.querySelector('#acnok').onclick=()=>{const n=i.value.trim().slice(0,40);d.close();mut(()=>{S.set.userName=n},'Nom modifié');const p=getProfile()||{};p.A=p.A||{};p.A['1.1']=n;setProfile(p)}};
+{const s2=document.createElement('style');s2.textContent='.acme{display:flex;gap:18px;align-items:flex-start}.acav{width:64px;height:64px;border-radius:32px;background:var(--ac);color:var(--onac);display:grid;place-items:center;font-size:28px;font-weight:600;flex:none}.acgrid{display:grid;gap:6px;margin-top:10px}.acrow{display:grid;grid-template-columns:150px 1fr;gap:12px}.acrow b{font-weight:500}@media(max-width:640px){.acme{flex-direction:column}.acrow{grid-template-columns:1fr;gap:0}}';document.head.append(s2)}
 window.__acctPanel=panel;
 ACT.acct=()=>panel();
 const say=t=>{const m=document.getElementById('acst');if(m)m.textContent=t};
@@ -324,7 +331,7 @@ ACT.acctlink=async function(){say('Connexion…');
     if(r.remote){const when=r.remote.date?new Date(r.remote.date).toLocaleString('fr-FR'):'date inconnue';
       if(await confirmDlg('Une sauvegarde existe déjà dans ton Drive','Sauvegarde du '+when+'. La restaurer remplace tes données actuelles sur cet appareil. Sinon, la sauvegarde de cet appareil remplacera celle du Drive.','Restaurer celle du Drive')){driveRestoreApply(r.remote);return}
       await drivePush()}
-    toast('Google Drive connecté');render();panel()}
+    toast('Google Drive connecté');try{await driveWho()}catch(_){}render();panel()}
   catch(e){say(e.message||'Connexion impossible')}};
 ACT.acctnow=async function(){say('Sauvegarde…');try{if(!driveReady())await driveSignIn(true);await drivePush();render();panel()}catch(e){say(e.message||'Échec')}};
 ACT.acctrestore=async function(){say('Recherche de la sauvegarde…');
@@ -334,7 +341,7 @@ ACT.acctrestore=async function(){say('Recherche de la sauvegarde…');
     if(await confirmDlg('Restaurer la sauvegarde du Drive ?','Sauvegarde du '+when+'. Elle remplace tes données actuelles sur cet appareil.','Restaurer')){driveRestoreApply(r)}else panel()}
   catch(e){say(e.message||'Échec')}};
 ACT.acctout=function(){driveUnlink();toast('Google Drive déconnecté (ta copie reste dans le Drive)');render();panel()};
-ACT.acctset=function(){if(d){try{d.close()}catch(e){}}__setView('set')};
+ACT.acctset=function(){__setView('set')};
 })();
 
 /* ---------- Flashcards : importer des cartes (texte, CSV, collage) ---------- */
@@ -1313,4 +1320,88 @@ document.addEventListener('toggle',e=>{const d=e.target;if(!d||d.tagName!=='DETA
 const mo=new MutationObserver(l=>{if(calm())return;l.forEach(r=>r.addedNodes.forEach(n=>{if(n.tagName==='DIALOG')requestAnimationFrame(()=>{n.open&&n.animate&&n.animate([{opacity:0,transform:'translateY(10px) scale(.98)'},{opacity:1,transform:'none'}],{duration:220,easing:E})})}))});
 mo.observe(document.body,{childList:true});
 const st=document.createElement('style');st.textContent='.fchip,.tab,.nav{-webkit-tap-highlight-color:transparent}.tab{transition:background-color .18s,color .18s,transform .15s '+E+'}.tab:active{transform:scale(.96)}.nav{transition:background-color .18s,color .18s,transform .15s '+E+'}.nav:active{transform:scale(.98)}.chk{transition:transform .15s '+E+',background-color .18s}.chk:active{transform:scale(.88)}@media(prefers-reduced-motion:reduce){.tab,.nav,.chk{transition:none}.tab:active,.nav:active,.chk:active{transform:none}}';document.head.append(st);
+})();
+
+/* ---------- matières : appui long → ouvrir, renommer, changer de couleur, supprimer ---------- */
+(function(){
+const subj=k=>(S.subjects||[]).find(x=>x.k===k);
+function tag(){const m=document.querySelector('.main');if(!m)return;m.querySelectorAll('[data-sjk]').forEach(e=>e.removeAttribute('data-sjk'));
+  m.querySelectorAll('[onclick^="heroOpen("]').forEach(e=>{const k=(e.getAttribute('onclick').match(/heroOpen\('([^']+)'/)||[])[1];if(subj(k))e.setAttribute('data-sjk',k)});
+  m.querySelectorAll('button.card[onclick^="tab.anki.sub="]').forEach(e=>{const k=(e.getAttribute('onclick').match(/tab\.anki\.sub='([^']+)'/)||[])[1];if(subj(k))e.setAttribute('data-sjk',k)});
+  m.querySelectorAll('button.card[onclick^="exOpen("],button.card[onclick^="resOpen("]').forEach(e=>{const k=(e.getAttribute('onclick').match(/\('([^']+)'/)||[])[1];if(subj(k))e.setAttribute('data-sjk',k)})}
+function ren(k){const x=subj(k);if(!x)return;const d=dlg('<h2 style="margin-top:0">Renommer la matière</h2><input id="sjn" value="'+esc(x.name)+'" maxlength="40" style="width:100%;padding:10px" aria-label="Nouveau nom"><div class="row" style="margin-top:12px"><button class="btn pri" id="sjok">Enregistrer</button></div>');
+  const i=d.querySelector('#sjn');setTimeout(()=>{i.focus();i.select()},50);
+  const go=()=>{const n=i.value.trim().slice(0,40);d.close();if(!n||n===x.name)return;mut(()=>{const y=subj(k);if(y)y.name=n;syncSubjects()},'Matière renommée');toast('Matière renommée','undo')};
+  d.querySelector('#sjok').onclick=go;i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}})}
+function col(k){const x=subj(k);if(!x)return;const P=['#e5484d','#f08a24','#c9a227','#30a46c','#12a594','#2f7cf6','#6e6ef0','#8e5bd8','#d6409f','#8e8e93'];
+  const d=dlg('<h2 style="margin-top:0">Couleur de « '+esc(x.name)+' »</h2><div class="row" style="gap:10px;flex-wrap:wrap">'+P.map(c=>'<button type="button" data-c="'+c+'" aria-label="'+c+'" style="width:40px;height:40px;border-radius:20px;border:2px solid '+(c===colOf(k)?'var(--fg)':'transparent')+';background:'+c+';cursor:pointer"></button>').join('')+'<label style="display:flex;align-items:center;gap:6px">Autre <input type="color" id="sjc" value="'+esc(colOf(k))+'"></label></div>');
+  const set=c=>{d.close();mut(()=>{const y=subj(k);if(y)y.col=c;S.set.colors[k]=c;applyTheme()},'Couleur de matière')};
+  d.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>set(b.dataset.c));d.querySelector('#sjc').addEventListener('change',e=>set(e.target.value))}
+function items(k){return [{t:'Ouvrir',fn:()=>heroOpen(k)},{t:'Renommer',fn:()=>ren(k)},{t:'Changer de couleur',fn:()=>col(k)},{t:'Ajouter un chapitre',fn:()=>window.__ncOpen&&__ncOpen({sk:k})},'-',{t:'Supprimer la matière',bad:1,fn:()=>ACT.delsubj({dataset:{k}})}]}
+window.__subjItems=items;
+const at=t=>t&&t.closest&&!t.closest('input,textarea,select,dialog,#modal')?t.closest('[data-sjk]'):null;
+document.addEventListener('contextmenu',e=>{const r=at(e.target);if(!r)return;e.preventDefault();e.stopPropagation();ctxOpen(e.clientX,e.clientY,items(r.dataset.sjk),SUBJ[r.dataset.sjk]||'')},true);
+let lp=null,eat=0;
+document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||e.button>0)return;const r=at(e.target);if(!r)return;const x=e.clientX,y=e.clientY;
+  lp={x,y,t:setTimeout(()=>{lp=null;r.classList.add('chpress');setTimeout(()=>r.classList.remove('chpress'),250);eat=Date.now()+700;ctxOpen(x,y,items(r.dataset.sjk),SUBJ[r.dataset.sjk]||'')},450)}},true);
+document.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>8){clearTimeout(lp.t);lp=null}},true);
+['pointerup','pointercancel','scroll'].forEach(n=>document.addEventListener(n,()=>{if(lp){clearTimeout(lp.t);lp=null}},true));
+document.addEventListener('click',e=>{if(Date.now()<eat){e.preventDefault();e.stopPropagation()}},true);
+const st=document.createElement('style');st.textContent='[data-sjk]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:transform .2s cubic-bezier(.2,.8,.2,1)}[data-sjk].chpress{transform:scale(.97)}';document.head.append(st);
+const _r=render;render=function(){const x=_r.apply(this,arguments);try{tag()}catch(e){}return x};try{tag()}catch(e){}
+})();
+
+/* ---------- menu : « Supprimer » un onglet (espace supprimé, page retirée du menu et rétablissable) ---------- */
+(function(){
+const BASE={goals:'Objectifs',etu:'Études',perso:'Perso',pro:'Pro',rout:'Routines et habitudes',avis:'Avis',cal:'Calendrier',study:'Planning',js:'Mes révisions',anki:'Flashcards',tasks:'Projets scolaires',stats:'Suivi et statistiques',sleep:'Sommeil',routs:'Mes routines',stage:'Stages'};
+function hideNav(){const side=document.querySelector('.side');if(!side)return;const H=(S.set&&S.set.hide)||[];
+  side.querySelectorAll('.nav[data-v]').forEach(b=>{b.style.display=''});
+  side.querySelectorAll('.nav[data-v]').forEach(b=>{if(!H.includes(b.dataset.v)||b.classList.contains('sub'))return;b.style.display='none';if(b.classList.contains('grp')){let n=b.nextElementSibling;while(n&&n.classList.contains('sub')){n.style.display='none';n=n.nextElementSibling}}})}
+const _r=render;render=function(){const x=_r.apply(this,arguments);try{hideNav()}catch(e){}return x};
+document.addEventListener('contextmenu',()=>setTimeout(addDel,0),true);
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.side .nav[data-v]'))setTimeout(addDel,520)},true);
+let lastNav=null;document.addEventListener('pointerdown',e=>{lastNav=e.target.closest&&e.target.closest('.side .nav[data-v]')},true);
+document.addEventListener('contextmenu',e=>{lastNav=e.target.closest&&e.target.closest('.side .nav[data-v]')},true);
+function addDel(){const m=document.getElementById('ctxm');if(!m||!lastNav||m.querySelector('[data-navdel]'))return;const v=lastNav.dataset.v;if(['dash','set'].includes(v))return;
+  const name=((lastNav.querySelector('span')||lastNav).textContent||'').trim();
+  const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');b.className='bad';b.dataset.navdel='1';b.textContent='Supprimer';
+  const hr=document.createElement('hr');m.append(hr,b);
+  b.addEventListener('click',async e=>{e.stopPropagation();window.ctxClose&&ctxClose();
+    if(window.spaceOf&&spaceOf(v)){ACT.spdel({dataset:{id:v}});return}
+    if(!await confirmDlg('Supprimer « '+name+' » du menu ?','Tes données sont gardées. Tu pourras remettre cet onglet dans Paramètres, « Onglets retirés du menu », ou annuler juste après.','Supprimer'))return;
+    mut(()=>{(S.set.hide=S.set.hide||[]).includes(v)||S.set.hide.push(v)},'Onglet retiré du menu');if(__getView()===v)__setView('dash');toast('« '+name+' » retiré du menu','undo')})}
+const sv=VIEWS.set;VIEWS.set=function(){let h=sv.apply(this,arguments);const H=(S.set.hide||[]);if(!H.length)return h;
+  const lab=v=>{const b=document.querySelector('.side .nav[data-v="'+v+'"] span');return (b&&b.textContent.trim())||BASE[v]||v};
+  const card='<div class="card lk-card"><h2>Onglets retirés du menu</h2><div class="sm mut">Tes données sont toujours là. Remets un onglet quand tu veux.</div>'+H.map(v=>'<div class="row" style="margin-top:8px"><span class="grow">'+esc(lab(v))+'</span><button class="btn sm" data-a="navunhide" data-v="'+esc(v)+'">Remettre</button></div>').join('')+'</div>';
+  const i=h.indexOf('<div class="card');return i>=0?h.slice(0,i)+card+h.slice(i):h+card};
+ACT.navunhide=function(el){const v=el.dataset.v;mut(()=>{S.set.hide=(S.set.hide||[]).filter(x=>x!==v)},'Onglet remis');toast('Onglet remis dans le menu')};
+})();
+
+/* ---------- transitions : changement de page et d'onglet, fenêtres qui s'ouvrent et se ferment ---------- */
+(function(){
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const E='cubic-bezier(.2,.8,.2,1)';
+const tabOn=()=>{const m=document.querySelector('.main');if(!m)return'';const t=[...m.querySelectorAll('.tabs')].find(x=>x.offsetParent);const o=t&&t.querySelector('.on');return o?o.textContent.trim():''};
+let busy=false,lastV=null;
+const _r=render;render=function(){
+  const v0=lastV===null?__getView():lastV,t0=tabOn(),mo=!!document.getElementById('modal'),sub0=(tab.anki||{}).sub;
+  const out=_r.apply(this,arguments);
+  try{
+    /* fenêtre déjà ouverte : pas de nouvelle animation à chaque mise à jour */
+    if(mo){const m=document.getElementById('modal'),b=document.getElementById('mbg');if(m)m.style.animation='none';if(b)b.style.animation='none'}
+    if(!calm()&&!busy){const m=document.querySelector('.main');if(m&&m.animate){
+      const v1=__getView(),t1=tabOn(),swiped=m.getAnimations().length>0;
+      if(v1!==v0&&!swiped){m.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:220,easing:E})}
+      else if(v1===v0&&((t1&&t1!==t0)||(tab.anki||{}).sub!==sub0)&&!swiped){
+        const bar=[...m.querySelectorAll('.tabs')].find(x=>x.offsetParent);const after=bar?[...bar.parentElement.children].slice([...bar.parentElement.children].indexOf(bar)+1):[...m.children];
+        after.slice(0,8).forEach((el,i)=>el.animate&&el.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:200,delay:i*20,easing:E,fill:'backwards'}))}}}
+  }catch(e){}
+  lastV=__getView();return out};
+/* fermeture d'une fenêtre (modale) : elle glisse vers le bas en s'effaçant */
+const _cm=closeModal;closeModal=window.closeModal=function(){const b=document.getElementById('mbg'),m=document.getElementById('modal');
+  if(calm()||!b||!m||!m.animate||busy)return _cm.apply(this,arguments);busy=true;
+  const a=m.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(16px) scale(.985)'}],{duration:170,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
+  b.animate([{opacity:1},{opacity:0}],{duration:170,fill:'forwards'});const args=arguments,self=this;
+  let done=false;const fin=()=>{if(done)return;done=true;busy=false;_cm.apply(self,args)};a.onfinish=fin;setTimeout(fin,260)};
+
 })();
