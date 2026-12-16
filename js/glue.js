@@ -888,7 +888,7 @@ try{ensure()}catch(e){}
 /* ---------- glisser de page en page dans un menu dépliant ---------- */
 (function(){
 const css='.pgnav{display:flex;align-items:center;justify-content:center;gap:12px;margin:28px 0 4px;color:var(--fg2)}.pgnav button.pb{min-width:44px;min-height:44px;border-radius:999px;border:1px solid color-mix(in srgb,var(--fg) 12%,transparent);background:color-mix(in srgb,var(--fg) 6%,transparent);color:var(--fg);font:inherit;font-size:18px;cursor:pointer;transition:transform .16s cubic-bezier(.2,.8,.2,1),background .16s}.pgnav button.pb:active{transform:scale(.94)}.pgnav button.pb[disabled]{opacity:.35;cursor:default}.pgnav .pgm{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}.pgnav .pgt{font-size:13px;max-width:60vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pgnav .pgd{display:flex;gap:2px}.pgnav .pgd button{width:22px;height:22px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer}.pgnav .pgd button::after{content:"";width:7px;height:7px;border-radius:99px;background:color-mix(in srgb,var(--fg) 28%,transparent);transition:width .2s cubic-bezier(.2,.8,.2,1),background .2s}.pgnav .pgd button.on::after{width:18px;background:var(--ac)}.pgnav .pgh{font-size:12px;opacity:.75}.pgnav .pgh i{display:inline-block;font-style:normal;animation:pgnudge 2.4s ease-in-out infinite}.pgnav .pgh i.r{animation-name:pgnudger}@keyframes pgnudge{0%,60%,100%{transform:translateX(0)}30%{transform:translateX(-5px)}}@keyframes pgnudger{0%,60%,100%{transform:translateX(0)}30%{transform:translateX(5px)}}@media(prefers-reduced-motion:reduce){.pgnav .pgh i{animation:none}}@media(hover:hover) and (pointer:fine){.pgnav .pgh{display:none}}';
-const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+const st=document.createElement('style');st.textContent=css+'html,body{overscroll-behavior-x:none}.main{overscroll-behavior-x:contain}';document.head.appendChild(st);
 function pages(){const v=__getView();const subs=[...document.querySelectorAll('.side .nav.sub')];
   const i=subs.findIndex(b=>b.dataset.v===v);if(i<0)return null;
   let a=i,z=i;while(a>0&&subs[a-1].nextElementSibling===subs[a])a--;while(z<subs.length-1&&subs[z].nextElementSibling===subs[z+1])z++;
@@ -910,13 +910,26 @@ function blocked(t){if(!t||!t.closest)return true;
   if(t.closest('input,textarea,select,canvas,dialog,#modal,#tour,[draggable=true],[contenteditable],.tabs,.chips,.pgnav,.noswipe,[data-noswipe]'))return true;
   for(let e=t;e&&e!==document.body;e=e.parentElement){const s=getComputedStyle(e);if((s.overflowX==='auto'||s.overflowX==='scroll')&&e.scrollWidth>e.clientWidth+4)return true}
   return false}
-addEventListener('touchstart',e=>{g=null;if(e.touches.length!==1)return;const t=e.target;if(!t.closest||!t.closest('.main')||blocked(t)||!pages())return;const p=e.touches[0];g={x:p.clientX,y:p.clientY,t:Date.now()}},{passive:true});
+function mainTabs(){return [...document.querySelectorAll('.side .nav[data-v]')].filter(b=>!b.classList.contains('sub')&&b.dataset.a!=='newspace'&&!['newspace','undo','acct'].includes(b.dataset.v)&&b.offsetParent!==null)}
+function mainGo(dir){const L=mainTabs(),v=__getView();if(L.length<2)return false;let i=L.findIndex(b=>b.dataset.v===v);
+  if(i<0){const s=[...document.querySelectorAll('.side .nav.sub')].find(b=>b.dataset.v===v);if(s){let p=s.previousElementSibling;while(p&&p.classList.contains('sub'))p=p.previousElementSibling;i=L.findIndex(b=>b===p)}}
+  if(i<0)return false;const n=i+dir;if(n<0||n>=L.length)return false;
+  __setView(L[n].dataset.v);const m=document.querySelector('.main');if(m&&m.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)setTimeout(()=>{const mm=document.querySelector('.main');mm&&mm.animate([{opacity:0,transform:'translateX('+(dir*36)+'px)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'})},0);
+  try{const t=(L[n].querySelector('span')||L[n]).textContent.trim();if(window.toast)toast(t)}catch(e){}return true}
+function swipe(dir){const p=pages();if(p){const n=p.i+dir;if(n>=0&&n<p.L.length){go(dir);return}}mainGo(dir)}
+window.__mainGo=mainGo;
+let two=null;
+addEventListener('touchstart',e=>{if(e.touches.length===2){const a=e.touches[0],b=e.touches[1];if(e.target.closest&&e.target.closest('dialog,#modal,#tour,canvas'))return;two={x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,lx:0,ly:0,t:Date.now()};two.lx=two.x;two.ly=two.y;g=null}},{passive:true});
+addEventListener('touchmove',e=>{if(two&&e.touches.length===2){const a=e.touches[0],b=e.touches[1];two.lx=(a.clientX+b.clientX)/2;two.ly=(a.clientY+b.clientY)/2}},{passive:true});
+addEventListener('touchend',e=>{if(!two||e.touches.length>0)return;const dx=two.lx-two.x,dy=two.ly-two.y,dt=Date.now()-two.t;two=null;if(Math.abs(dx)>80&&Math.abs(dy)<60&&Math.abs(dx)>Math.abs(dy)*1.6&&dt<900)mainGo(dx<0?1:-1)},{passive:true});
+addEventListener('touchstart',e=>{g=null;if(e.touches.length!==1)return;const t=e.target;if(!t.closest||!t.closest('.main')||t.closest('#dpager')||blocked(t))return;const p=e.touches[0];g={x:p.clientX,y:p.clientY,t:Date.now()}},{passive:true});
 addEventListener('touchend',e=>{if(!g)return;const p=e.changedTouches[0],dx=p.clientX-g.x,dy=p.clientY-g.y,dt=Date.now()-g.t;g=null;
-  if(Math.abs(dx)>70&&Math.abs(dy)<45&&Math.abs(dx)>Math.abs(dy)*2&&dt<700){if(window.getSelection&&String(getSelection()).length)return;go(dx<0?1:-1)}},{passive:true});
+  if(Math.abs(dx)>70&&Math.abs(dy)<45&&Math.abs(dx)>Math.abs(dy)*2&&dt<700){if(window.getSelection&&String(getSelection()).length)return;swipe(dx<0?1:-1)}},{passive:true});
 addEventListener('touchcancel',()=>{g=null},{passive:true});
 addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
   const t=e.target;if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable],dialog,#tour,#modal'))return;if(document.querySelector('dialog[open]'))return;
   if(!pages())return;e.preventDefault();go(e.key==='ArrowRight'?1:-1)});
+addEventListener('keydown',e=>{if(!e.shiftKey||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const t=e.target;if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable],dialog,#tour,#modal'))return;if(document.querySelector('dialog[open]'))return;if(mainGo(e.key==='ArrowRight'?1:-1))e.preventDefault()});
 })();
 
 /* ---------- verre plus transparent, cibles tactiles, iPhone en paysage ---------- */
