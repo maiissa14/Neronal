@@ -203,7 +203,7 @@ VIEWS.dash=function(){const ban=(driveEnabled()&&driveLinked()&&!driveReady())?`
 
 /* ---------- couleur de fond (Paramètres) ---------- */
 ACT.aienable=function(){const p=getProfile()||{};p.wantAI='oui';setProfile(p);applyTheme();render();toast('IA activée : colle ta clé Gemini dans la carte IA')};
-ACT.fxcol=function(el){mut(()=>{(S.set.fxu=S.set.fxu||{})[el.dataset.k]=el.value;(S.set.fx=S.set.fx||{})[el.dataset.k]=el.value},'Fond 3D');window.fxApply&&fxApply()};ACT.fxreset=function(){mut(()=>{const dkc=(S.set.theme||'dark')!=='light'&&(!S.set.bg||(window.BGS&&BGS[S.set.bg]&&BGS[S.set.bg][1]==='dark'));S.set.fxu=dkc?{bg:'#000000',ink:'#3a3a3c',ac:'#636366'}:{};S.set.fx=Object.assign({},S.set.fxu);S.set.bgFx=0},'Fond 3D');applyTheme();window.fxApply&&fxApply()};
+ACT.fxcol=function(el){mut(()=>{(S.set.fxu=S.set.fxu||{})[el.dataset.k]=el.value;(S.set.fx=S.set.fx||{})[el.dataset.k]=el.value},'Fond 3D');window.fxApply&&fxApply()};ACT.fxreset=function(){mut(()=>{const dkc=(S.set.theme||'dark')!=='light'&&(!S.set.bg||(window.BGS&&BGS[S.set.bg]&&BGS[S.set.bg][1]==='dark'));S.set.fxu=dkc?{bg:'#000000',ink:'#111111',ac:'#222222'}:{};S.set.fx=Object.assign({},S.set.fxu);S.set.bgFx=0},'Fond 3D');applyTheme();window.fxApply&&fxApply()};
 ACT.concours=function(){const p=getProfile()||{};p.concours=!p.concours;setProfile(p);toast(p.concours?'Partie concours activée':'Partie concours masquée');setTimeout(()=>location.reload(),600)};
 ACT.setbg=function(el){mut(()=>{const v=el.dataset.v||'';S.set.bg=v;if(v&&window.BGS&&BGS[v])S.set.theme=BGS[v][1];applyTheme()},'Fond modifié');render()};
 ACT.bgc=function(el){mut(()=>{S.set.bg=el.value;if(/^#[0-9a-f]{6}$/i.test(el.value))S.set.theme=window.__lum(el.value)<.4?'dark':'light';applyTheme()},'Fond modifié')};

@@ -89,6 +89,7 @@ const CSS=`
  background:radial-gradient(60% 40% at 80% 0%,rgba(255,255,255,.9),transparent 70%),radial-gradient(50% 40% at 0% 100%,rgba(0,0,0,.05),transparent 70%),var(--bg)}
 @media(prefers-color-scheme:dark){#ob{--bg:#101012;--s1:rgba(40,40,44,.55);--s2:rgba(52,52,57,.8);--ln:rgba(245,245,247,.12);--hi:rgba(255,255,255,.1);--fg:#f5f5f7;--fg2:#a6a6ad;--fg3:#74747c;--ink:#f5f5f7;--onink:#101012;--warn:#f5b73b;--warnbg:rgba(245,183,59,.1);--sh:0 1px 2px rgba(0,0,0,.4),0 16px 40px rgba(0,0,0,.35);
  background:radial-gradient(60% 45% at 85% 0%,rgba(255,255,255,.09),transparent 70%),radial-gradient(50% 40% at 0% 100%,rgba(255,255,255,.05),transparent 70%),var(--bg)}}
+#ob{--bg:#000;--s1:rgba(28,28,30,.72);--s2:rgba(44,44,46,.88);--ln:rgba(245,245,247,.14);--hi:rgba(255,255,255,.08);--fg:#f5f5f7;--fg2:#a6a6ad;--fg3:#74747c;--ink:#f5f5f7;--onink:#000;--warn:#f5b73b;--warnbg:rgba(245,183,59,.1);--sh:none;background:#000!important;color:#f5f5f7;color-scheme:dark}
 #ob *{box-sizing:border-box}
 #ob .w{max-width:640px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 20px 148px;animation:obin .24s cubic-bezier(.2,.7,.2,1)}
 @keyframes obin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -191,7 +192,7 @@ function build(q,redraw){
     out.push($h('div',{class:'opts'},chip('Oui',v.on,()=>{v.on=true;save();redraw()}),chip('Non',!v.on,()=>{v.on=false;save();redraw()})));
     if(v.on)out.push($h('div',{class:'row'},$h('label',{},'Heure ',$h('input',{type:'time',value:v.time,onchange:e=>{v.time=e.target.value;save()}})),$h('label',{},'Jours avant une échéance ',$h('input',{type:'number',min:0,max:30,value:v.before,style:'width:70px',onchange:e=>{v.before=e.target.value;save()}}))),
       $h('p',{class:'hint'},'Un rappel ne s’affiche que si l’appli est ouverte : une page fermée ne peut pas envoyer de notification.'));return out}
-  if(q.type==='theme'){const t=A['8.1'];
+  if(q.type==='theme'){if(!A['8.1'])A['8.1']='Sombre';const t=A['8.1'];
     out.push($h('div',{class:'opts'},['Sombre','Clair','Suivre l’appareil'].map(o=>chip(o,t===o,()=>{setA('8.1',o);redraw()}))));
     const wrap=$h('div',{class:'opts'});
     for(const[n,c]of Object.entries(window.ACCENTS))wrap.append($h('button',{class:'sw',type:'button',style:'background:'+c,title:n,'aria-label':n,'aria-pressed':String((A['8.1b']||'blanc')===n),onclick:()=>{setA('8.1b',n);redraw()}}));
@@ -202,7 +203,7 @@ function build(q,redraw){
     bw.append($h('input',{type:'color',value:/^#/.test(cur)?cur:'#101012',onchange:e=>{setA('8.1c',e.target.value);redraw()},title:'Fond libre'}));
     out.push($h('p',{class:'hint',style:'margin-top:12px'},'Couleur de fond'+(cur?' : '+(/^#/.test(cur)?'personnalisée':cur):' : par défaut')),bw);
     const fxd=Object.assign({bg:'',ink:'',ac:''},A['8.1fx']||{}),fxw=$h('div',{class:'opts'});
-    [['bg','Fond'],['ink','Plis'],['ac','Reflet']].forEach(([k,l])=>{const base=(window.__fxBase&&window.__fxBase()||{})[k]||{bg:'#000000',ink:'#3a3a3c',ac:'#636366'}[k];
+    [['bg','Fond'],['ink','Plis'],['ac','Reflet']].forEach(([k,l])=>{const base=(window.__fxBase&&window.__fxBase()||{})[k]||{bg:'#000000',ink:'#111111',ac:'#222222'}[k];
       fxw.append($h('label',{class:'fxl'},[l,$h('input',{type:'color',value:fxd[k]||base,'aria-label':l+' du fond animé',onchange:e=>{const v=Object.assign({},A['8.1fx']||{});v[k]=e.target.value;setA('8.1fx',v);redraw()}})]))});
     if(A['8.1fx']&&Object.keys(A['8.1fx']).length)fxw.append($h('button',{class:'btn sm',type:'button',onclick:()=>{setA('8.1fx',null);redraw()}},'Réinitialiser'));
     out.push($h('p',{class:'hint',style:'margin-top:12px'},'Couleurs personnalisées du fond animé (fond, plis, reflet)'),fxw);
