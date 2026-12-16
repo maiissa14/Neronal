@@ -339,10 +339,11 @@ ACT.acctset=function(){if(d){try{d.close()}catch(e){}}__setView('set')};
 /* ---------- Flashcards : importer des cartes (texte, CSV, collage) ---------- */
 (function(){
 const IMP={txt:'',set:'Import'};
-const EX="Capitale de la France / Paris\nDérivée de x² / 2x\nFormule de l’énergie cinétique / Ec = 1/2 m v²";
-const EX2="Qu’est-ce qu’une fonction convexe ?\n/\nUne fonction dont le graphe est sous ses cordes.\n-\nThéorème de Pythagore\n/\nDans un triangle rectangle, a² + b² = c².\n-";
+const EX="Capitale de la France >>> Paris\nDérivée de $x^2$ >>> $2x$\nÉnergie cinétique >>> $E_c = \\frac{1}{2} m v^2$";
+const EX2="Qu’est-ce qu’une fonction convexe ?\n>>>\nUne fonction dont le graphe est sous ses cordes :\n$f(tx+(1-t)y) \\le t f(x) + (1-t) f(y)$\n***\nThéorème de Pythagore\n>>>\nDans un triangle rectangle, $a^2 + b^2 = c^2$.\n***";
 function parse(t){
   const cards=[],errs=[];t=String(t||'').replace(/\r/g,'').replace(/^﻿/,'');
+  if(/>>>/.test(t))return parseNew(t);
   const L=t.split('\n');
   const block=L.some(l=>/^\s*(-|---)\s*$/.test(l));
   if(block){
@@ -356,15 +357,25 @@ function parse(t){
     L.forEach((l,k)=>{if(!l.trim())return;let m=l.split(/\s[\/|]\s(.*)/s);
       if(m.length<2)m=l.split(/\t(.*)/s);if(m.length<2&&/;/.test(l))m=l.split(/;(.*)/s);
       const q=(m[0]||'').trim().replace(/^"|"$/g,''),a=(m[1]||'').trim().replace(/^"|"$/g,'');
-      if(q&&a)cards.push({q,a});else errs.push('Ligne '+(k+1)+' : pas de « / » entre le recto et le verso → « '+l.slice(0,50)+(l.length>50?'…':'')+' »')})}
+      if(q&&a)cards.push({q,a});else errs.push('Ligne '+(k+1)+' : pas de « >>> » entre le recto et le verso → « '+l.slice(0,50)+(l.length>50?'…':'')+' »')})}
+  return{cards,errs}}
+/* format sans conflit avec LaTeX : « >>> » entre recto et verso, « *** » seul sur une ligne entre deux cartes */
+function parseNew(t){const cards=[],errs=[];const L=t.split('\n');let blocks=[],cur=[],n0=1;
+  const multi=L.some(l=>/^\s*\*\*\*\s*$/.test(l));
+  if(multi){L.forEach((l,k)=>{if(/^\s*\*\*\*\s*$/.test(l)){blocks.push([n0,cur.join('\n')]);cur=[];n0=k+2}else{if(!cur.length&&!l.trim())n0=k+2;cur.push(l)}});blocks.push([n0,cur.join('\n')])}
+  else L.forEach((l,k)=>blocks.push([k+1,l]));
+  blocks.forEach(([n,b])=>{if(!b.trim())return;const i=b.indexOf('>>>');
+    if(i<0){errs.push('Ligne '+n+' : pas de « >>> » entre le recto et le verso → « '+b.trim().slice(0,50)+(b.trim().length>50?'…':'')+' »');return}
+    const q=b.slice(0,i).trim(),a=b.slice(i+3).trim();if(q&&a)cards.push({q,a});else errs.push('Ligne '+n+' : carte incomplète (il faut un recto, « >>> » et un verso)')});
   return{cards,errs}}
 function prev(){const el=document.getElementById('impprev');if(!el)return;const r=parse(IMP.txt),ch=ankiCh;
   const ok=r.cards.length>0&&!!ch;
   el.innerHTML=(IMP.txt.trim()?`<p><b>${r.cards.length}</b> carte(s) reconnue(s)${r.errs.length?`, <b>${r.errs.length}</b> ligne(s) à corriger`:''}.</p>`:'<p class="mut">Colle du texte ou choisis un fichier : l’aperçu apparaît ici.</p>')
    +(r.errs.length?`<div class="warn" style="margin:6px 0">${r.errs.slice(0,8).map(esc).join('<br>')}${r.errs.length>8?'<br>… et '+(r.errs.length-8)+' autre(s)':''}</div>`:'')
-   +(r.cards.length?`<div style="max-height:260px;overflow:auto;border:.5px solid var(--line);border-radius:10px"><table style="width:100%;border-collapse:collapse;font-size:13px"><tr><th style="text-align:left;padding:6px 8px">Recto</th><th style="text-align:left;padding:6px 8px">Verso</th></tr>${r.cards.slice(0,50).map(c=>`<tr style="border-top:.5px solid var(--line)"><td style="padding:6px 8px;vertical-align:top;white-space:pre-wrap">${esc(c.q)}</td><td style="padding:6px 8px;vertical-align:top;white-space:pre-wrap">${esc(c.a)}</td></tr>`).join('')}</table></div>${r.cards.length>50?`<p class="mut">Aperçu des 50 premières cartes sur ${r.cards.length}.</p>`:''}`:'')
+   +(r.cards.length?`<div style="max-height:260px;overflow:auto;border:.5px solid var(--line);border-radius:10px"><table style="width:100%;border-collapse:collapse;font-size:13px"><tr><th style="text-align:left;padding:6px 8px">Recto</th><th style="text-align:left;padding:6px 8px">Verso</th></tr>${r.cards.slice(0,50).map(c=>`<tr style="border-top:.5px solid var(--line)"><td class="imprich" data-t="${esc(c.q)}" style="padding:6px 8px;vertical-align:top">${esc(c.q)}</td><td class="imprich" data-t="${esc(c.a)}" style="padding:6px 8px;vertical-align:top">${esc(c.a)}</td></tr>`).join('')}</table></div>${r.cards.length>50?`<p class="mut">Aperçu des 50 premières cartes sur ${r.cards.length}.</p>`:''}`:'')
    +`<div class="row" style="margin-top:10px;gap:8px"><button class="btn pri" ${ok?'':'disabled'} onclick="__imp.go()">Importer ${r.cards.length||''} carte(s)</button><button class="btn" onclick="__imp.clear()">Effacer</button></div>`
-   +(!ch&&r.cards.length?'<p class="mut">Choisis d’abord le chapitre où ranger les cartes.</p>':'')}
+   +(!ch&&r.cards.length?'<p class="mut">Choisis d’abord le chapitre où ranger les cartes.</p><p class="tiny mut">Le nom du groupe sert à trier les cartes d’un même chapitre, par exemple « Vocabulaire » et « Dates ». Sans nom, elles vont dans le groupe « Import ».</p>':'');
+  try{el.querySelectorAll('.imprich').forEach(td=>rich(td,td.dataset.t))}catch(e){}}
 window.__imp={
   input(v){IMP.txt=v;prev()},set(v){IMP.set=v.trim()||'Import'},ch(v){ankiCh=pickCh(v)||'';prev()},
   clear(){IMP.txt='';const t=document.getElementById('imptxt');if(t)t.value='';prev()},
@@ -379,13 +390,13 @@ window.__imp={
     toast(r.cards.length+' carte(s) ajoutée(s) dans « '+chTitle(ch)+' »');IMP.txt='';tab.anki.t='cards';render()}};
 window.__EX=typeof EX==='string'?EX:'';window.fcImport=function(){window.__EX=EX;
   return `<div class="card"><h2>Importer des flashcards</h2>
-  <p class="mut" style="margin-top:0">Pas besoin d’IA : écris tes cartes dans un fichier texte (.txt, .csv ou .md) ou colle-les ici. Chaque carte a un <b>recto</b> et un <b>verso</b> séparés par « / » (ou « | »).</p>
+  <p class="mut" style="margin-top:0">Pas besoin d’IA : écris tes cartes dans un fichier texte (.txt, .csv ou .md) ou colle-les ici. Chaque carte a un <b>recto</b> et un <b>verso</b> séparés par <b>« >>> »</b> (trois chevrons). Ce symbole n’apparaît ni dans les formules LaTeX ni dans les cours : tu peux écrire librement des /, des - et des formules comme <code>$\\frac{a}{b}$</code>.</p>
   <div class="q"><b>Format simple : une carte par ligne</b><pre style="white-space:pre-wrap;margin:6px 0">${esc(EX)}</pre>
-  <b>Format long : plusieurs lignes par carte</b><p class="mut" style="margin:4px 0">Mets « / » seul sur une ligne entre le recto et le verso, et un tiret « - » seul sur une ligne pour passer à la carte suivante.</p><pre style="white-space:pre-wrap;margin:6px 0">${esc(EX2)}</pre>
+  <b>Format long : plusieurs lignes par carte</b><p class="mut" style="margin:4px 0">Mets « >>> » seul sur une ligne entre le recto et le verso, et « *** » (trois étoiles) seul sur une ligne pour passer à la carte suivante. Les formules s’écrivent en LaTeX entre $…$ (ou $$…$$ pour une formule centrée) et s’affichent dans les cartes.</p><pre style="white-space:pre-wrap;margin:6px 0">${esc(EX2)}</pre>
   <p class="mut" style="margin:10px 0 4px">Pour t’aider à démarrer :</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" onclick="var t=document.getElementById('imptxt');t.value=window.__EX;__imp.input(window.__EX);t.scrollIntoView({block:'center'})">Essayer avec cet exemple</button><button class="btn" onclick="__imp.copy()">Copier l’exemple (à coller dans ton fichier)</button><button class="btn" onclick="__imp.model()">Télécharger un fichier modèle</button></div><p class="tiny mut" style="margin:6px 0 0">« Essayer » remplit la zone 2 plus bas pour voir l’aperçu tout de suite. « Copier » met l’exemple dans ton presse-papiers pour le coller dans ton propre fichier.</p></div></div>
-  <div class="card"><p><b>1. Le chapitre</b> où ranger les cartes</p>${chList()}<div class="row" style="gap:8px;flex-wrap:wrap"><input list="chl" placeholder="Chercher un chapitre" value="${esc(ankiCh?chCode(ankiCh)+' '+chTitle(ankiCh):'')}" style="flex:1;min-width:200px;padding:9px" onchange="__imp.ch(this.value)"><input placeholder="Nom du set (ex. Import)" value="${esc(IMP.set)}" style="width:200px;padding:9px" onchange="__imp.set(this.value)"></div><details style="margin-top:8px"><summary class="mut" style="cursor:pointer">Pas de chapitre qui convient ? En créer un</summary><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:6px"><select id="impns" style="padding:9px">${Object.keys(SUBJ).map(k=>`<option value="${esc(k)}">${esc(SUBJ[k])}</option>`).join('')}</select><input id="impnt" placeholder="Titre du chapitre" style="flex:1;min-width:160px;padding:9px"><button class="btn" onclick="__imp.newch()">Créer</button></div></details>
+  <div class="card"><p><b>1. Le chapitre</b> où ranger les cartes</p>${chList()}<div class="row" style="gap:8px;flex-wrap:wrap"><input list="chl" placeholder="Chercher un chapitre" value="${esc(ankiCh?chCode(ankiCh)+' '+chTitle(ankiCh):'')}" style="flex:1;min-width:200px;padding:9px" onchange="__imp.ch(this.value)"><label style="display:flex;flex-direction:column;gap:2px;width:220px"><span class="tiny mut">Nom du groupe de cartes (facultatif)</span><input placeholder="Ex. Vocabulaire, Dates" value="${esc(IMP.set)}" style="padding:9px" onchange="__imp.set(this.value)" aria-label="Nom du groupe de cartes"></label></div><div class="row" style="gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap"><span class="mut sm">Pas de chapitre qui convient ?</span><button class="btn" onclick="__imp.newch()">+ Créer un chapitre</button></div>
   <p style="margin-top:14px"><b>2. Tes cartes</b> : colle du texte ou choisis un fichier</p>
-  <textarea id="imptxt" rows="8" style="width:100%;padding:10px;box-sizing:border-box" placeholder="Recto / Verso" oninput="__imp.input(this.value)">${esc(IMP.txt)}</textarea>
+  <textarea id="imptxt" rows="8" style="width:100%;padding:10px;box-sizing:border-box" placeholder="Recto >>> Verso" oninput="__imp.input(this.value)">${esc(IMP.txt)}</textarea>
   <div class="row" style="margin-top:8px"><label class="btn">Choisir un fichier<input type="file" accept=".txt,.csv,.md,.markdown,text/plain,text/csv" hidden onchange="__imp.file(this)"></label></div>
   <p style="margin-top:14px"><b>3. Aperçu</b></p><div id="impprev"></div></div>`}
 })();
@@ -472,7 +483,7 @@ ACT.cadd=function(el){const k=el.dataset.k,date=el.dataset.date,time=el.dataset.
   if(k==='task')openModal('task',Object.assign({o:Object.assign({date,time},el.dataset.cat?{cat:el.dataset.cat}:{})}));
   else if(k==='ev')openModal('ev',{o:{date,start:time,end:time?hm(Math.min(1439,(+time.slice(0,2))*60+(+time.slice(3))+60)):''}});
   else if(k==='ses')openModal('ses',{o:{cid:'',date,start:time}});
-  else if(k==='ch')openModal('ch',{});
+  else if(k==='ch')(window.__ncOpen?__ncOpen({date:date||''}):openModal('ch',{}));
   else if(k==='dl')openModal('dl',{o:{date,goal:''}});
   else if(k==='goal')openModal('goal',{});
   else if(k==='rout')openModal('rout',{o:{}})};
@@ -1146,10 +1157,52 @@ ACT.ncok=function(){const q=id=>document.getElementById(id),t=(q('nct').value||'
   ankiCh=id;try{toast('Chapitre créé dans « '+(SUBJ[sk]||sname)+' »')}catch(e){}if(o.after)try{o.after(id)}catch(e){}};
 window.__ncOpen=ncOpen;
 ACT.newch=function(){ncOpen({})};
-if(window.__imp)window.__imp.newch=function(){const t=(document.getElementById('impnt')||{}).value,sk=(document.getElementById('impns')||{}).value;ncOpen({t:(t||'').trim(),sk})};
+if(window.__imp)window.__imp.newch=function(){ncOpen({after:id=>{ankiCh=id;try{render()}catch(e){}}})};
 const _ae=window.addEco;window.addEco=function(b,d){const sl=b&&b.previousElementSibling,sk=sl&&sl.value,t=sl&&sl.previousElementSibling&&sl.previousElementSibling.value.trim();ncOpen({t:t||'',sk,date:d||''})};
 })();
 window.__start();
 
 /* la semaine suit la hauteur de la fenêtre */
 (function(){let t,pw=innerWidth;window.__stableH=innerHeight;addEventListener('resize',()=>{if(innerWidth===pw&&Math.abs(innerHeight-window.__stableH)<170)return;pw=innerWidth;window.__stableH=innerHeight;clearTimeout(t);t=setTimeout(()=>{try{const c=(tab||{}).cal;if(__getView()==='cal'&&c&&c.mode==='week'){const hp=Math.max(26,Math.min(48,Math.floor((window.__stableH-340)/16)));if(hp!==window.__calHP)render()}}catch(e){}},200)})})();
+
+/* ---------- chapitres : appui long, clic droit ou ⋯ → ouvrir, renommer, changer de matière, déplacer, supprimer ---------- */
+(function(){
+const ok=id=>id&&typeof CHS!=='undefined'&&CHS[id];
+function tag(){const m=document.querySelector('.main');if(!m)return;
+  m.querySelectorAll('[data-chid]').forEach(e=>e.removeAttribute('data-chid'));
+  const put=(row,id)=>{if(row&&ok(id)&&!row.hasAttribute('data-ctxrow')&&!row.closest('dialog,#modal'))row.setAttribute('data-chid',id)};
+  m.querySelectorAll('[data-a=fiche][data-id],[data-a=togc][data-id]').forEach(b=>put(b.closest('.li')||b.parentElement,b.dataset.id));
+  m.querySelectorAll('[data-drag]').forEach(h=>put(h.parentElement,h.dataset.drag));
+  m.querySelectorAll('button.stk[onclick^="fcOpen("]').forEach(b=>{const x=(b.getAttribute('onclick').match(/fcOpen\('([^']+)'/)||[])[1];put(b.closest('.stack')||b,x)})}
+function subjDlg(id){const L=(S.subjects||[]).filter(x=>x&&x.k);const cur=chSubjKey(id);
+  const d=dlg('<h2 style="margin-top:0">Changer de matière</h2><p class="mut">'+esc(chTitle(id))+'</p><select id="chsj" style="width:100%;padding:10px">'+L.map(x=>'<option value="'+esc(x.k)+'"'+(x.k===cur?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select><div class="row" style="margin-top:12px"><button class="btn pri" id="chsjok">Enregistrer</button></div>');
+  d.querySelector('#chsjok').onclick=()=>{const sk=d.querySelector('#chsj').value;d.close();if(!sk||sk===cur)return;
+    mut(()=>{cst(id).s=sk;if(CHS[id].custom)CHS[id].s=SK2G[sk]||sk},'Chapitre déplacé vers '+(SUBJ[sk]||''));toast('Chapitre rangé dans « '+(SUBJ[sk]||'')+' »','undo')}}
+function renDlg(id){const d=dlg('<h2 style="margin-top:0">Renommer le chapitre</h2><input id="chrn" value="'+esc(chTitle(id))+'" maxlength="80" style="width:100%;padding:10px" aria-label="Nouveau titre"><div class="row" style="margin-top:12px"><button class="btn pri" id="chrnok">Enregistrer</button></div>');
+  const i=d.querySelector('#chrn');setTimeout(()=>{i.focus();i.select()},50);
+  const go=()=>{const n=(i.value||'').trim().slice(0,80);d.close();if(!n||n===chTitle(id))return;mut(()=>{cst(id).t=n;if(CHS[id].custom)CHS[id].t=n},'Chapitre renommé')};
+  d.querySelector('#chrnok').onclick=go;i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}})}
+async function del(id){const t=chTitle(id);if(!await confirmDlg('Supprimer le chapitre « '+t+' » ?','Ses cartes et fichiers ne seront plus visibles. Tu pourras annuler juste après avec Annuler.'))return;
+  mut(()=>{if(CHS[id].custom){S.custom=S.custom.filter(c=>c.id!==id);delete CHS[id];delete S.cs[id]}else cst(id).rm=1},'Chapitre supprimé');if(window.ankiCh===id)ankiCh='';toast('Chapitre supprimé','undo')}
+function items(id){const done=isDone(id);return [
+  {t:'Ouvrir la fiche',fn:()=>openFiche(id)},
+  {t:'Renommer',fn:()=>renDlg(id)},
+  {t:'Changer de matière',fn:()=>subjDlg(id)},
+  {t:'Déplacer à une autre date',fn:()=>openModal('move',{id})},
+  {t:done?'Marquer à refaire':'Marquer comme terminé',fn:()=>{mut(()=>toggleStage(id,'c'),(done?'Décoché ':'Terminé ')+chCode(id))}},
+  {t:'Créer des flashcards',fn:()=>ankiGo(id)},'-',
+  {t:'Supprimer le chapitre',bad:1,fn:()=>del(id)}]}
+window.__chItems=items;
+const at=t=>t&&t.closest&&!t.closest('input,textarea,select,dialog,#modal,[data-drag]')?t.closest('[data-chid]'):null;
+document.addEventListener('contextmenu',e=>{const r=at(e.target);if(!r)return;e.preventDefault();e.stopPropagation();ctxOpen(e.clientX,e.clientY,items(r.dataset.chid),chTitle(r.dataset.chid))},true);
+let lp=null,eat=0;
+document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||e.button>0)return;const r=at(e.target);if(!r)return;const x=e.clientX,y=e.clientY;
+  lp={x,y,t:setTimeout(()=>{lp=null;r.classList.add('chpress');setTimeout(()=>r.classList.remove('chpress'),250);eat=Date.now()+700;ctxOpen(x,y,items(r.dataset.chid),chTitle(r.dataset.chid))},450)}},true);
+document.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>8){clearTimeout(lp.t);lp=null}},true);
+['pointerup','pointercancel','scroll'].forEach(n=>document.addEventListener(n,()=>{if(lp){clearTimeout(lp.t);lp=null}},true));
+document.addEventListener('click',e=>{if(Date.now()<eat){e.preventDefault();e.stopPropagation()}},true);
+document.addEventListener('keydown',e=>{if(!(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')))return;const r=at(document.activeElement);if(!r)return;e.preventDefault();e.stopPropagation();const b=r.getBoundingClientRect();ctxOpen(b.left+8,b.bottom,items(r.dataset.chid),chTitle(r.dataset.chid))},true);
+const st=document.createElement('style');st.textContent='[data-chid]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}[data-chid] input,[data-chid] textarea{-webkit-user-select:text;user-select:text}[data-chid]{transition:transform .2s cubic-bezier(.2,.8,.2,1)}[data-chid].chpress{transform:scale(.97)}@media(prefers-reduced-motion:reduce){[data-chid]{transition:none}}';document.head.append(st);
+const _r=render;render=function(){const x=_r.apply(this,arguments);try{tag()}catch(e){}return x};
+try{tag()}catch(e){}
+})();
