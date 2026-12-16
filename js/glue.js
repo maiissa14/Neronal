@@ -14,7 +14,9 @@ function applyBg(r,s){const keys=['--bg','--bg2','--bg3','--glass','--fg2','--fg
   const sysDark=matchMedia('(prefers-color-scheme: dark)').matches,want=s.theme==='auto'?(sysDark?'dark':'light'):s.theme;
   /* le thème choisi prime : un fond personnalisé de l'autre famille est ignoré */
   if(/^#[0-9a-f]{6}$/i.test(b||'')&&(lum(b)<.4?'dark':'light')!==want)b='';
-  const U=s.fxu||{};if(!s.fx)s.fx={};Object.keys(U).forEach(k=>{if(/^#[0-9a-f]{6}$/i.test(U[k]||'')&&s.fx[k]!==U[k])s.fx[k]=U[k]});
+  let U=s.fxu||{};if(!s.fx)s.fx={};
+  /* 3 couleurs du fond animé réglées pour l'autre mode (ex. noires alors que le thème est clair) : ignorées pour ce mode */
+  if(/^#[0-9a-f]{6}$/i.test(U.bg||'')&&(lum(U.bg)<.4?'dark':'light')!==want){U={};if(/^#[0-9a-f]{6}$/i.test(s.fx.bg||'')&&(lum(s.fx.bg)<.4?'dark':'light')!==want)s.fx={}}Object.keys(U).forEach(k=>{if(/^#[0-9a-f]{6}$/i.test(U[k]||'')&&s.fx[k]!==U[k])s.fx[k]=U[k]});
   if(!/^#[0-9a-f]{6}$/i.test(b||'')){keys.forEach(k=>r.style.removeProperty(k));if(s.bgFx){['bg','ink'].forEach(k=>{if(U[k])s.fx[k]=U[k];else delete s.fx[k]});s.bgFx=0;window.fxApply&&fxApply()}return}
   const dark=lum(b)<.4;
   const ink=dark?mixHex(b,'#ffffff',.85):mixHex(b,'#000000',.8),nb=U.bg||b,ni=U.ink||ink;
