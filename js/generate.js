@@ -43,7 +43,7 @@ window.PERSONALIZE=function(S,profile){
   /* un nom déclaré « chapitre de … » devient un chapitre de cette matière */
   const subjects=all0.filter(s=>!s.parent||!all0.some(o=>o.name===s.parent&&!o.parent)).map(s=>Object.assign({},s,{chapters:(s.chapters||[]).slice()}));
   all0.filter(s=>s.parent).forEach(c=>{const par=subjects.find(o=>o.name===c.parent);if(par&&!par.chapters.includes(c.name.trim()))par.chapters.unshift(c.name.trim())});
-  S.subjects=subjects.map((s,i)=>({k:'m'+(i+1)+uid().slice(0,3),name:s.name.trim(),group:(s.group||'').trim(),col:/^#[0-9a-f]{6}$/i.test(s.col||'')?s.col:COLS[i%COLS.length],type:s.type||'autre'}));
+  S.subjects=subjects.map((s,i)=>({k:'m'+(i+1)+uid().slice(0,3),name:s.name.trim(),group:(s.group||'').trim(),icon:s.icon||'',col:/^#[0-9a-f]{6}$/i.test(s.col||'')?s.col:COLS[i%COLS.length],type:s.type||'autre'}));
   S.set.colors={perso:'#a1a1a8'};S.subjects.forEach(x=>S.set.colors[x.k]=x.col);
   /* objectif et échéances */
   const goalName=A['3.1']||'Mon objectif';

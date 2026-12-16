@@ -117,7 +117,7 @@ const CSS=`
 #ob ::placeholder{color:var(--fg3)}
 #ob :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 #ob .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
-#ob .sub{display:flex;gap:8px;align-items:center;margin:8px 0}#ob .sub input[type=text]{flex:1}
+#ob .sub{display:flex;gap:8px;align-items:center;margin:8px 0}#ob .obic{width:44px;min-width:44px;height:44px;padding:0;display:grid;place-items:center;flex:none}#ob .sub input[type=text]{flex:1}
 #ob .bar{height:4px;background:var(--ln);border-radius:4px;overflow:hidden;margin:12px 0 20px}#ob .bar i{display:block;height:100%;background:var(--ink);border-radius:4px;transition:width .3s cubic-bezier(.2,.7,.2,1)}
 #ob .nav{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:616px;margin:0 auto;padding:10px;display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;background:var(--s1);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);border:.5px solid var(--ln);box-shadow:inset 0 .5px 0 var(--hi),var(--sh);border-radius:28px}
 #ob .nav .btn{flex:1 1 auto;text-align:center;border-radius:18px}#ob .nav .btn.pri{flex:2 1 auto}
@@ -254,7 +254,7 @@ function build(q,redraw){
       out.push($h('div',{class:'sub'},$h('input',{type:'color',value:s.col,'aria-label':'Couleur de '+s.name,oninput:e=>{s.col=e.target.value;save()}}),$h('span',{style:'flex:1'},s.name)))});
     return out}
   if(q.type==='subjects'){
-    P.subjects.forEach((s,i)=>out.push($h('div',{class:'sub'},$h('input',{type:'text',value:s.name,maxlength:60,oninput:e=>{s.name=e.target.value;save()}}),
+    P.subjects.forEach((s,i)=>out.push($h('div',{class:'sub'},(()=>{const b=$h('button',{class:'btn obic',type:'button',title:'Choisir l’icône','aria-label':'Choisir l’icône de '+s.name,onclick:async()=>{if(!window.iconPick)return;const v=await iconPick(s.icon||iconGuess(s.name),'Icône de « '+s.name+' »');if(v){s.icon=v;save();redraw()}}});b.innerHTML=window.iconSvg?iconSvg(s.icon||iconGuess(s.name),20):'';return b})(),$h('input',{type:'text',value:s.name,maxlength:60,oninput:e=>{s.name=e.target.value;save()}}),
       $h('span',{class:'mu'},s.chapters&&s.chapters.length?s.chapters.length+' chapitres':'sans programme'),
       $h('button',{class:'btn',type:'button','aria-label':'Retirer',onclick:()=>{P.subjects.splice(i,1);save();redraw()}},'×'))));
     const inp=$h('input',{type:'text',placeholder:'+ Ajouter une matière',maxlength:60,onkeydown:e=>{if(e.key==='Enter'){e.preventDefault();add()}}});
