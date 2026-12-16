@@ -79,6 +79,7 @@ window.PERSONALIZE=function(S,profile){
   S.set.startHour=wake?Math.max(0,Math.min(12,+wake.split(':')[0])):({'Le matin':7,'L’après-midi':9,'Le soir':9}[A['4.2']]||7);
   S.set.theme={'Sombre':'dark','Clair':'light','Suivre l’appareil':'auto'}[A['8.1']]||'dark';
   const acc=A['8.1b']||'blanc';S.set.accent=hexOk(acc)?acc:(ACCENTS[acc]||'#f5f5f7');S.set.acv2=1;const bgc=A['8.1c']||(S.set.theme==='dark'?'Noir':'');S.set.bg=hexOk(bgc)?bgc:(BGS[bgc]?bgc:'');
+  {const f=A['8.1fx'];if(f&&typeof f==='object'){const u=Object.assign({},S.set.fxu||{bg:'#000000',ink:'#3a3a3c',ac:'#636366'});['bg','ink','ac'].forEach(k=>{if(hexOk(f[k]))u[k]=f[k]});S.set.fxu=u;S.set.fx=Object.assign({},u)}}
   if(bgc==='Noir'&&!S.set.fxu){S.set.fxu={bg:'#000000',ink:'#3a3a3c',ac:'#636366'};S.set.fx=Object.assign({},S.set.fxu)}
   S.set.fxAnim=!(A['8.2']==='Non'||(A['8.2']==='Seulement sur ordinateur'&&matchMedia('(pointer:coarse)').matches));
   S.set.brain3d=A['8.3']!=='Non, juste des boutons';

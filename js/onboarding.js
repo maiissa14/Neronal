@@ -119,6 +119,7 @@ const CSS=`
 #ob .warn,#ob .ok{border-radius:16px;padding:12px 16px;margin:16px 0;font-size:15px;line-height:1.45}
 #ob .warn{background:var(--warnbg);color:var(--fg);border-left:3px solid var(--warn)}
 #ob .ok{background:var(--s1);border:.5px solid var(--ln)}
+#ob .fxl{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mut,inherit);margin-right:10px}#ob .fxl input{width:44px;height:36px;padding:0;border:0;background:none}
 #ob .sw{width:36px;height:36px;border-radius:50%;border:2px solid var(--bg);box-shadow:0 0 0 .5px var(--ln);cursor:pointer;padding:0;min-height:0}#ob .sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
 #ob ol{padding-left:22px;margin:8px 0}#ob li{margin:8px 0}#ob a{color:var(--fg);text-underline-offset:3px}#ob code{background:var(--s2);padding:1px 6px;border-radius:6px}
 #ob .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
@@ -199,10 +200,15 @@ function build(q,redraw){
     for(const[n,c]of Object.entries(window.BGS))bw.append($h('button',{class:'sw',type:'button',style:'background:'+c[0]+';border:1.5px solid var(--ln)','aria-label':n,title:n,'aria-pressed':String(cur===n),onclick:()=>{setA('8.1c',n);redraw()}}));
     bw.append($h('input',{type:'color',value:/^#/.test(cur)?cur:'#101012',onchange:e=>{setA('8.1c',e.target.value);redraw()},title:'Fond libre'}));
     out.push($h('p',{class:'hint',style:'margin-top:12px'},'Couleur de fond'+(cur?' : '+(/^#/.test(cur)?'personnalisée':cur):' : par défaut')),bw);
+    const fxd=Object.assign({bg:'',ink:'',ac:''},A['8.1fx']||{}),fxw=$h('div',{class:'opts'});
+    [['bg','Fond'],['ink','Plis'],['ac','Reflet']].forEach(([k,l])=>{const base=(window.__fxBase&&window.__fxBase()||{})[k]||{bg:'#000000',ink:'#3a3a3c',ac:'#636366'}[k];
+      fxw.append($h('label',{class:'fxl'},[l,$h('input',{type:'color',value:fxd[k]||base,'aria-label':l+' du fond animé',onchange:e=>{const v=Object.assign({},A['8.1fx']||{});v[k]=e.target.value;setA('8.1fx',v);redraw()}})]))});
+    if(A['8.1fx']&&Object.keys(A['8.1fx']).length)fxw.append($h('button',{class:'btn sm',type:'button',onclick:()=>{setA('8.1fx',null);redraw()}},'Réinitialiser'));
+    out.push($h('p',{class:'hint',style:'margin-top:12px'},'Couleurs personnalisées du fond animé (fond, plis, reflet)'),fxw);
     if(!A['8.1'])A['8.1']='Sombre';
     if(window.__prevHTML&&window.__prevApply){const pv=$h('div',{class:'obprev'});pv.innerHTML=window.__prevHTML();
       const acc=A['8.1b'],th={'Sombre':'dark','Clair':'light','Suivre l’appareil':'auto'}[A['8.1']]||'dark';
-      setTimeout(()=>window.__prevApply({theme:th,accent:/^#/.test(acc||'')?acc:(window.ACCENTS[acc||'blanc']||'#f5f5f7'),bg:A['8.1c']||((A['8.1']||'Sombre')==='Sombre'?'Noir':''),fx:{}},pv),0);
+      setTimeout(()=>window.__prevApply({theme:th,accent:/^#/.test(acc||'')?acc:(window.ACCENTS[acc||'blanc']||'#f5f5f7'),bg:A['8.1c']||((A['8.1']||'Sombre')==='Sombre'?'Noir':''),fx:Object.assign({},A['8.1fx']||{})},pv),0);
       out.unshift($h('p',{class:'hint'},'Aperçu : rien n’est appliqué avant la fin du questionnaire.'),pv)}
     return out}
   /* --- types spéciaux : niveau, filière, matières, types, programme --- */
