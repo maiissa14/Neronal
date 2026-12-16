@@ -59,7 +59,7 @@ const Q=[
 {id:'4.1',s:1,t:'Combien d’heures peux-tu travailler par jour ?',type:'num2',fields:[['wd','En semaine (0 à 10 h)',3],['we','Le week-end (0 à 10 h)',3]],hint:'Pour ne pas prévoir plus que ce que tu peux faire.'},
 {id:'4.2',s:1,t:'À quel moment es-tu le plus efficace ?',type:'single',opts:['Le matin','L’après-midi','Le soir','Ça dépend']},
 {id:'4.3',t:'À quelle heure te lèves-tu et te couches-tu ?',type:'time2',fields:[['wake','Lever','07:00'],['sleep','Coucher','23:00']]},
-{id:'4.4',t:'Quels sont tes cours fixes de la semaine ?',type:'list',max:30,fields:[['title','Intitulé',{ph:'Ex. Cours de maths'}],['subj','Matière',{subj:true}],['day','Jour',{days:true}],['start','Début',{type:'time'}],['end','Fin',{type:'time'}],['every','Rythme',{sel:['Chaque semaine','Une semaine sur deux','Une semaine sur trois','Une semaine sur quatre'],def:'Chaque semaine',top:1}],['from','Du',{type:'date',lbl:1}],['to','Au',{type:'date',lbl:1}]],hint:'Aucune séance ne sera placée sur ces créneaux.',more:'« Du » et « Au » sont facultatifs : par exemple, mets les dates du premier semestre, puis ajoute les cours du deuxième semestre avec leurs propres dates. Pour « une semaine sur deux », la première semaine est celle de la date « Du » (ou cette semaine).'},
+{id:'4.4',t:'Quels sont tes cours fixes de la semaine ?',type:'edt',hint:'Crée ton emploi du temps et sa période, puis place tes cours : la matière, puis le type (cours, TD, révision…). Un deuxième (Semestre 2…) peut copier le premier.'},
 {id:'4.5',t:'Quels jours te reposes-tu ?',type:'multi',opts:[...DAYS_ORDER,'Aucun'],exclusive:'Aucun',hint:'Rien n’est prévu ces jours-là.'},
 {id:'4.6',t:'Combien de temps dure une séance de travail ?',type:'single',opts:['25 min','45 min','60 min','90 min'],def:'60 min'},
 {id:'4.7',s:1,t:'Quelles sont tes vacances ?',type:'vac',show:()=>zone('Études'),hint:'On te propose les dates de ta zone, tu vérifies et tu modifies. Ajoute aussi un voyage ou un stage : rien n’est prévu ces jours-là. Tu pourras tout changer dans Paramètres.'},
@@ -225,6 +225,7 @@ function build(q,redraw){
         line.append(el)}
       line.append($h('button',{class:'btn',type:'button',onclick:()=>{rows.splice(i,1);save();redraw()},'aria-label':'Retirer'},'×'));out.push(line)});
     if(rows.length<(q.max||10))out.push($h('button',{class:'btn',type:'button',onclick:()=>{rows.push({});save();redraw()}},'+ Ajouter'));return out}
+  if(q.type==='edt'){if(window.EDT_Q)return window.EDT_Q({A,id,P,save});out.push($h('p',{class:'mu'},'Tu pourras créer ton emploi du temps dans Calendrier, Emploi du temps.'));return out}
   if(q.type==='vac'){if(!window.VAC)return out;if(!A['4.7v']||typeof A['4.7v']!=='object')A['4.7v']=window.VAC.fromAnswers(A);
     out.push(window.VAC.editor(A['4.7v'],v=>{A['4.7']=window.VAC.toList(v);save()}));return out}
   if(q.type==='remind'){const v=A[id]||(A[id]={on:true,time:'09:00',before:3});

@@ -218,14 +218,14 @@ h1,h2{letter-spacing:-.022em;font-weight:700}
 @media(max-width:640px){.side{margin:6px;height:auto;border-radius:24px}}
 @media(prefers-reduced-transparency:reduce){.side,.card,.modal,.pj,.cont,.stat,.tabs{background:var(--bg2)!important}}
 </style>
-<script src="js/icones.js?v=20261216173957"></script>
-<script src="js/shim.js?v=20261216173957"></script>
-<script src="js/programmes.js?v=20261216173957"></script>
-<script src="js/domaines.js?v=20261216173957"></script>
-<script src="js/generate.js?v=20261216173957"></script>
-<script src="js/onboarding.js?v=20261216173957"></script>
-<script src="js/config.js?v=20261216173957"></script>
-<script src="js/gdrive.js?v=20261216173957"></script>
+<script src="js/icones.js?v=20261216174626"></script>
+<script src="js/shim.js?v=20261216174626"></script>
+<script src="js/programmes.js?v=20261216174626"></script>
+<script src="js/domaines.js?v=20261216174626"></script>
+<script src="js/generate.js?v=20261216174626"></script>
+<script src="js/onboarding.js?v=20261216174626"></script>
+<script src="js/config.js?v=20261216174626"></script>
+<script src="js/gdrive.js?v=20261216174626"></script>
 <script>
 'use strict';
 /* ===== Utils ===== */
@@ -687,7 +687,7 @@ function vCal(){
   }
   return`<div class="top"><div><h1>Calendrier</h1><div class="sub">${esc(title)}</div></div><div class="row">${nav}</div></div>
   <div class="tabs">${modes.map(m=>`<button class="tab ${c.mode===m[0]?'on':''}" data-a="calmode" data-v="${m[0]}">${m[1]}</button>`).join('')}</div>${body}
-  <div class="tiny" style="margin-top:8px">Glisse un chapitre ou une tâche sur un autre jour pour le déplacer. Pour ajouter un cours, une révision ou une tâche, touche une case vide ou « + Ajouter ». Tes cours fixes se règlent dans l’onglet Emploi du temps.</div>`}
+  <div class="tiny" style="margin-top:8px">Glisse un chapitre ou une tâche sur un autre jour pour le déplacer. Pour ajouter un cours, une révision ou une tâche, touche une case vide ou « + Ajouter ». Tes cours fixes se règlent dans l’onglet Emploi du temps, un emploi du temps par période.</div>`}
 function nowLine(hp){hp=hp||48;const n=new Date();const m=n.getHours()*60+n.getMinutes();const top=(m-S.set.startHour*60)*hp/60;return top>0&&top<hp*16?`<span style="position:absolute;left:0;right:0;top:${top}px;border-top:2px solid var(--bad)"></span>`:''}
 
 /* ===== Études ===== */
@@ -1913,5 +1913,5 @@ reduce.addEventListener?.('change',()=>{draw(performance.now());start()});
 fxApply();let n=0;const w=setInterval(()=>{n++;try{if(typeof S!=='undefined'&&S){clearInterval(w);fxApply()}}catch(e){}if(n>40)clearInterval(w)},250)}
 </script>
 
-<script src="lib/three.min.js"></script><script src="js/intro.js?v=20261216173957"></script><script src="js/brain.js?v=20261216173957"></script><script src="js/avis.js?v=20261216173957"></script><script src="js/tour.js?v=20261216173957"></script><script src="js/vacances.js?v=20261216173957"></script><script src="js/glue.js?v=20261216173957"></script><script src="js/modeles.js?v=20261216173957"></script><script src="js/finances.js?v=20261216173957"></script><script src="js/sport.js?v=20261216173957"></script><script src="js/gcal.js?v=20261216173957"></script>
+<script src="lib/three.min.js"></script><script src="js/intro.js?v=20261216174626"></script><script src="js/brain.js?v=20261216174626"></script><script src="js/avis.js?v=20261216174626"></script><script src="js/tour.js?v=20261216174626"></script><script src="js/vacances.js?v=20261216174626"></script><script src="js/glue.js?v=20261216174626"></script><script src="js/edt.js?v=20261216174626"></script><script src="js/modeles.js?v=20261216174626"></script><script src="js/finances.js?v=20261216174626"></script><script src="js/sport.js?v=20261216174626"></script><script src="js/gcal.js?v=20261216174626"></script>
 </body></html>
