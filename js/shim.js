@@ -230,12 +230,22 @@ function norm(v){v=String(v||'').trim().toLowerCase();if(!v)return'';
   else if(p.length<=2){h=+p;m=0}else if(p.length===3){h=+p[0];m=+p.slice(1)}else if(p.length===4){h=+p.slice(0,2);m=+p.slice(2)}else return null;
   if(!(h>=0&&h<24&&m>=0&&m<60))return null;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')}
 window.normTime=norm;
-function conv(i){if(i.dataset.tt)return;i.dataset.tt=1;const v=i.value;i.type='text';i.setAttribute('inputmode','decimal');i.setAttribute('autocomplete','off');
-  if(!i.placeholder)i.placeholder='ex. 9h10';i.value=v;i.classList.add('ttin');if(!i.title)i.title='Tape l’heure : 9, 9h10, 9,10 ou 910'}
+function conv(i){if(i.dataset.tt)return;i.dataset.tt=1;const v=i.value;i.type='text';i.setAttribute('inputmode','numeric');i.setAttribute('autocomplete','off');i.maxLength=5;
+  i.placeholder='__:__';i.value=v;i.classList.add('ttin');if(!i.title)i.title='Tape l’heure : 9, 9h10, 9,10 ou 910'}
 function fix(i,fire){const raw=i.value,n=norm(raw);
   if(n===null){i.setAttribute('aria-invalid','true');return false}
   i.removeAttribute('aria-invalid');if(n!==raw){i.value=n;if(fire)i.dispatchEvent(new Event('input',{bubbles:true}))}return true}
 window.addEventListener('change',e=>{const i=e.target;if(i&&i.classList&&i.classList.contains('ttin'))fix(i,false)},true);
+/* masque : on tape seulement les chiffres, les deux-points se placent tout seuls ; 4 chiffres → champ d'heure suivant */
+window.addEventListener('input',e=>{const i=e.target;if(!i||!i.classList||!i.classList.contains('ttin'))return;
+  const v=i.value;if(/[^0-9:]/.test(v))return;           // saisie libre (9h10, 9,10) : normalisée en sortant du champ
+  const del=/^delete/.test(e.inputType||'');let d=v.replace(/\D/g,'').slice(0,4);
+  if(d.length===1&&+d>2)d='0'+d;                          // 9 → 09:
+  if(d.length>=3&&+d.slice(0,2)>23&&+d[0]<=9&&d.length===3)d='0'+d.slice(0,3);
+  let out=d.length<2?d:d.slice(0,2)+(d.length>2||!del?':':'')+d.slice(2);
+  if(out!==v){i.value=out;try{i.setSelectionRange(out.length,out.length)}catch(_){}}
+  i.removeAttribute('aria-invalid');
+  if(d.length===4&&!del&&norm(out)){const box=i.closest('.edtr,.row,dialog,#modal,form,.q')||document;const L=[...box.querySelectorAll('input.ttin')];const n=L[L.indexOf(i)+1];if(n){setTimeout(()=>{n.focus();try{n.select()}catch(_){}},0)}}},true);
 window.addEventListener('focusout',e=>{const i=e.target;if(i&&i.classList&&i.classList.contains('ttin')&&!fix(i,true)){try{(window.toast||alert)('Heure non comprise : écris par exemple 9, 9h10 ou 9,10')}catch(_){}}},true);
 const st=document.createElement('style');st.textContent='input.ttin{width:7.5em;max-width:100%;font-variant-numeric:tabular-nums}input.ttin[aria-invalid=true]{outline:2px solid var(--bad,#e5484d);outline-offset:1px}';
 const go=()=>{document.head.appendChild(st);document.querySelectorAll('input[type=time]').forEach(conv);

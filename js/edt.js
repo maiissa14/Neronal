@@ -53,7 +53,8 @@ function resolve(list,subjects){subjects=subjects||[];
     else if(it.sk){const s=subjects.find(x=>x.k===it.sk);it.sjn=s?s.name:'';if(!s)it.sk=''}}}
   return list}
 const evDay=e=>(e.rec&&e.rec.days&&e.rec.days.length)?+e.rec.days[0]:PD(e.date).getDay();
-function sig(e){return JSON.stringify([e.t,e.start||'',e.end||'',evDay(e),(e.rec&&e.rec.every)||1])}
+const wref=e=>monOf((e.rec&&e.rec.from)||e.date);
+function sig(e){return JSON.stringify([e.t,e.start||'',e.end||'',evDay(e),(e.rec&&e.rec.every)||1,(e.rec&&e.rec.every>1)?wref(e):''])}
 function catOf(it){if(it.cat)return it.cat;return it.k==='w'?'Professionnel':it.k==='p'||it.k==='r'?'Vie personnelle':'Études'}
 /* Appliquer : recrée les cours (événements) et tâches répétés de la période ; garde les jours sautés, les cases cochées et les autres réglages */
 function apply(st,T){normT(T);if(!T.from)return false;
@@ -63,7 +64,7 @@ function apply(st,T){normT(T);if(!T.from)return false;
   const used=new Set([...st.events.map(e=>e.id),...st.tasks.map(e=>e.id)]);
   for(const it of T.items){
     if(!it.eid||used.has(it.eid))it.eid='e'+ID();used.add(it.eid);
-    const date=firstDate(T,it),rec={f:'weekly',every:it.every,end:T.to||'',days:[it.day]};let e;
+    const date=firstDate(T,it),rec={f:'weekly',every:it.every,from:it.every>1?monOf(date):'',end:T.to||'',days:[it.day]};let e;
     if(TASKK(it.k)){const p=oldT.get(it.eid);const s=toM(it.start),en=toM(it.end);
       e=Object.assign({desc:'',prio:1,due:'',status:'todo',goal:'',mand:false,rem:null,subs:[],notes:'',rd:{},rep:0},p||{},{id:it.eid,t:title(it),cat:catOf(it),date,time:it.start,end:it.end,est:Math.max(15,en-s),rec,edt:T.id,ei:it.id});
       st.tasks.push(e)}
@@ -90,7 +91,7 @@ function migrate(st){if(st.edtV)return false;st.edts=st.edts||[];st.edtV=1;
   const map=new Map(),reused=new Set(),nT=st.edts.length;
   segs.forEach((g,i)=>{const T=normT({id:'t'+ID(),name:segs.length+nT>1?'Emploi du temps '+(nT+i+1):'Mon emploi du temps',from:g.from,to:g.to,items:[]});
     for(const e of g.act){const days=(e.rec.days&&e.rec.days.length)?e.rec.days.map(Number):[PD(e.date).getDay()],ev=Math.min(4,Math.max(1,+e.rec.every||1));
-      days.forEach(day=>{const wk=((wdiff(monOf(T.from),monOf(e.date))%ev)+ev)%ev;
+      days.forEach(day=>{const wk=((wdiff(monOf(T.from),wref(e))%ev)+ev)%ev;
         const keep=e.date>=cut&&!reused.has(e.id);if(keep)reused.add(e.id);const eid=keep?e.id:'e'+ID();
         T.items.push(normI({id:'i'+ID(),k:e.sk?'m':'c',t:e.t||'',sk:e.sk||'',sjn:e.sjn||'',typ:e.sk?'Cours':'',day,start:e.start,end:e.end,every:ev,wk,eid,cid:e.cid,notes:e.notes||'',cat:e.cat&&e.cat!=='Études'?e.cat:''}));
         (map.get(e.id)||map.set(e.id,[]).get(e.id)).push({id:eid,from:T.from,to:hi(T),day})})}
@@ -105,7 +106,7 @@ function migrate(st){if(st.edtV)return false;st.edts=st.edts||[];st.edtV=1;
 /* un cours répété ajouté ailleurs (ajout guidé) rejoint l’emploi du temps appliqué de sa date */
 function absorb(st,e){if(!st.edts||!e||!e.rec||!e.date)return false;const T=st.edts.find(T=>T.on&&T.from&&T.from<=e.date&&e.date<=hi(T));if(!T||toM(e.start)==null)return false;
   const ev=Math.min(4,Math.max(1,+e.rec.every||1)),day=evDay(e);
-  const it=normI({k:e.sk?'m':'c',t:e.t||'',sk:e.sk||'',sjn:e.sjn||'',typ:e.sk?'Cours':'',day,start:e.start,end:e.end,every:ev,wk:((wdiff(monOf(T.from),monOf(e.date))%ev)+ev)%ev,eid:e.id,cid:e.cid,notes:e.notes||''});
+  const it=normI({k:e.sk?'m':'c',t:e.t||'',sk:e.sk||'',sjn:e.sjn||'',typ:e.sk?'Cours':'',day,start:e.start,end:e.end,every:ev,wk:((wdiff(monOf(T.from),wref(e))%ev)+ev)%ev,eid:e.id,cid:e.cid,notes:e.notes||''});
   if(!it.sjn&&it.sk){const s=(st.subjects||[]).find(x=>x.k===it.sk);if(s)it.sjn=s.name}
   T.items.push(it);e.edt=T.id;e.ei=it.id;e.rec.end=T.to||'';e.rec.days=[day];it.ap=1;it.sig=sig(e);return true}
 /* un cours modifié ou supprimé depuis le calendrier : l’emploi du temps suit */
@@ -120,7 +121,7 @@ function reconcile(st){if(!st.edts||!st.edts.length)return false;let ch=false;
       if(e.t!==title(it,st.routines)&&it.k!=='r')it.t=e.t;
       if(toM(e.start)!=null)it.start=e.start;if(toM(e.end)!=null&&toM(e.end)>toM(it.start))it.end=e.end;
       it.day=evDay(e);it.every=Math.min(4,Math.max(1,+e.rec.every||1));
-      if(T.from&&e.date)it.wk=((wdiff(monOf(T.from),monOf(e.date))%it.every)+it.every)%it.every;
+      if(T.from&&e.date)it.wk=((wdiff(monOf(T.from),wref(e))%it.every)+it.every)%it.every;
       e.rec.days=[it.day];it.sig=sig(e);return true})}
   return ch}
 

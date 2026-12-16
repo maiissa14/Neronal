@@ -194,6 +194,7 @@ function build(q,redraw){
         if(o.days)el=$h('select',{onchange:e=>{r[k]=e.target.value;save()}},$h('option',{value:''},lab),DAYS_ORDER.map(d=>$h('option',{value:DAYS.indexOf(d),selected:String(r[k])===String(DAYS.indexOf(d))},d)));
         else if(o.subj){const L=(P.subjects||[]).map(x=>x.name).filter(Boolean);el=$h('select',{onchange:e=>{r[k]=e.target.value;save()},title:lab},$h('option',{value:''},L.length?'Matière (facultatif)':'Aucune matière'),L.map(n=>$h('option',{value:n,selected:r[k]===n},n)))}
         else if(o.lbl)el=$h('label',{class:'mu',style:'display:inline-flex;align-items:center;gap:6px'},lab+' ',$h('input',{type:o.type,value:r[k]||'',onchange:e=>{r[k]=e.target.value;save()}}))
+        else if(o.sel&&o.def){if(!r[k])r[k]=o.def;el=$h('label',{class:'mu',style:'display:inline-flex;flex-direction:column;gap:2px;font-size:12px'},lab,$h('select',{onchange:e=>{r[k]=e.target.value;save()}},o.sel.map(s=>$h('option',{value:s,selected:r[k]===s},s))))}
         else if(o.sel)el=$h('select',{onchange:e=>{r[k]=e.target.value;save()}},$h('option',{value:''},lab),o.sel.map(s=>$h('option',{value:s,selected:r[k]===s},s)));
         else el=$h('input',{type:o.type||'text',placeholder:o.ph||lab,title:lab,value:r[k]||'',style:o.type?'':'flex:1;min-width:140px',oninput:e=>{r[k]=e.target.value;save()}});
         line.append(el)}
