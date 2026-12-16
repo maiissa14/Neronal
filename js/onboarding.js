@@ -403,8 +403,10 @@ function driveStep(next){
   if(P.storage==='local'){next();return}
   const o=$h('div',{id:'ob'});document.body.append(o);root=o;
   const on=window.driveEnabled&&window.driveEnabled();if(on&&window.driveWarm)window.driveWarm();const msg=$h('div',{class:'mu',role:'status'});
+  const cal=$h('input',{type:'checkbox',style:'width:20px;height:20px;flex:none'});
   const go=async()=>{msg.textContent='Connexion à Google…';
-    try{const r=await window.driveLink();msg.textContent=r.remote?'Une sauvegarde existe déjà sur ce compte. Tu pourras la restaurer dans Paramètres.':'Connecté : ta sauvegarde est créée.';setTimeout(()=>{o.remove();next()},1300)}
+    try{if(window.gcalSetOn)gcalSetOn(cal.checked);const r=await window.driveLink();
+      if(cal.checked&&window.gcalReady&&!gcalReady())gcalSetOn(false);msg.textContent=r.remote?'Une sauvegarde existe déjà sur ce compte. Tu pourras la restaurer dans Paramètres.':'Connecté : ta sauvegarde est créée.';setTimeout(()=>{o.remove();next()},1300)}
     catch(e){msg.textContent='Ça n’a pas marché : '+(e.message||'connexion refusée')+'. Tu pourras réessayer dans Paramètres.'}};
   o.append($h('div',{class:'w'},$h('h1',{},'Connecter ton compte Google ?'),
    $h('p',{},'Tu as choisi la version avec sauvegarde. Tu peux te connecter maintenant ou passer : l’espace fonctionne dans les deux cas, et tu pourras te connecter plus tard dans « Mon compte ».'),
@@ -413,6 +415,7 @@ function driveStep(next){
      $h('li',{},'Sur un autre appareil ou après avoir vidé ton navigateur, tu te reconnectes et tu retrouves tout.'),
      $h('li',{},'L’appli ne lit aucun autre fichier de ton Drive, et nous ne recevons rien : il n’y a pas de serveur.'),
      $h('li',{},'Tu peux te déconnecter à tout moment dans Paramètres.'))),
+   on&&window.gcalSetOn?$h('div',{class:'q'},$h('label',{style:'display:flex;gap:10px;align-items:flex-start;cursor:pointer'},cal,$h('span',{},$h('b',{},'Synchroniser aussi avec Google Agenda'),$h('br'),'Tes tâches, révisions et routines vont dans un agenda « Planner » de ton compte Google, et tes événements Google s’affichent dans ton calendrier. Facultatif : tu peux l’activer ou l’arrêter plus tard dans « Mon compte » ou Paramètres.'))):null,
    on?null:$h('div',{class:'warn'},'La connexion Google n’est pas encore activée sur ce site : bientôt disponible. En attendant, utilise la sauvegarde par fichier (Paramètres).'),
    msg,
    $h('div',{class:'nav'},$h('button',{class:'btn',onclick:()=>{o.remove();next()}},on?'Passer, plus tard':'Continuer'),on?$h('button',{class:'btn pri',onclick:go},'Se connecter avec Google'):null)))}

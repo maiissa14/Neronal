@@ -62,6 +62,7 @@ const STEPS=[
  {sec:'Paramètres et sauvegarde',v:'set',sel:{tx:'Sauvegarde'},t:'Exporter tes données',x:'Tes données restent dans ton navigateur. Exporte un fichier de temps en temps : c’est ta vraie sauvegarde. Tu peux le réimporter ici.'},
  {sec:'Paramètres et sauvegarde',v:'set',sel:{tx:'Points de restauration'},opt:1,t:'Points de restauration',x:'Une photo de ton espace à un instant donné, pour revenir en arrière après une erreur.'},
  {sec:'Paramètres et sauvegarde',v:'set',sel:'#drvcard',opt:1,t:'Sauvegarde Google Drive',x:'Connecte ton compte Google : une copie automatique est gardée dans un dossier privé de ton Drive, pour tout retrouver sur un autre appareil.'},
+ {sec:'Paramètres et sauvegarde',v:'set',sel:'#gccard',opt:1,t:'Google Agenda',x:'Active la synchronisation : tes tâches, révisions et routines vont dans un agenda « Planner » de ton compte Google, et tes événements Google s’affichent hachurés dans le Calendrier. Tu la retrouves aussi dans « Mon compte ».'},
  {sec:'Paramètres et sauvegarde',v:'set',sel:'#mydata',t:'Tes données et leur sécurité',x:'Ce qui est stocké, où, et comment tout effacer. Tu peux aussi refaire le questionnaire ou laisser ton avis.'},
  {sec:'Paramètres et sauvegarde',v:'set',sel:'#tourcard',t:'Revoir cette visite',x:'Tu peux la relancer en entier, ou reprendre à une rubrique précise, quand tu veux.'}
 ];
