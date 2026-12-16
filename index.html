@@ -39,7 +39,7 @@
 .ytp{width:56px;height:56px;border-radius:50%;background:#e5484d;color:#fff;display:grid;place-items:center;font-size:20px;padding-left:3px}
 .fl{display:flex;flex-direction:column;gap:4px;padding:14px;min-height:90px;color:var(--fg);text-decoration:none;overflow-wrap:anywhere}
 </style></head><body>
-<script>window.APP_V='20261216013315';(function(){function chk1(){try{fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.APP_V&&!sessionStorage.getItem('app_reload_'+j.v)){sessionStorage.setItem('app_reload_'+j.v,'1');location.replace(location.pathname+'?v='+j.v)}}).catch(function(){})}catch(e){}};chk1();addEventListener('pageshow',function(e){if(e.persisted)chk1()});document.addEventListener('visibilitychange',function(){if(!document.hidden)chk1()})})()</script><title>Mon espace de révisions</title>
+<script>window.APP_V='20261216014017';(function(){function chk1(){try{fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.APP_V&&!sessionStorage.getItem('app_reload_'+j.v)){sessionStorage.setItem('app_reload_'+j.v,'1');location.replace(location.pathname+'?v='+j.v)}}).catch(function(){})}catch(e){}};chk1();addEventListener('pageshow',function(e){if(e.persisted)chk1()});document.addEventListener('visibilitychange',function(){if(!document.hidden)chk1()})})()</script><title>Mon espace de révisions</title>
 <meta name="description" content="Application gratuite d'organisation des révisions : calendrier, planning, flashcards, objectifs, routines. Les données restent dans ton navigateur, sans compte.">
 <style>
 /* Cahier de révisions: neutral surfaces, one accent (user setting), colour reserved for subjects */
@@ -218,13 +218,13 @@ h1,h2{letter-spacing:-.022em;font-weight:700}
 @media(max-width:640px){.side{margin:6px;height:auto;border-radius:24px}}
 @media(prefers-reduced-transparency:reduce){.side,.card,.modal,.pj,.cont,.stat,.tabs{background:var(--bg2)!important}}
 </style>
-<script src="js/shim.js?v=20261216013315"></script>
-<script src="js/programmes.js?v=20261216013315"></script>
-<script src="js/domaines.js?v=20261216013315"></script>
-<script src="js/generate.js?v=20261216013315"></script>
-<script src="js/onboarding.js?v=20261216013315"></script>
-<script src="js/config.js?v=20261216013315"></script>
-<script src="js/gdrive.js?v=20261216013315"></script>
+<script src="js/shim.js?v=20261216014017"></script>
+<script src="js/programmes.js?v=20261216014017"></script>
+<script src="js/domaines.js?v=20261216014017"></script>
+<script src="js/generate.js?v=20261216014017"></script>
+<script src="js/onboarding.js?v=20261216014017"></script>
+<script src="js/config.js?v=20261216014017"></script>
+<script src="js/gdrive.js?v=20261216014017"></script>
 <script>
 'use strict';
 /* ===== Utils ===== */
@@ -577,12 +577,13 @@ function accToday(items,t){items=items.filter(i=>i.k!=='fc'&&i.k!=='slot');if(!S
  const isPro=i=>i.k==='task'&&['Professionnel','Projets'].includes((S.tasks.find(x=>x.id===i.id)||{}).cat);
  const J=allJ().filter(x=>x.done===t||!x.done&&(t===TODAY()?x.due<=t:x.due===t)),co=items.filter(i=>i.k==='ch'),rt=items.filter(i=>i.k==='rt'),pro=items.filter(isPro),perso=items.filter(i=>i.k!=='ch'&&i.k!=='rt'&&!isPro(i)),lx=latexFor(t);
  const days=Math.max(1,Math.round((new Date(S.set.endDate||addD(TODAY(),150))-new Date(t))/864e5)+1),nex=EXS.reduce((s,k)=>{const a=exAll(k);return s+Math.ceil((a.filter(r=>!exDone(r)).length+a.filter(r=>exDone(r)&&S.res[r.rid].d===t).length)/days)},0);
- const T=[['c','📘','Cours','#0a84ff',co.length,co.map(li).join('')],
-  ['j','🔁','Révisions J','#bf5af2',J.length,J.map(jRow).join('')],
-  ['e','✏️','Exercices','#ff9f0a',nex,exoCard()],
-  ['p','🌿','Tâches perso','#30d158',perso.length,perso.map(li).join('')],
-  ['w','💼','Tâches pro','#5e5ce6',pro.length,pro.map(li).join('')],
-  ['r','☀️','Routines','#ff375f',rt.length,rt.map(li).join('')]];
+ const sh=n=>'color-mix(in srgb,var(--ac) '+n+'%,var(--bg))',li2=(c)=>x=>li(Object.assign({},x,{col:c}));
+ const T=[['c','📘','Cours',sh(100),co.length,co.map(li2(sh(100))).join('')],
+  ['j','🔁','Révisions J',sh(86),J.length,J.map(jRow).join('')],
+  ['e','✏️','Exercices',sh(72),nex,exoCard()],
+  ['p','🌿','Tâches perso',sh(60),perso.length,perso.map(li2(sh(60))).join('')],
+  ['w','💼','Tâches pro',sh(50),pro.length,pro.map(li2(sh(50))).join('')],
+  ['r','☀️','Routines',sh(40),rt.length,rt.map(li2(sh(40))).join('')]];
  return `<div class="card c7" style="grid-column:1/-1"><h2>${t===TODAY()?'À faire aujourd’hui':'À faire '+fmt(t)}</h2><div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">${T.map(x=>`<span style="padding:4px 11px;border-radius:99px;font-size:13px;background:color-mix(in srgb,${x[3]} 20%,transparent)">${x[1]} ${x[4]} ${x[2].toLowerCase()}</span>`).join('')}</div>${T.map(([k,ic,n,col,c,body])=>`<details class="acc" data-acc="${k}" ${accOpen.has(k)?'open':''} style="border-left:4px solid ${col};padding-left:12px"><summary>${ic} ${n} (${c})</summary>${body||'<div class="mut">Rien aujourd’hui.</div>'}</details>`).join('')}</div>`}
 function progCard(pr){const ids=allIds(),K=subjList().map(k=>{const l=ids.filter(id=>chSubjKey(id)===k);return{k,n:l.length,d:l.filter(isDone).length}});
  return `<div class="card c5"><h2>Progression</h2><div><b>${pr.done}</b> / ${pr.n} chapitres terminés</div><div style="display:flex;height:14px;border-radius:9px;overflow:hidden;background:#8883;margin:10px 0">${K.map(x=>`<i style="width:${pr.n?x.d/pr.n*100:0}%;background:${colOf(x.k)}"></i>`).join('')}</div>${K.map(x=>`<div style="margin-top:8px"><div class="row sm"><span class="dot" style="background:${colOf(x.k)}"></span><span class="grow">${SUBJ[x.k]}</span><span class="mut">${x.d}/${x.n}</span></div>${bar(x.n?x.d/x.n*100:0,colOf(x.k))}</div>`).join('')}</div>`}
@@ -1301,7 +1302,7 @@ function modalHTML(){
    case'ch':h=simpleModal('Nouveau chapitre',[['t','Titre'],['sk','Matière','select',[...xSubj()]],['th','Thème'],['d','Date prévue (facultatif)','date']],{sk:'maths'},'savech');break;
    case'err':h=simpleModal('Erreur à retravailler',[['ex','Exercice'],['txt','Ce qui n’a pas marché','area'],['date','Date','date']],Object.assign({date:TODAY()},m.o||{}),'saveerr',(m.o||{}).id,`<div style="margin-top:12px">${fld('Chapitre',`<select name="cid">${chapOpts((m.o||{}).cid)}</select>`)}</div>`);break;
    case'ann':h=simpleModal('Annale',[['concours','Concours ou examen'],['year','Année','number'],['subj','Matière'],['note','Note']],Object.assign({concours:''},m.o||{}),'saveann',(m.o||{}).id);break;
-   case'goal':h=simpleModal(m.o?'Modifier l’objectif':'Nouvel objectif',[['name','Nom'],['desc','Présentation','area'],['cond','Conditions d’inscription','area'],['prio','Priorité','select',S.set.prios.map((p,i)=>[i,p])]],m.o||{prio:2},'savegoal',(m.o||{}).id,m.o?'':(window.goalPicker?goalPicker():''));break;
+   case'goal':h=simpleModal(m.o?'Modifier l’objectif':'Nouvel objectif',[['name','Nom'],['cat','Catégorie','select',(window.GOALCATS||['Études']).map(c=>[c,c])],['desc','Présentation','area'],['cond','Conditions d’inscription','area'],['prio','Priorité','select',S.set.prios.map((p,i)=>[i,p])]],m.o||{prio:2,cat:(tab.goals&&tab.goals.cat)||'Études'},'savegoal',(m.o||{}).id,m.o?'':(window.goalPicker?goalPicker():''));break;
    case'moodle':h=simpleModal('Cours enregistré',[['subj','Matière'],['title','Titre'],['link','Lien du cours','url'],['date','Date de visionnage','date']],m.o||{},'savemoodle',(m.o||{}).id);break;
    case'eco':h=simpleModal('Économie',[['group','Groupe'],['t','Élément'],['date','Date prévue','date']],m.o||{group:'Rattrapage L1'},'saveeco',(m.o||{}).id);break;
   }
@@ -1354,14 +1355,14 @@ document.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-drag
  const move=ev=>{g.style.left=ev.clientX-20+'px';g.style.top=ev.clientY-20+'px';if(ev.clientY<80)document.querySelector('.main')?.scrollBy(0,-14);if(ev.clientY>innerHeight-80)document.querySelector('.main')?.scrollBy(0,14)};
  const end=ev=>{g.remove();removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);if(ev.type!=='pointerup')return;const z=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('[data-day]');if(z)dropItem(id,z.dataset.day)};
  addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end);move(e)});
-const NAVG=[['etu','Études','book',[['etu','Vue d’ensemble'],['study','Planning'],['js','Mes révisions'],['anki','Flashcards'],['tasks','Projets scolaires'],['goals',(window.goalsLabel?goalsLabel():'Objectifs')],['stats','Suivi et statistiques']]],
+const NAVG=[['etu','Études','book',[['etu','Vue d’ensemble'],['study','Planning'],['js','Mes révisions'],['anki','Flashcards'],['tasks','Projets scolaires'],['stats','Suivi et statistiques']]],
  ['perso','Perso','leaf',[['perso','Vue d’ensemble']]],
  ['rout','Routines et habitudes','loop',[['rout','Vue d’ensemble'],['sleep','Sommeil'],['routs','Mes routines']]],
  ['pro','Pro','bag',[['pro','Vue d’ensemble'],['stage','Stages']]]];
 const navOpen=new Set();
 function navHTML(){const b=(v,l,i,c)=>`<button class="nav ${c||''} ${view===v?'on':''}" data-a="go" data-v="${v}" title="${l}">${ic(i)}<span>${l}</span></button>`;
  const g0=NAVG.find(g=>g[3].some(x=>x[0]===view));if(g0&&!navOpen.has('x'+g0[0]))navOpen.add(g0[0]);
- return b('dash','Tableau de bord','home')+b('cal','Calendrier','cal')+NAVG.filter(g=>window.zoneOn(g[0])).map(([id,n,i,L0])=>{const L=L0.filter(x=>!(S.set.hide||[]).includes(x[0]));const o=navOpen.has(id);return `<button class="nav grp ${o?'open':''}" data-a="navg" data-v="${id}" aria-expanded="${o}" title="${n}">${ic(i)}<span>${n}</span><em class="car">›</em></button>${o?L.map(x=>b(x[0],x[1],x[0]===id?i:'dot','sub')).join(''):''}`}).join('')+(aiVisible()?b('ai','Assistant','cloud'):'')+(window.avisEnabled&&avisEnabled()?b('avis','Avis','dot'):'')+b('set','Paramètres','gear')}
+ return b('dash','Tableau de bord','home')+b('cal','Calendrier','cal')+((S.set.hide||[]).includes('goals')?'':b('goals',(window.goalsLabel?goalsLabel():'Objectifs'),'flag'))+NAVG.filter(g=>window.zoneOn(g[0])).map(([id,n,i,L0])=>{const L=L0.filter(x=>!(S.set.hide||[]).includes(x[0]));const o=navOpen.has(id);return `<button class="nav grp ${o?'open':''}" data-a="navg" data-v="${id}" aria-expanded="${o}" title="${n}">${ic(i)}<span>${n}</span><em class="car">›</em></button>${o?L.map(x=>b(x[0],x[1],x[0]===id?i:'dot','sub')).join(''):''}`}).join('')+(aiVisible()?b('ai','Assistant','cloud'):'')+(window.avisEnabled&&avisEnabled()?b('avis','Avis','dot'):'')+b('set','Paramètres','gear')}
 const VIEWS={etu:vEtu,perso:()=>vSpace('perso'),pro:()=>vSpace('pro'),res:vRes,conv:vConv,anki:vAnki,stage:vStage,wk:vWk,js:vJ,dash:vDash,cal:vCal,study:vStudy,ex:vEx,goals:vGoals,tasks:vTasks,rout:vRout,stats:vStats,ai:vAi,set:vSet};
 let MIRROR=null;
 function applyTheme(){const r=document.documentElement;if(S.set.theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',S.set.theme);
@@ -1484,8 +1485,8 @@ const ACT={
  newann(){openModal('ann',{})},editann(el){openModal('ann',{o:S.annales.find(q=>q.id===el.dataset.id)})},
  saveann(el){mut(()=>{let a=S.annales.find(q=>q.id===el.dataset.id);if(!a){a={id:uid(),status:''};S.annales.push(a)}Object.assign(a,{concours:mv('concours'),year:+mv('year')||'',subj:mv('subj'),note:mv('note')})});closeModal()},
  newgoal(){openModal('goal',{})},editgoal(el){openModal('goal',{o:S.goals.find(q=>q.id===el.dataset.id)})},
- savegoal(el){const n=mv('name').trim();if(!n)return;mut(()=>{let g=S.goals.find(q=>q.id===el.dataset.id);if(!g){g={id:'g'+uid(),docs:[],resources:'',admin:'',notes:''};S.goals.push(g);tab.goals={g:g.id}}Object.assign(g,{name:n,desc:mv('desc'),cond:mv('cond'),prio:+mv('prio')})});closeModal()},
- gtab(el){tab.goals={g:el.dataset.v};render()},
+ savegoal(el){const n=mv('name').trim();if(!n)return;mut(()=>{let g=S.goals.find(q=>q.id===el.dataset.id);if(!g){g={id:'g'+uid(),docs:[],resources:'',admin:'',notes:''};S.goals.push(g);tab.goals={g:g.id}}Object.assign(g,{name:n,cat:mv('cat')||g.cat||'Études',desc:mv('desc'),cond:mv('cond'),prio:+mv('prio')})});closeModal()},
+ gtab(el){tab.goals=Object.assign({},tab.goals,{g:el.dataset.v});render()},
  newmoodle(){openModal('moodle',{})},editmoodle(el){openModal('moodle',{o:S.moodle.find(q=>q.id===el.dataset.id)})},
  savemoodle(el){mut(()=>{let m=S.moodle.find(q=>q.id===el.dataset.id);if(!m){m={id:uid(),status:''};S.moodle.push(m)}Object.assign(m,{subj:mv('subj'),title:mv('title'),link:/^https:\/\//.test(mv('link'))?mv('link'):'',date:mv('date')})});closeModal()},
  neweco(){openModal('eco',{})},editeco(el){openModal('eco',{o:S.eco.find(q=>q.id===el.dataset.id)})},
@@ -1805,7 +1806,7 @@ todo:'<circle cx="12" cy="12" r="10"/>',
 file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>',
 lib:'<path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>',
 warn:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>'};
-const E={'📘':['book','#0a84ff'],'🔁':['rep','#bf5af2'],'📝':['note','#30b0c7'],'✏':['pen','#ff9f0a'],'🌿':['leaf','#30d158'],'💼':['bag','#5e5ce6'],'☀':['sun','#ff375f'],'📁':['dir','var(--ac)'],'🃏':['cards','#ff9f0a'],'✅':['ok','#30d158'],'▫':['todo','var(--fg3)'],'📄':['file','var(--fg2)'],'📚':['lib','var(--ac)'],'⚠':['warn','#ff9f0a']};
+const E={'📘':['book','color-mix(in srgb,var(--ac) 100%,var(--bg))'],'🔁':['rep','color-mix(in srgb,var(--ac) 86%,var(--bg))'],'📝':['note','color-mix(in srgb,var(--ac) 80%,var(--bg))'],'✏':['pen','color-mix(in srgb,var(--ac) 72%,var(--bg))'],'🌿':['leaf','color-mix(in srgb,var(--ac) 60%,var(--bg))'],'💼':['bag','color-mix(in srgb,var(--ac) 50%,var(--bg))'],'☀':['sun','color-mix(in srgb,var(--ac) 40%,var(--bg))'],'📁':['dir','var(--ac)'],'🃏':['cards','color-mix(in srgb,var(--ac) 72%,var(--bg))'],'✅':['ok','#30d158'],'▫':['todo','var(--fg3)'],'📄':['file','var(--fg2)'],'📚':['lib','var(--ac)'],'⚠':['warn','#ff9f0a']};
 const RX=/(📘|🔁|📝|✏|🌿|💼|☀|📁|🃏|✅|▫|📄|📚|⚠)️?/u,RXG=/(📘|🔁|📝|✏|🌿|💼|☀|📁|🃏|✅|▫|📄|📚|⚠)️?/gu;
 const mk=k=>{const[n,c]=E[k],s=document.createElement('span');s.className='ic';s.style.color=c;s.setAttribute('aria-hidden','true');s.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+P[n]+'</svg>';return s};
 const swap=()=>{const m=document.querySelector('.main');if(m&&typeof view!=='undefined'&&m.dataset.view!==view)m.dataset.view=view;
@@ -1869,5 +1870,5 @@ reduce.addEventListener?.('change',()=>{draw(performance.now());start()});
 fxApply();let n=0;const w=setInterval(()=>{n++;try{if(typeof S!=='undefined'&&S){clearInterval(w);fxApply()}}catch(e){}if(n>40)clearInterval(w)},250)}
 </script>
 
-<script src="lib/three.min.js"></script><script src="js/brain.js?v=20261216013315"></script><script src="js/avis.js?v=20261216013315"></script><script src="js/tour.js?v=20261216013315"></script><script src="js/glue.js?v=20261216013315"></script>
+<script src="lib/three.min.js"></script><script src="js/brain.js?v=20261216014017"></script><script src="js/avis.js?v=20261216014017"></script><script src="js/tour.js?v=20261216014017"></script><script src="js/glue.js?v=20261216014017"></script>
 </body></html>

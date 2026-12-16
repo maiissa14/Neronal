@@ -33,7 +33,7 @@ html.big{zoom:1.12}
 html.hc .mut,html.hc .tiny,html.hc .sub,html.hc .sm{color:var(--fg)!important;opacity:1!important}
 html.nobrain #brainslot{display:none}
 html.hc{--line:rgba(128,128,128,.55)}
-html.noai [data-acc="conv"],html.noai .tabs button[onclick*="'gen'"],html.noai [data-a="aibilan"]{display:none!important}
+html.noai [data-acc="conv"],html.noai [data-a="aibilan"]{display:none!important}
 .lk-card input[type=password],.lk-card input[type=text]{width:100%;padding:9px 11px}
 `;document.head.append(st);
 

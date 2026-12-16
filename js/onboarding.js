@@ -37,9 +37,10 @@ const Q=[
 {id:'2.8',t:'Où en es-tu dans ton programme ?',type:'single',opts:['Je n’ai pas commencé','J’avance à peu près au bon rythme','J’ai du retard','J’ai de l’avance'],show:()=>zone('Études')&&A['2.7']&&A['2.7']!=='Commencer vide, j’ajoute moi-même'},
 {id:'2.9',t:'Quels supports de cours utilises-tu ?',type:'multi',opts:['PDF','Photos de cahier','Notes en Markdown ou texte','Cours en ligne (Moodle, vidéos)','Livres'],show:()=>zone('Études')},
 {id:'2.10',t:'Fais-tu des exercices et des annales ?',type:'single',opts:['Jamais','Parfois','Souvent'],show:()=>zone('Études')},
-{id:'2.10b',t:'Combien de jours par semaine fais-tu des exercices ?',type:'single',opts:['1 jour','2 jours','3 jours','4 jours','5 jours','Tous les jours'],show:()=>zone('Études')&&A['2.10']&&A['2.10']!=='Jamais',hint:'Tu pourras régler les jours matière par matière dans Paramètres, Mon rythme.'},
-{id:'2.10c',t:'Combien de chapitres veux-tu avancer par jour ?',type:'single',opts:['1 par jour','2 par jour','3 par jour','4 par jour','Je ne sais pas, calcule pour moi'],show:()=>zone('Études')},
-{id:'2.10d',t:'Combien de flashcards veux-tu réviser par jour ?',type:'single',opts:['Aucune','10','20','30','40'],show:()=>zone('Études')&&A['5.2']!=='Non'},
+{id:'2.10b',t:'Combien de jours par semaine fais-tu des exercices ?',type:'single',opts:['1 jour','2 jours','3 jours','4 jours','5 jours','Tous les jours'],show:()=>zone('Études')&&A['2.10']&&A['2.10']!=='Jamais',hint:'C’est la valeur par défaut. La question suivante permet de la changer matière par matière.'},
+{id:'2.10f',t:'Et pour chaque matière, combien de jours d’exercices par semaine ?',type:'subjexo',show:()=>zone('Études')&&P.subjects.length>0&&A['2.10']&&A['2.10']!=='Jamais',hint:'« Aucun » si une matière n’a pas d’exercices. Tu pourras choisir les jours précis dans Paramètres, Mon rythme.'},
+{id:'2.10c',t:'Combien de chapitres veux-tu avancer par jour ?',type:'single',opts:['1 par jour','2 par jour','3 par jour','4 par jour','3 par semaine','5 par semaine','10 par semaine','Je ne sais pas, calcule pour moi'],show:()=>zone('Études')},
+{id:'2.10d',t:'Combien de flashcards veux-tu réviser ?',type:'single',opts:['Aucune','10 par jour','20 par jour','30 par jour','40 par jour','50 par semaine','100 par semaine','200 par semaine'],show:()=>zone('Études')&&A['5.2']!=='Non'},
 {id:'2.10e',t:'Quels jours te reposes-tu ?',type:'multi',opts:['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'],min:0,max:6,def:[],show:()=>zone('Études'),hint:'Aucun chapitre ni exercice n’est prévu ces jours-là. Tu peux ne rien choisir.'},
 {id:'2.11',t:'As-tu des projets scolaires (exposé, mémoire, projet de groupe) ?',type:'single',opts:['Oui','Non'],show:()=>zone('Études')},
 {id:'3.1',s:1,t:'Quel est ton objectif principal ?',type:'single',opts:['Réussir mon année','Passer un concours','Passer le bac','Réussir mes partiels','Obtenir une certification (TOEIC, permis, autre)','Apprendre pour moi','Trouver un stage ou un emploi']},
@@ -47,6 +48,7 @@ const Q=[
 {id:'3.3',t:'As-tu d’autres échéances ? (10 maximum)',type:'list',max:10,fields:[['name','Nom',{ph:'Ex. rendu de dossier'}],['type','Type',{sel:['examen','rendu','oral','candidature']}],['date','Date',{type:'date'}],['time','Heure',{type:'time'}]]},
 {id:'3.4',t:'Quelle est ton ambition ?',type:'single',opts:['Valider','Avoir un bon résultat','Viser le meilleur classement']},
 {id:'3.5',t:'Quels documents dois-tu préparer ?',type:'multi',opts:['Pièce d’identité','Dossier d’inscription','Convocation','Matériel autorisé (calculatrice…)'],other:true},
+{id:'3.6',t:'As-tu d’autres objectifs, en dehors des études ? (10 maximum)',type:'list',max:10,fields:[['name','Objectif',{ph:'Ex. courir 10 km, économiser, lire 12 livres'}],['cat','Catégorie',{sel:['Études','Concours et examens','Santé','Sport','Perso','Pro','Finances','Autre']}]],hint:'Ils auront leur propre onglet Objectifs, rangés par catégorie. Tu peux en ajouter plus tard.'},
 {id:'4.1',s:1,t:'Combien d’heures peux-tu travailler par jour ?',type:'num2',fields:[['wd','En semaine (0 à 10 h)',3],['we','Le week-end (0 à 10 h)',3]],hint:'Sans cette contrainte, on prévoit trop et on est en retard dès la première semaine.'},
 {id:'4.2',s:1,t:'À quel moment es-tu le plus efficace ?',type:'single',opts:['Le matin','L’après-midi','Le soir','Ça dépend']},
 {id:'4.3',t:'À quelle heure te lèves-tu et te couches-tu ?',type:'time2',fields:[['wake','Lever','07:00'],['sleep','Coucher','23:00']]},
@@ -257,6 +259,10 @@ function build(q,redraw){
     const add=()=>{const v=inp.value.trim();if(!v)return;if(P.subjects.some(s=>s.name.toLowerCase()===v.toLowerCase()))return;P.subjects.push({name:v,type:'autre',chapters:[]});save();redraw()};
     out.push($h('div',{class:'row'},inp,$h('button',{class:'btn',type:'button',onclick:add},'Ajouter')));
     if(P.subjects.some(s=>!s.chapters||!s.chapters.length))out.push($h('p',{class:'hint'},'Les matières sans chapitres sont des propositions génériques : renomme-les, retire-les ou ajoutes-en. Les chapitres viendront à l’étape « programme ».'));return out}
+  if(q.type==='subjexo'){const v=A[id]||(A[id]={});const def=({'1 jour':1,'2 jours':2,'3 jours':3,'4 jours':4,'5 jours':5,'Tous les jours':7}[A['2.10b']])||2;
+    const O=[[0,'Aucun'],[1,'1 jour'],[2,'2 jours'],[3,'3 jours'],[4,'4 jours'],[5,'5 jours'],[7,'Tous les jours']];
+    P.subjects.forEach(s=>{if(v[s.name]==null)v[s.name]=def;out.push($h('div',{class:'sub'},$h('b',{style:'min-width:140px'},s.name),
+      $h('select',{'aria-label':'Exercices par semaine : '+s.name,onchange:e=>{v[s.name]=+e.target.value;save()}},O.map(o=>$h('option',{value:o[0],selected:+v[s.name]===o[0]},o[1])))))});save();return out}
   if(q.type==='subjtypes'){P.subjects.forEach(s=>out.push($h('div',{class:'sub'},$h('b',{style:'min-width:140px'},s.name),
       $h('select',{onchange:e=>{s.type=e.target.value;save()}},TYPES.map(t=>$h('option',{value:t[0],selected:s.type===t[0]},t[1]))))));return out}
   if(q.type==='program'){

@@ -45,7 +45,8 @@ window.PERSONALIZE=function(S,profile){
   /* objectif et échéances */
   const goalName=A['3.1']||'Mon objectif';
   const gid='g1';
-  S.goals=[{id:gid,name:goalName,desc:'',prio:3,docs:[],resources:'',admin:'',notes:'',cond:''}];
+  S.goals=[{id:gid,name:goalName,cat:goalName==='Trouver un stage ou un emploi'?'Pro':'Études',desc:'',prio:3,docs:[],resources:'',admin:'',notes:'',cond:''}];
+  (A['3.6']||[]).forEach((x,i)=>{if(x&&x.name&&x.name.trim())S.goals.push({id:'g'+(i+2),name:x.name.trim().slice(0,80),cat:x.cat||'Autre',desc:'',prio:2,docs:[],resources:'',admin:'',notes:'',cond:''})});
   S.deadlines=[];
   const mk=(t,date,time,end,goal,notes)=>({id:uid(),t,date:date||'',time:time||'',end:end||'',rel:date?'confirmed':'unknown',goal:goal||gid,notes:notes||'',cat:'Études'});
   const exam=A['3.2']||{};
@@ -72,9 +73,10 @@ window.PERSONALIZE=function(S,profile){
    const WDI={Lundi:1,Mardi:2,Mercredi:3,Jeudi:4,Vendredi:5,Samedi:6,Dimanche:0};
    const restSel=(Array.isArray(A['2.10e'])?A['2.10e']:[]).map(n=>WDI[n]).filter(x=>x!==undefined);
    const days=(A['2.10']==='Jamais'?[]:(PRE[exoN]||[])).filter(d=>!restSel.includes(d));
-   S.subjects.forEach(x=>{x.exo=days.length>0;x.exoDays=days.slice()});
-   S.set.rest=restSel;S.set.rhythm={fc:+(A['2.10d']||0)||0,exoN:2,fresh:1};
-   const cp={'1 par jour':1,'2 par jour':2,'3 par jour':3,'4 par jour':4}[A['2.10c']];if(cp)S.set.perDay=cp}
+   const per=A['2.10f']||{};S.subjects.forEach((x,i)=>{const src=(P.subjects||[]).filter(s=>s.name&&s.name.trim())[i];const n=src&&per[src.name]!=null?+per[src.name]:null;const d=n==null||A['2.10']==='Jamais'?days:(PRE[n]||[]).filter(z=>!restSel.includes(z));x.exo=d.length>0;x.exoDays=d.slice()});
+   S.set.rest=restSel;const fcm=String(A['2.10d']||'').match(/(\d+)(.*semaine)?/);S.set.rhythm={fc:fcm?(fcm[2]?Math.max(1,Math.round(+fcm[1]/7)):+fcm[1]):0,exoN:2,fresh:1};
+   const cp={'1 par jour':1,'2 par jour':2,'3 par jour':3,'4 par jour':4}[A['2.10c']];if(cp)S.set.perDay=cp;
+   const cw=String(A['2.10c']||'').match(/^(\d+) par semaine/);if(cw){S.set.perWeek=+cw[1];S.set.perDay=Math.max(1,Math.round(+cw[1]/Math.max(1,7-restSel.length)))}}
   const wake=(A['4.3']||{}).wake,sleep=(A['4.3']||{}).sleep;
   S.set.startHour=wake?Math.max(0,Math.min(12,+wake.split(':')[0])):({'Le matin':7,'L’après-midi':9,'Le soir':9}[A['4.2']]||7);
   S.set.theme={'Sombre':'dark','Clair':'light','Suivre l’appareil':'auto'}[A['8.1']]||'dark';
