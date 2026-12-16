@@ -118,7 +118,7 @@ window.__aiProgram=async function(){
       const L=(r.chapters||[]).map(x=>String(x).slice(0,120)).slice(0,30);
       window.__mutState(()=>{const si=S.subjects.indexOf(sj);L.forEach((t,n)=>{const id='C'+(si+1)+'_'+(n+1)+'_'+uid().slice(0,3);S.custom.push({id,s:sj.k,n:n+1,t,o:'',th:'',res:[],custom:1,ord:si*1000+n,goals:[(S.goals[0]||{}).id],code:(sj.name[0]||'?').toUpperCase()+(n+1)});S.cs[id]={s:sj.k}})},'Programme proposé par l’IA')}
     catch(e){}}
-  window.__mutState(()=>{window.SCHEDULE(S,A,!!((A['3.2']||{}).date))},'Planning')};
+  window.__mutState(()=>{window.SCHEDULE(S,A,Array.isArray(A['3.2'])?A['3.2'].some(x=>x&&x.date):!!((A['3.2']||{}).date))},'Planning')};
 window.__afterOnboarding=function(again){AppStorage.ask().then(()=>{if(view==='set')render()});setTimeout(()=>{try{render()}catch(e){}if(!again&&!(getProfile()||{}).tourDone)setTimeout(()=>window.startTour&&startTour(),400)},50)};
 ACT.tour=function(el){const s=el&&el.dataset?el.dataset.s:'';setTimeout(()=>startTour(s||undefined),100)};
 
@@ -135,6 +135,8 @@ VIEWS.goals=function(){
    ${RT.length?'<h3 style="margin-top:12px">Routines reliées</h3>'+RT.map(r=>{const p=window.__routPct?__routPct(r,7):null;return `<div class="row" style="gap:10px;align-items:center;margin:4px 0"><span class="grow">${esc(r.name)}</span><span class="tiny mut">7 derniers jours</span><span class="tag">${p==null?'–':p+' %'}</span></div><div style="height:4px;border-radius:2px;background:var(--bg3)"><div style="height:100%;width:${p||0}%;border-radius:2px;background:var(--ac)"></div></div>`}).join(''):''}
    <h3 style="margin-top:12px">Fichiers de l’objectif</h3>${media(k)||'<div class="mut sm">Aucun fichier pour l’instant.</div>'}${addM(k,'+ Fichier, photo ou vidéo')}
    ${chFiles.length?`<h3 style="margin-top:12px">Fichiers des chapitres reliés</h3>${chFiles.map(id=>`<div class="sm"><b>${esc(chCode(id)+' '+chTitle(id))}</b> : ${S.files[id].map(f=>/^(\/_blob\/|https:\/\/)/.test(f.u||'')?`<a href="${esc(f.u)}" target="_blank" rel="noopener" style="color:var(--ac-t)">${esc(f.n)}</a>`:esc(f.n)).join(', ')}</div>`).join('')}`:''}</div>`;
+  /* juste sous les onglets des objectifs, avant le détail : c'est l'action principale */
+  const t0=html.indexOf('<div class="tabs">'),t1=t0<0?-1:html.indexOf('</div>',t0);if(t1>0)return html.slice(0,t1+6)+card+html.slice(t1+6);
   const i=html.lastIndexOf('</div>');return i>0?html.slice(0,i)+card+html.slice(i):html+card};
 ACT.lkopen=function(el){linkDlg(el.dataset.id)};window.__linkDlg=linkDlg;
 window.goalLinksBlock=function(gid){const ids=allIds().filter(id=>goalsOf(id).includes(gid)),sk=[...new Set(ids.map(id=>chSubjKey(id)))],nT=S.tasks.filter(x=>x.goal===gid).length,nD=S.deadlines.filter(x=>x.goal===gid).length,nR=(S.routines||[]).filter(x=>x.goal===gid).length,nF=((S.files||{})['goal:'+gid]||[]).length;
@@ -588,8 +590,10 @@ window.syncSpaces=function(){
     VIEWS[s.id]=()=>vSpace(s.id);
     if(s.on===false)continue;
     ZONES.push([s.id,s.name]);
-    const items=[[s.id,'Vue d’ensemble']];if((s.sections||[]).includes('rout'))items.push(['rout','Routines et habitudes']);if((s.sections||[]).includes('goals'))items.push(['goals','Objectifs']);
-    NAVG.push([s.id,s.name,'leaf',items])}};
+    /* une seule page par espace : les liens vers Routines ou Objectifs faisaient sauter le balayage vers ces pages */
+    const icn=s.model==='sport'?'dumbbell':/^fin/.test(s.model||'')?'piggy-bank':'leaf';
+    if(!ICON[icn]&&window.SUBJ_ICONS){const f=SUBJ_ICONS.find(x=>x[0]===icn);if(f)ICON[icn]=f[2]}
+    NAVG.push([s.id,s.name,ICON[icn]?icn:'leaf',[[s.id,'Vue d’ensemble']]])}};
 const _r=render;render=function(){try{syncSpaces()}catch(e){console.error(e)}return _r.apply(this,arguments)};
 const esc2=esc;
 const st=document.createElement('style');st.textContent=`.spw .sw8{display:flex;gap:8px;flex-wrap:wrap}.spw .sw8 label{cursor:pointer}.spw .sw8 input{position:absolute;opacity:0}.spw .sw8 i{display:block;width:30px;height:30px;border-radius:50%;border:2px solid transparent}.spw .sw8 input:checked+i{border-color:var(--fg);box-shadow:0 0 0 2px var(--bg)}.spw .sw8 input:focus-visible+i{outline:2px solid var(--fg)}.spw fieldset{border:0;padding:0;margin:14px 0 0}.spw legend{font-weight:600;margin-bottom:4px}.spw .chk{display:flex;gap:8px;align-items:center;padding:3px 0}`;
@@ -675,7 +679,8 @@ function onZone(n){if(!n)return;
   if(!v||!zoneOn(v))return;view=v;modal=null;render();const m=document.querySelector('.main');if(m)m.scrollTop=0}
 function load(){return new Promise((ok,ko)=>{if(window.BrainViz&&window.THREE)return ok();let n=0;const w=setInterval(()=>{if(window.BrainViz&&window.THREE){clearInterval(w);ok()}else if(++n>100){clearInterval(w);ko()}},50)})}
 function chips(slot){const old=slot.parentNode.querySelector('.brainchips');if(old)old.remove();
-  if(slot.dataset.mode!=='subj')return;const l=SUBJ_ORDER.filter(k=>SUBJ[k]);if(!l.length)return;
+  return;/* les dossiers des matières sont juste en dessous : pas de doublon */
+  const l=SUBJ_ORDER.filter(k=>SUBJ[k]);if(!l.length)return;
   const d=document.createElement('div');d.className='brainchips row';d.style.cssText='gap:8px;flex-wrap:wrap;margin-top:8px';
   d.innerHTML=l.map(k=>`<button class="btn sm" data-a="brsub" data-k="${esc(k)}"><span class="dot" style="background:${colOf?colOf(k):'#888'}"></span>${esc(SUBJ[k])}</button>`).join('');
   slot.after(d)}
@@ -800,7 +805,7 @@ const fh=m=>Math.floor(m/60)+' h '+String(Math.round(m%60)).padStart(2,'0');
 const setCfg=(o,label)=>mut(()=>{S.set.sleep=Object.assign(cfg(),o)},label||'Sommeil');
 /* calendrier : plages de sommeil, seulement dans la vue calendrier */
 const di=window.dayItems;
-window.dayItems=function(date){const L=di.apply(this,arguments);const c=cfg();if(!window.__inCal||!c.on||c.cal===false)return L;
+window.dayItems=function(date){const L=di.apply(this,arguments);const c=cfg();if(!window.__inCal||!c.on||c.cal===false||(typeof tab!=='undefined'&&tab.cal&&/^(month|year)$/.test(tab.cal.mode||'')))return L;
   const b=tm(c.bed),w=tm(c.wake),o=L.slice();const col='#6f7bd9',sh=(S.set.startHour||0)*60;
   const add=(id,t,sub,st,en)=>{st=Math.max(st,sh);if(en>st)o.push({k:'sleep',id,t,sub,col,st,en,all:false,done:false})};
   if(w<b){add('sl-am','Sommeil','Jusqu’à '+c.wake,0,w);add('sl-pm','Coucher','Objectif '+fh(target()),b,1440)}
@@ -868,7 +873,7 @@ VIEWS.anki=vAnki=function(){const real=aiVisible();const T=tab.anki||(tab.anki={
   const tabs='<h1>Flashcards</h1><div class="tabs">'+[['gen','Avec IA : générateur'],['imp','Sans IA : importer'],['cards','Flashcards']].map(([k,n])=>'<button class="tab '+(T.t===k?'on':'')+'" onclick="tab.anki.t=\''+k+'\';render()">'+n+'</button>').join('')+'</div>';
   if(T.t==='cards')return tabs+fcTab(T);
   if(T.t==='gen'){const adult=window.isAdult?isAdult():false;
-    return tabs+'<div class="card"><h2>Générateur de flashcards par IA</h2>'+(adult?'<p>L’IA est désactivée. Elle fabrique des flashcards à partir de tes chapitres, de tes PDF ou de tes textes, avec une clé Gemini gratuite que tu crées toi-même. Tes données restent sur ton appareil, sauf le texte envoyé à Gemini quand tu lances une génération.</p><p><button class="btn pri" data-a="aienable">Activer l’IA</button></p><p class="tiny mut">Sans IA, la partie « Sans IA : importer » te permet de créer tes cartes à partir d’un fichier texte.</p>':'<p>L’IA est réservée aux personnes de 18 ans et plus. Utilise « Sans IA : importer » pour créer tes flashcards.</p>')+'</div>'}
+    return tabs+'<div class="card"><h2>Générateur de flashcards par IA</h2>'+(adult?'<p>L’IA est désactivée. Avec une clé Gemini gratuite, elle crée des cartes à partir de tes cours.</p><p><button class="btn pri" data-a="aienable">Activer l’IA</button></p><p class="tiny mut">Sans IA : importe tes cartes depuis un fichier texte.</p>':'<p>L’IA est réservée aux personnes de 18 ans et plus. Utilise « Sans IA : importer » pour créer tes flashcards.</p>')+'</div>'}
   T.t='imp';setTimeout(()=>window.__imp&&__imp.input(document.getElementById('imptxt')?document.getElementById('imptxt').value:''),0);return tabs+fcImport()};
 })();
 
@@ -899,13 +904,13 @@ ACT.ftabout=function(){dlg('<h2 style="margin-top:0">À propos et crédits</h2><
 
 /* ---------- bulle « IA » toujours présente ---------- */
 (function(){
-const css='.fab.aibub{width:52px;height:52px;border-radius:999px;display:grid;place-items:center;padding:0;background:color-mix(in srgb,var(--ac) 16%,var(--bg2,var(--bg)))!important;color:var(--fg)!important;border:1px solid color-mix(in srgb,var(--fg) 12%,transparent)!important;box-shadow:0 2px 8px rgba(0,0,0,.18)!important;-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);bottom:max(16px,env(safe-area-inset-bottom,0px));transition:transform .18s cubic-bezier(.2,.8,.2,1),background .18s}.fab.aibub svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.9}.fab.aibub:hover{background:color-mix(in srgb,var(--ac) 26%,var(--bg2,var(--bg)))!important}.fab.aibub:active{transform:scale(.95)}.fab.aibub.off svg{opacity:.6}@media(max-width:640px){.fab.aibub{bottom:max(76px,calc(env(safe-area-inset-bottom,0px) + 68px))}}';
+const css='.fab[hidden]{display:none!important}.fab.aibub{width:52px;height:52px;border-radius:999px;display:grid;place-items:center;padding:0;background:color-mix(in srgb,var(--ac) 16%,var(--bg2,var(--bg)))!important;color:var(--fg)!important;border:1px solid color-mix(in srgb,var(--fg) 12%,transparent)!important;box-shadow:0 2px 8px rgba(0,0,0,.18)!important;-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);bottom:max(16px,env(safe-area-inset-bottom,0px));transition:transform .18s cubic-bezier(.2,.8,.2,1),background .18s}.fab.aibub svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.9}.fab.aibub:hover{background:color-mix(in srgb,var(--ac) 26%,var(--bg2,var(--bg)))!important}.fab.aibub:active{transform:scale(.95)}.fab.aibub.off svg{opacity:.6}@media(max-width:640px){.fab.aibub{bottom:max(76px,calc(env(safe-area-inset-bottom,0px) + 68px))}}';
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 function ensure(){
   const app=document.querySelector('.app');if(!app)return;
   let f=document.querySelector('.fab');
   if(!f){f=document.createElement('button');f.type='button';f.className='fab';f.setAttribute('data-a','openai');app.parentNode.appendChild(f)}
-  f.classList.add('aibub');f.classList.toggle('off',!(window.aiAvailable&&aiAvailable()));
+  f.classList.add('aibub');f.classList.toggle('off',!(window.aiAvailable&&aiAvailable()));f.hidden=!(window.aiVisible&&aiVisible());
   f.setAttribute('aria-label',aiAvailable()?'Assistant IA':'Assistant IA : connecter ta clé Gemini');if(f.dataset.sp!=='1'){f.dataset.sp='1';f.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>'}}
 const _r=render;render=function(){const r=_r.apply(this,arguments);try{ensure()}catch(e){}return r};
 const open0=ACT.openai;
@@ -1139,27 +1144,13 @@ const planned=(r,d)=>routineOn(r,d),done=(r,d)=>routineDone(r,d);
 function rate(rs,ds){let p=0,k=0;rs.forEach(r=>ds.forEach(d=>{if(planned(r,d)){p++;if(done(r,d))k++}}));return p?k/p:null}
 function streak(r){let s=0;for(let i=0;i<400;i++){const x=addD(TODAY(),-i);if(!planned(r,x))continue;if(done(r,x))s++;else if(i>0||x!==TODAY())break;else continue}return s}
 const pc=v=>v==null?'–':Math.round(v*100)+' %';
-VIEWS.rout=function(){const rs=S.routines||[],t=TODAY();
-  const head='<div class="top"><div><h1>Routines et habitudes</h1><div class="sub">Vue d’ensemble</div></div><div class="row"><button class="btn pri" data-a="newrout">+ Routine</button></div></div>';
-  if(!rs.length)return head+'<div class="card"><div class="mut">Aucune routine pour l’instant.</div><p class="sm mut">Exemples : routine du matin, sport, boire de l’eau, soins de la peau ou des cheveux, relecture du soir. Crée-les avec « + Routine », puis suis-les ici.</p><div class="row" style="margin-top:8px"><button class="btn pri" data-a="newrout">Créer ma première routine</button><button class="btn" data-a="go" data-v="sleep">Suivre mon sommeil</button></div></div>';
-  const today=rs.filter(r=>planned(r,t)),dn=today.filter(r=>done(r,t)).length;
-  const w7=rate(rs,days(7)),w30=rate(rs,days(30));
-  const bars=days(30).map(d=>{const p=rs.filter(r=>planned(r,d));return p.length?p.filter(r=>done(r,d)).length/p.length:null});
-  const W=300,H=70,bw=W/30;
-  const svg='<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'" role="img" aria-label="Taux de réalisation sur 30 jours">'+bars.map((v,i)=>v==null?'<rect x="'+(i*bw+1)+'" y="'+(H-3)+'" width="'+(bw-2)+'" height="3" rx="1.5" fill="currentColor" opacity=".15"/>':'<rect x="'+(i*bw+1)+'" y="'+(H-Math.max(3,v*H))+'" width="'+(bw-2)+'" height="'+Math.max(3,v*H)+'" rx="2" fill="var(--ac)" opacity="'+(.35+.65*v)+'"/>').join('')+'</svg>';
-  const rows=rs.map(r=>({r,s:streak(r),a:rate([r],days(7)),b:rate([r],days(30))})).sort((x,y)=>y.s-x.s);
-  const L=S.sleepLog||{},nights=days(7).map(d=>L[d]&&L[d].m?L[d].m:null).filter(x=>x!=null),avg=nights.length?nights.reduce((a,b)=>a+b,0)/nights.length:null;
-  const sl=S.set&&S.set.sleep&&S.set.sleep.on;
-  const hm=m=>Math.floor(m/60)+' h '+String(Math.round(m%60)).padStart(2,"0");
-  return head+'<div class="rvw">'
-   +'<div class="card"><div class="lbl">Aujourd’hui</div><div class="big">'+dn+' / '+today.length+'</div><div class="bar"><i style="width:'+(today.length?Math.round(dn/today.length*100):0)+'%"></i></div><div class="sm mut">'+(today.length?(dn===today.length?'Tout est fait.':(today.length-dn)+' routine(s) restante(s)'):'Aucune routine prévue aujourd’hui')+'</div></div>'
-   +'<div class="card"><div class="lbl">7 derniers jours</div><div class="big">'+pc(w7)+'</div><div class="bar"><i style="width:'+Math.round((w7||0)*100)+'%"></i></div><div class="sm mut">Sur 30 jours : '+pc(w30)+'</div></div>'
-   +'<div class="card"><div class="lbl">Meilleure série en cours</div><div class="big">'+(rows[0]?rows[0].s:0)+' j</div><div class="sm mut">'+(rows[0]&&rows[0].s?esc(rows[0].r.name):'Coche une routine pour lancer une série')+'</div></div>'
-   +'<div class="card"><div class="lbl">Sommeil</div>'+(sl?'<div class="big">'+(avg==null?'–':hm(avg))+'</div><div class="sm mut">Moyenne sur 7 nuits</div>':'<div class="sm mut">Le suivi est désactivé.</div>')+'<div class="row" style="margin-top:8px"><button class="btn sm" data-a="go" data-v="sleep">Ouvrir le sommeil</button></div></div>'
-   +'</div>'
-   +'<div class="card" style="margin-bottom:16px"><h2 style="margin-top:0">30 derniers jours</h2>'+svg+'<div class="tiny mut">Part des routines prévues qui ont été faites, jour par jour.</div></div>'
-   +'<div class="card rtb"><h2 style="margin-top:0">Par routine</h2><table><tbody>'+rows.map(x=>'<tr><td>'+esc(x.r.name)+'<div class="bar"><i style="width:'+Math.round((x.b||0)*100)+'%"></i></div></td><td>série '+x.s+' j<br>7 j : '+pc(x.a)+' · 30 j : '+pc(x.b)+'</td></tr>').join('')+'</tbody></table><div class="row" style="margin-top:10px"><button class="btn" data-a="go" data-v="routs">Gérer mes routines</button></div></div>'};
-VIEWS.routs=function(){return vRout().replace('<h1>Routines et habitudes</h1>','<h1>Mes routines</h1>')};
+/* une seule page Routines : les routines à cocher, avec un résumé court au-dessus */
+VIEWS.rout=function(){const rs=S.routines||[],t=TODAY();let h=vRout();if(!rs.length)return h;
+  const today=rs.filter(r=>planned(r,t)),dn=today.filter(r=>done(r,t)).length,w7=rate(rs,days(7));
+  const best=rs.map(r=>({r,s:streak(r)})).sort((a,b)=>b.s-a.s)[0];
+  const strip='<div class="row" style="gap:18px;flex-wrap:wrap;margin:0 0 14px" class="sm"><span><b>'+dn+' / '+today.length+'</b> <span class="mut">aujourd’hui</span></span><span><b>'+pc(w7)+'</b> <span class="mut">sur 7 jours</span></span>'+(best&&best.s?'<span><b>'+best.s+' j</b> <span class="mut">de série ('+esc(best.r.name)+')</span></span>':'')+'</div>';
+  const i=h.indexOf('<div class="card');return i<0?h+strip:h.slice(0,i)+strip+h.slice(i)};
+VIEWS.routs=VIEWS.rout;
 })();
 
 /* ---------- verre sans flou de fond sur les grandes surfaces : le flou d'un dégradé sombre recrée des stries (marches de 1 niveau) ---------- */
@@ -1174,7 +1165,7 @@ function ncOpen(o){o=o||{};const L=subs(),none=!L.length,pre=o.sk&&L.some(x=>x.k
    +'<label class="mut">Titre du chapitre</label><input id="nct" value="'+esc(o.t||'')+'" maxlength="80" style="width:100%;padding:10px;margin:4px 0 12px" autocomplete="off">'
    +'<label class="mut">Matière</label><select id="ncs" style="width:100%;padding:10px;margin:4px 0 12px">'+L.map(x=>'<option value="'+esc(x.k)+'"'+(x.k===pre?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'<option value="__new"'+(pre==='__new'?' selected':'')+'>＋ Créer une nouvelle matière…</option></select>'
    +'<div id="ncnew" style="display:'+(pre==='__new'?'block':'none')+'">'+(none?'<p class="mut">Tu n’as pas encore de matière : crée la première ici.</p>':'')+'<label class="mut">Nom de la nouvelle matière</label><input id="ncn" maxlength="40" style="width:100%;padding:10px;margin:4px 0 8px" autocomplete="off"><label class="mut">Couleur</label> <input id="ncc" type="color" value="'+COLS[L.length%COLS.length]+'" style="vertical-align:middle;margin:4px 0 12px"></div>'
-   +(o.date!==undefined?'<label class="mut">Date prévue (facultatif)</label><input id="ncd" type="date" value="'+esc(o.date||'')+'" style="width:100%;padding:10px;margin:4px 0 12px">':'')
+   +(o.date!==undefined?'<label class="mut">Jour où je le travaille (facultatif)</label><input id="ncd" type="date" value="'+esc(o.date||'')+'" style="width:100%;padding:10px;margin:4px 0 12px">':'')
    +'<div class="row" style="margin-top:8px"><button class="btn pri" data-a="ncok">Créer le chapitre</button></div>');
   window.__nc=o;
   setTimeout(()=>{const s=d.querySelector('#ncs');s&&s.addEventListener('change',()=>{d.querySelector('#ncnew').style.display=s.value==='__new'?'block':'none'});const t=d.querySelector('#nct');t&&t.focus()},60)}
@@ -1256,8 +1247,9 @@ VIEWS.goals=function(){const T=tab.goals||(tab.goals={g:(S.goals[0]||{}).id||''}
   const all=S.goals||[];const keep=g=>(!fc||catOf(g)===fc)&&(!fs||(fs==='done'?!!g.done:!g.done));
   const L=all.filter(keep);const cats=[...new Set(all.map(catOf))];
   const chip=(on,a,v,l)=>'<button type="button" class="fchip'+(on?' on':'')+'" data-a="'+a+'" data-v="'+esc(v)+'" aria-pressed="'+on+'">'+esc(l)+'</button>';
-  const bar='<div class="gfilt" role="group" aria-label="Filtrer les objectifs"><div class="chips">'+chip(!fc,'gcat','','Toutes ('+all.length+')')+cats.map(c=>chip(fc===c,'gcat',c,c+' ('+all.filter(g=>catOf(g)===c).length+')')).join('')+'</div>'
-   +'<div class="chips">'+chip(!fs,'gst','','Tous')+chip(fs==='todo','gst','todo','En cours')+chip(fs==='done','gst','done','Atteints')+'</div></div>';
+  /* un seul rang de filtres, seulement s'il y a de quoi filtrer */
+  const nd=all.filter(g=>g.done).length;
+  const bar=(cats.length>1||nd)?'<div class="gfilt" role="group" aria-label="Filtrer les objectifs"><div class="chips">'+(cats.length>1?chip(!fc,'gcat','','Tous')+cats.map(c=>chip(fc===c,'gcat',c,c)).join(''):'')+(nd?chip(fs==='done','gst',fs==='done'?'':'done','Atteints ('+nd+')'):'')+'</div></div>':'';
   if(!L.length){const h=gv.apply(this,arguments);const top=(h.match(/^<div class="top">[\s\S]*?<\/div><\/div>(?:<\/div>)?/)||[''])[0];
     return top+bar+'<div class="card"><p class="mut">Aucun objectif ne correspond à ces filtres.</p><div class="row" style="gap:8px"><button class="btn" data-a="gcat" data-v="">Retirer les filtres</button><button class="btn pri" data-a="newgoal">+ Objectif</button></div></div>'}
   const keepAll=S.goals;let h;
@@ -1385,7 +1377,7 @@ const _r=render;render=function(){const x=_r.apply(this,arguments);try{tag()}cat
 
 /* ---------- menu : « Supprimer » un onglet (espace supprimé, page retirée du menu et rétablissable) ---------- */
 (function(){
-const BASE={goals:'Objectifs',etu:'Études',perso:'Perso',pro:'Pro',rout:'Routines et habitudes',avis:'Avis',cal:'Calendrier',study:'Planning',js:'Mes révisions',anki:'Flashcards',tasks:'Projets scolaires',stats:'Suivi et statistiques',sleep:'Sommeil',routs:'Mes routines',stage:'Stages'};
+const BASE={goals:'Objectifs',etu:'Études',perso:'Perso',pro:'Pro',rout:'Routines et habitudes',avis:'Avis',cal:'Calendrier',study:'Planning',js:'Mes révisions',anki:'Flashcards',tasks:'Tâches et projets',stats:'Suivi et statistiques',sleep:'Sommeil',routs:'Mes routines',stage:'Stages'};
 function hideNav(){const side=document.querySelector('.side');if(!side)return;const H=(S.set&&S.set.hide)||[];
   side.querySelectorAll('.nav[data-v]').forEach(b=>{b.style.display=''});
   side.querySelectorAll('.nav[data-v]').forEach(b=>{if(!H.includes(b.dataset.v)||b.classList.contains('sub'))return;b.style.display='none';if(b.classList.contains('grp')){let n=b.nextElementSibling;while(n&&n.classList.contains('sub')){n.style.display='none';n=n.nextElementSibling}}})}
@@ -1466,8 +1458,8 @@ function step1(){return head('Ajouter le '+esc(when()))
 function revChoice(){return head('Quelle révision ?',1)
   +btn('wzrev','Revoir des flashcards','choisis le paquet de cartes','data-k="fc"')
   +btn('wzrev','Séance de révision','revoir un chapitre déjà vu','data-k="rev"')
-  +btn('wzrev','Découverte','lire un cours pour la première fois','data-k="learn"')}
-function subjStep(){const L=SB();const T={class:'Cours de l’emploi du temps : quelle matière ?',learn:'Découverte : quelle matière ?',rev:'Révision : quelle matière ?',exo:'Exercices : quelle matière ?'}[W.type]||'Quelle matière ?';
+  +btn('wzrev','Première lecture','découvrir seul un chapitre pas vu en cours','data-k="learn"')}
+function subjStep(){const L=SB();const T={class:'Cours de l’emploi du temps : quelle matière ?',learn:'Première lecture : quelle matière ?',rev:'Révision : quelle matière ?',exo:'Exercices : quelle matière ?'}[W.type]||'Quelle matière ?';
   return head(T,1)+(L.length?L.map(s=>{const n=chOf(s.k).length;return btn('wzsub',esc(s.name),n+' chapitre'+(n>1?'s':''),`data-k="${esc(s.k)}"`)}).join(''):'<p class="mut">Tu n’as pas encore de matière.</p>')
   +btn('wznewsub','＋ Nouvelle matière','tu la crées avec son premier chapitre')}
 function chStep(){const sk=W.sk,L=chOf(sk);
@@ -1480,7 +1472,7 @@ function fcStep(){const L=allIds().filter(id=>nCards(id)>0);
 function fileStep(){return head('Un fichier d’exercices ?',1)+`<p class="mut" style="margin-top:0">Tu peux joindre l’énoncé (PDF, photo…). Il sera rangé dans le chapitre « ${esc(chTitle(W.cid))} ».</p>`
   +`<label class="btn" style="width:100%;justify-content:center;margin:4px 0;cursor:pointer">Choisir un fichier<input type="file" id="wzf" hidden accept=".pdf,image/*,.doc,.docx,.txt,.md"></label><div id="wzfn" class="tiny" style="margin:4px 0"></div>`
   +btn('wznofile','Continuer sans fichier','')}
-function lastStep(){const n={class:'Cours de l’emploi du temps',learn:'Découverte (première lecture)',rev:'Révision',mem:'Flashcards',exo:'Exercices'}[W.stype]||'Séance';
+function lastStep(){const n={class:'Cours de l’emploi du temps',learn:'Première lecture',rev:'Révision',mem:'Flashcards',exo:'Exercices'}[W.stype]||'Séance';
   const dm=W.stype==='mem'?20:(S.set.chapMin||60);
   return head(n,1)+`<p style="margin:0 0 10px"><b>${esc(chTitle(W.cid))}</b> <span class="mut">· ${esc(SUBJ[chSubjKey(W.cid)]||'')}</span>${W.file?`<br><span class="tiny">Fichier : ${esc(W.file.name)}</span>`:''}</p>`
   +`<div class="grid g2"><label class="mut">Date<input id="wzd" type="date" value="${esc(W.date)}" style="width:100%;padding:10px;margin-top:4px"></label><label class="mut">Heure (facultatif)<input id="wzt" type="time" value="${esc(W.time||'')}" style="width:100%;padding:10px;margin-top:4px"></label></div>`
@@ -1493,7 +1485,7 @@ window.__calAddMenu=function(date,time){W.date=date||TODAY();W.time=time||'';W.h
 ACT.wzclose=()=>{W.d&&W.d.close()};
 ACT.wzback=()=>{const h=W.hist.pop();if(h){W.cur='';show(h,false)}};
 function learnChoice(){return head('Quel type de cours ?',1)
-  +btn('wzlt','Découverte, première lecture','tu découvres le cours pour la première fois','data-k="learn"')
+  +btn('wzlt','Première lecture','tu découvres seul un chapitre pas vu en cours','data-k="learn"')
   +btn('wzlt','Cours de l’emploi du temps','un cours en classe ou en amphi, à heure fixe, une fois ou chaque semaine','data-k="class"')
   +btn('wzlt','Séance de révision','revoir un cours déjà vu','data-k="rev"')}
 ACT.wzlt=el=>{W.type=el.dataset.k;show(subjStep())};
@@ -1520,7 +1512,7 @@ ACT.wzok=()=>{const q=id=>document.getElementById(id);const date=q('wzd').value|
   mut(()=>{S.sessions.push({id:uid(),type:ty,cid,date,start,dur,real:0,done:false,note:ty==='mem'?'Flashcards':''});
     if(ty==='learn'&&!cst(cid).d)cst(cid).d=date},'Séance ajoutée');
   if(f)fileAdd(cid,f);
-  toast(({class:'Cours',learn:'Découverte',rev:'Révision',mem:'Flashcards',exo:'Exercices'}[ty]||'Séance')+' ajouté'+(ty==='rev'||ty==='learn'?'e':'')+(ty==='mem'||ty==='exo'?'s':'')+' le '+(window.fmt?fmt(date):date))};
+  toast(({class:'Cours',learn:'Première lecture',rev:'Révision',mem:'Flashcards',exo:'Exercices'}[ty]||'Séance')+' ajouté'+({rev:'e',learn:'e',mem:'es',exo:'s'}[ty]||'')+' le '+(window.fmt?fmt(date):date))};
 })();
 
 /* ---------- générateur de flashcards : consigne pour toute matière, niveau et contenu au choix ---------- */
@@ -1841,4 +1833,28 @@ VIEWS.set=function(){const h=vs.apply(this,arguments);let on=true;try{on=localSt
   return h+`<div class="card" style="margin-top:16px"><h2>Ouverture du site</h2><label class="sw" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-a="introtog" ${on?'checked':''}> Animation du cerveau qui se rassemble à l’ouverture</label><p class="tiny mut" style="margin:6px 0 0">Environ 2 secondes, une fois par visite. Un appui la passe. Elle ne se joue pas si ton appareil demande de réduire les animations.</p><button class="btn sm" style="margin-top:8px" data-a="introplay">Revoir l’animation</button></div>`};
 ACT.introtog=el=>{try{localStorage.setItem('espace_intro_off',el.checked?'0':'1')}catch(e){}toast(el.checked?'Animation activée':'Animation désactivée')};
 ACT.introplay=()=>{try{sessionStorage.removeItem('espace_intro_seen');localStorage.setItem('espace_intro_off','0')}catch(e){}const s=document.createElement('script');s.src='js/intro.js?r='+Date.now();document.body.appendChild(s)};
+})();
+
+/* Cours fixes de l'emploi du temps reliés aux chapitres : le premier cours d'un chapitre est son J0 */
+(function(){
+const seen=id=>isDone(id)||S.sessions.some(s=>s.cid===id&&(s.type==='learn'||s.type==='class'));
+const chapsOf=sk=>allIds().filter(id=>chSubjKey(id)===sk);
+window.nextUnseen=sk=>chapsOf(sk).find(id=>!seen(id))||'';
+const pending=()=>{const out=[],t=TODAY();S.clsSkip=S.clsSkip||{};
+  for(let i=6;i>=0;i--){const d=addD(t,-i);
+    for(const e of S.events){if(!e.sk||!occurs(e,d))continue;const key=e.id+'|'+d;
+      if(S.clsSkip[key]||S.sessions.some(s=>s.type==='class'&&s.ev===key))continue;
+      if(!chapsOf(e.sk).length)continue;out.push({e,d,key})}}
+  return out};
+window.coursCard=function(){const L=pending();if(!L.length)return'';const used=new Set();
+  const rows=L.slice(-5).map(({e,d,key},i)=>{const sk=e.sk,ch=chapsOf(sk);let def=ch.find(id=>!seen(id)&&!used.has(id))||'';if(def)used.add(def);
+    const lab=(d===TODAY()?'Aujourd’hui':P(d).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'}))+' · '+esc(SUBJ[sk]||e.sjn||'Cours');
+    return`<div class="row" style="gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0"><span style="flex:1;min-width:140px">${lab}</span><select id="cls${i}" aria-label="Chapitre vu en cours" style="max-width:220px">${ch.map(id=>`<option value="${id}" ${id===def?'selected':''}>${esc(chTitle(id))}</option>`).join('')}</select><button class="btn pri" data-a="clsok" data-i="${i}" data-key="${esc(key)}">Vu</button><button class="btn" data-a="clsno" data-key="${esc(key)}" aria-label="Pas de chapitre pour ce cours">×</button></div>`}).join('');
+  return`<div class="card"><h2>Cours de la semaine</h2><div class="tiny mut" style="margin-bottom:4px">Quel chapitre as-tu vu ? Il compte comme ton J0, les révisions partent de là.</div>${rows}</div>`};
+ACT.clsok=el=>{const sel=document.getElementById('cls'+el.dataset.i);const cid=sel&&sel.value;if(!cid)return;const[eid,d]=el.dataset.key.split('|');const e=S.events.find(x=>x.id===eid);
+  mut(()=>{S.sessions.push({id:uid(),cid,type:'class',date:d,start:(e&&e.start)||'',dur:e&&e.start&&e.end?Math.max(15,tmin(e.end)-tmin(e.start)):60,real:0,done:true,note:'',ev:el.dataset.key})});toast('Chapitre relié, révisions planifiées')};
+ACT.clsno=el=>{mut(()=>{S.clsSkip=S.clsSkip||{};S.clsSkip[el.dataset.key]=1})};
+/* tableau de bord : un seul bandeau à la fois (le premier, le plus important) */
+const oneBanner=h=>{if((h.match(/class="banner/g)||[]).length<2)return h;const t=document.createElement('template');t.innerHTML=h;[...t.content.querySelectorAll('.banner')].slice(1).forEach(b=>b.remove());return t.innerHTML};
+const dv=VIEWS.dash;VIEWS.dash=function(){const h=oneBanner(dv.apply(this,arguments));let c='';try{c=coursCard()}catch(e){}if(!c)return h;const i=h.indexOf('<div class="card');return i<0?h+c:h.slice(0,i)+c+h.slice(i)};
 })();

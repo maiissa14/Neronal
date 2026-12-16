@@ -105,7 +105,12 @@ window.MODELES.sport={name:'Sport',desc:'Séances, objectif de la semaine et ré
   init(s){fill(S);link(S,s)},
   initT(T,s,A){const x=fill(T),m=parseInt((A&&A['6.1c'])||'',10);if(m)x.cfg.goal=m;
     const map={'Course':'course','Musculation':'muscu','Vélo':'velo','Natation':'natation','Marche':'marche','Yoga ou étirements':'yoga','Football':'foot','Basket':'basket','Danse':'danse','Sport de combat':'combat','Tennis ou badminton':'tennis'};
-    x.cfg.acts=((A&&A['6.1b'])||[]).map(a=>map[a]).filter(Boolean);link(T,s)},
+    x.cfg.acts=((A&&A['6.1b'])||[]).map(a=>map[a]).filter(Boolean);
+    /* jours et heure choisis au questionnaire : une séance « Sport » ces jours-là */
+    const sd=A&&A['6.1d'];if(sd&&Array.isArray(sd.days)&&sd.days.length){T.routines=T.routines||[];let R=T.routines.find(r=>/^sport$/i.test(r.name||''));
+      if(!R){R={id:uid(),name:'Sport',time:sd.time||'18:00',freq:'daily',start:TODAY(),days:sd.days.slice(),steps:[{id:uid(),t:'Séance de sport'},{id:uid(),t:'Étirements'}],log:{}};T.routines.push(R)}
+      else{R.days=sd.days.slice();R.time=sd.time||R.time}}
+    link(T,s)},
   head:()=>`<button class="btn pri" data-a="spnew">+ Séance</button>`,
   view(sp,st){return st.t==='log'?vLog(sp):vWeek(sp)},
   dash(sp){const st=stats();return `<div class="md-dash"><h2>${esc(sp.name)}</h2><div class="md-big" style="font-size:26px">${st.cur} <span class="mut" style="font-size:16px;font-weight:500">/ ${st.g} min</span></div><div class="sm mut">cette semaine${st.streak>1?' · '+st.streak+' semaines d’affilée':''}</div>${MD.bar(st.cur/st.g)}<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm pri" data-a="spnew">+ Séance</button><button class="btn sm" data-a="go" data-v="${esc(sp.id)}">Ouvrir</button></div></div>`}};

@@ -104,7 +104,7 @@ const ns=ACT.newspace;ACT.newspace=function(){const r=ns.apply(this,arguments);
 /* ---------- questionnaire : « Budget » ou « Sport » coché crée l'espace ---------- */
 const P0=window.PERSONALIZE;
 if(P0)window.PERSONALIZE=function(st,profile){const out=P0.apply(this,arguments);
-  try{const A=(profile&&profile.A)||{},dom=A['6.1']||[];
+  try{const A=(profile&&profile.A)||{},dom=(A['6.1']||[]).concat(A['1.4']||[]);
     if(dom.includes('Budget')&&M.finance)window.__seedModel(out,'finance',A);
     if(dom.includes('Sport')&&M.sport)window.__seedModel(out,'sport',A)}catch(e){console.error(e)}
   return out};

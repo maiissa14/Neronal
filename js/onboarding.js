@@ -29,10 +29,10 @@ const Q=[
 {id:'1.5',t:'Dans quel pays étudies-tu ?',type:'single',opts:['France','Belgique','Suisse','Québec','Maghreb','Autre']},
 {id:'1.7',off:1,t:'Prépares-tu un concours ?',type:'single',opts:['Non','Oui'],def:'Non',show:()=>zone('Études'),hint:'Si oui, la page Objectifs affiche aussi la partie concours. Tu pourras le changer dans Paramètres.'},
 {id:'2.1',s:1,t:'Quel est ton niveau ou ta classe ?',type:'level',show:()=>zone('Études')},
-{id:'2.2',s:1,t:'Quelle est ta filière ou tes spécialités ?',type:'filiere',show:()=>zone('Études')},
-{id:'2.3',s:1,t:'Quelles matières suis-tu ?',type:'subjects',show:()=>zone('Études'),hint:'Presque tout dans l’appli en dépend. Ajoute ou retire ce que tu veux.'},
-{id:'2.3b',t:'Comment organises-tu tes études ?',type:'single',opts:['Par grandes disciplines (ex. Mathématiques, avec Analyse et Algèbre comme chapitres)','Par matières précises (ex. Analyse, Algèbre, Algorithmique), que je peux regrouper par discipline'],show:()=>zone('Études')&&P.subjects.length>1,hint:'Les deux se valent, c’est toi qui choisis.'},
-{id:'2.3c',t:'Pour chaque nom de ta liste : matière ou chapitre ?',type:'subjrole',show:()=>zone('Études')&&P.subjects.length>1&&/^Par matières précises/.test(A['2.3b']||''),hint:'Un chapitre est rangé dans une matière.',more:'Une matière a ses propres chapitres. Tu peux aussi donner une discipline à une matière (ex. Analyse et Algèbre dans Mathématiques) : c’est facultatif.'},
+{id:'2.2',s:1,t:'Dans quels domaines étudies-tu ?',type:'filiere',show:()=>zone('Études')},
+{id:'2.3',s:1,t:'Quelles matières veux-tu ajouter ?',type:'subjects',show:()=>zone('Études'),hint:'Retire celles que tu ne suis pas, ajoute les autres. Choisis aussi leur icône et leur couleur.'},
+{id:'2.3b',off:1,t:'Comment organises-tu tes études ?',type:'single',opts:['Par grandes disciplines (ex. Mathématiques, avec Analyse et Algèbre comme chapitres)','Par matières précises (ex. Analyse, Algèbre, Algorithmique), que je peux regrouper par discipline'],show:()=>zone('Études')&&P.subjects.length>1,hint:'Les deux se valent, c’est toi qui choisis.'},
+{id:'2.3c',off:1,t:'Pour chaque nom de ta liste : matière ou chapitre ?',type:'subjrole',show:()=>zone('Études')&&P.subjects.length>1&&/^Par matières précises/.test(A['2.3b']||''),hint:'Un chapitre est rangé dans une matière.',more:'Une matière a ses propres chapitres. Tu peux aussi donner une discipline à une matière (ex. Analyse et Algèbre dans Mathématiques) : c’est facultatif.'},
 {id:'2.4',t:'De quel type sont ces matières ?',type:'subjtypes',show:()=>zone('Études')&&P.subjects.some(s=>!s.parent&&(!s.type||s.type==='autre'||s._askType)),hint:'Les flashcards ne se fabriquent pas pareil pour des maths et pour du vocabulaire.'},
 {id:'2.5',off:1,t:'Quelles matières te posent le plus de difficultés ? (0 à 3)',type:'multi',optsFn:()=>P.subjects.filter(s=>!s.parent).map(s=>s.name),max:3,show:()=>zone('Études')&&P.subjects.length>0},
 {id:'2.6',off:1,t:'Dans quelle langue sont tes cours ?',type:'single',opts:['Français','Anglais','Les deux'],show:()=>zone('Études')},
@@ -42,54 +42,57 @@ const Q=[
 {id:'2.10',t:'Fais-tu des exercices et des annales ?',type:'single',opts:['Jamais','Parfois','Souvent'],show:()=>zone('Études'),hint:'Tu les places toi-même dans le planning (ou l’IA, si tu l’actives) : rien n’est posé au hasard.'},
 {id:'2.10b',t:'Combien de jours par semaine fais-tu des exercices ?',type:'single',opts:['1 jour','2 jours','3 jours','4 jours','5 jours','Tous les jours'],show:()=>false},
 {id:'2.10f',t:'Et pour chaque matière, combien de jours d’exercices par semaine ?',type:'subjexo',show:()=>false},
-{id:'2.10r',t:'À quel rythme avances-tu dans tes chapitres ?',type:'single',opts:['Un peu tous les jours','Quelques jours par semaine','Surtout avant un examen'],show:()=>zone('Études'),hint:'L’appli s’adapte à ta façon de faire.'},
-{id:'2.10c',get t(){return A['2.10r']==='Surtout avant un examen'?'Pendant tes révisions, combien de chapitres veux-tu avancer par jour ?':'Combien de chapitres veux-tu avancer par jour ?'},type:'single',opts:['1 par jour','2 par jour','3 par jour','4 par jour','Je ne sais pas, calcule pour moi'],show:()=>zone('Études')&&A['2.10r']!=='Quelques jours par semaine'},
+{id:'2.10r',t:'As-tu des cours fixes, en classe ?',type:'single',opts:['Oui, pour toutes mes matières','Pour certaines matières','Non, je découvre mes chapitres seul'],def:'Oui, pour toutes mes matières',show:()=>zone('Études'),hint:'Tu les placeras dans ton emploi du temps. Un chapitre vu en cours compte comme ton J0. Pour une matière sans cours fixe, l’appli te propose une première lecture à ton rythme.'},
+{id:'2.10c',get t(){return A['2.10r']==='Surtout avant un examen'?'Pendant tes révisions, combien de chapitres veux-tu avancer par jour ?':'Combien de chapitres veux-tu avancer par jour ?'},type:'single',opts:['1 par jour','2 par jour','3 par jour','4 par jour','Je ne sais pas, calcule pour moi'],show:()=>zone('Études')&&/^Non|^Pour certaines/.test(A['2.10r']||'')},
 {id:'2.10cw',t:'Combien de chapitres veux-tu avancer par semaine ?',type:'single',opts:['2 par semaine','3 par semaine','5 par semaine','10 par semaine','Je ne sais pas, calcule pour moi'],show:()=>zone('Études')&&A['2.10r']==='Quelques jours par semaine'},
 {id:'2.10cx',t:'Combien de temps avant l’examen commences-tu à avancer tes chapitres ?',type:'single',opts:['1 semaine avant','2 semaines avant','3 semaines avant','1 mois avant','2 mois avant'],def:'2 semaines avant',show:()=>zone('Études')&&A['2.10r']==='Surtout avant un examen',hint:'Les chapitres sont placés juste avant la date d’examen.'},
-{id:'2.10g',t:'Quand veux-tu préparer tes fiches de révision ?',hint:'Le rappel suit ton emploi du temps : pas de tâche s’il n’y a pas de cours ce jour-là.',type:'single',opts:['Un rappel chaque soir','Le soir de chaque cours de mon emploi du temps','Je ne fais pas de fiches'],show:()=>zone('Études')},
+{id:'2.10g',t:'Quand veux-tu préparer tes fiches de révision ?',hint:'« Le soir de chaque cours » : seulement les jours où ton emploi du temps a un cours.',type:'single',opts:['Un rappel chaque soir','Le soir de chaque cours de mon emploi du temps','Je ne fais pas de fiches'],show:()=>zone('Études')},
 {id:'2.10h',t:'Chaque soir, que veux-tu qu’on te rappelle ?',type:'multi',optsFn:()=>['Faire mes flashcards',...(minor()||P.wantAI==='non'?[]:['Générer mes fiches avec l’IA']),'Écrire mes fiches moi-même'],min:1,def:['Écrire mes fiches moi-même'],show:()=>zone('Études')&&A['2.10g']==='Un rappel chaque soir',hint:'Tu peux en choisir plusieurs.'},
 {id:'2.10e',off:1,t:'Quels jours te reposes-tu ?',type:'multi',opts:['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'],min:0,max:6,def:[],show:()=>zone('Études'),hint:'Aucun chapitre ni exercice n’est prévu ces jours-là. Tu peux ne rien choisir.'},
-{id:'2.11',t:'As-tu des projets scolaires (exposé, mémoire, projet de groupe) ?',type:'single',opts:['Oui','Non'],show:()=>zone('Études')},
-{id:'3.1',s:1,t:'Quel est ton objectif principal ?',type:'single',opts:['Réussir mon année','Passer un concours','Passer le bac','Réussir mes partiels','Obtenir une certification','Apprendre pour moi','Trouver un stage ou un emploi']},
-{id:'3.2',s:1,t:'Quels sont tes prochains examens ou contrôles ?',type:'exam',show:()=>examGoal(),hint:'Le travail est réparti jusqu’à cette date. Facultatif.'},
-{id:'3.3',t:'As-tu d’autres échéances scolaires ? (10 maximum)',type:'list',max:10,fields:[['name','Nom',{ph:'Ex. rendu de dossier'}],['type','Type',{sel:['examen','rendu','oral','candidature']}],['date','Date',{type:'date'}],['time','Heure',{type:'time'}]]},
+{id:'2.11',off:1,t:'As-tu des projets scolaires (exposé, mémoire, projet de groupe) ?',type:'single',opts:['Oui','Non'],show:()=>zone('Études')},
+{id:'3.1',s:1,t:'Quel est ton objectif principal ?',type:'single',get opts(){return['Réussir mon année','Passer un concours',...(A['1.3']==='Collège ou lycée'?['Passer le bac']:[]),'Réussir mes partiels','Obtenir une certification','Apprendre pour moi','Trouver un stage ou un emploi']}},
+{id:'3.2',s:1,t:'Quels sont tes prochains examens ou contrôles ?',type:'list',max:15,get fields(){return[['name','Examen ou contrôle',{ph:'Ex. partiel de micro'}],['subj','Matière',{sel:P.subjects.filter(x=>!x.parent).map(x=>x.name)}],['date','Date',{type:'date'}]]},show:()=>examGoal(),hint:'Facultatif. La matière permet de revoir ses chapitres avant la date.'},
+{id:'3.3',t:'As-tu d’autres échéances scolaires (rendu, oral…) ?',type:'list',max:10,fields:[['name','Nom',{ph:'Ex. rendu de dossier'}],['type','Type',{sel:['examen','rendu','oral','candidature']}],['date','Date',{type:'date'}],['time','Heure',{type:'time'}]]},
 {id:'3.4',off:1,t:'Quelle est ton ambition ?',type:'single',opts:['Valider','Avoir un bon résultat','Viser le meilleur classement']},
-{id:'3.5',t:'Quels documents dois-tu préparer ?',type:'multi',opts:['Pièce d’identité','Dossier d’inscription','Convocation','Matériel autorisé (calculatrice…)'],other:true,show:()=>examGoal()},
-{id:'3.6',t:'As-tu d’autres objectifs, en dehors des études ? (10 maximum)',type:'list',max:10,fields:[['name','Objectif',{ph:'Ex. courir 10 km, économiser, lire 12 livres'}],['cat','Catégorie',{sel:['Études','Concours et examens','Santé','Sport','Perso','Pro','Finances','Autre']}]],hint:'Tu pourras en ajouter plus tard.'},
+{id:'3.5',off:1,t:'Quels documents dois-tu préparer ?',type:'multi',opts:['Pièce d’identité','Dossier d’inscription','Convocation','Matériel autorisé (calculatrice…)'],other:true,show:()=>examGoal()},
+{id:'3.6',t:'As-tu d’autres objectifs ? (études, sport, perso…)',type:'list',max:10,fields:[['name','Objectif',{ph:'Ex. courir 10 km, économiser, lire 12 livres'}],['cat','Catégorie',{sel:['Études','Concours et examens','Santé','Sport','Perso','Pro','Finances','Autre']}]],hint:'Tu pourras en ajouter plus tard.'},
 {id:'4.1',s:1,t:'Combien d’heures peux-tu réviser par jour ?',type:'num2',fields:[['wd','En semaine (0 à 10 h)',3],['we','Le week-end (0 à 10 h)',3]],hint:'Pour ne pas prévoir plus que ce que tu peux faire.'},
-{id:'4.2',s:1,t:'À quel moment es-tu le plus efficace ?',type:'single',opts:['Le matin','L’après-midi','Le soir','Ça dépend']},
+{id:'4.2',s:1,t:'À quel moment préfères-tu réviser ?',type:'single',opts:['Le matin','L’après-midi','Le soir','Ça dépend'],hint:'Tes révisions sont proposées de préférence à ce moment-là.'},
 {id:'4.3',t:'À quelle heure te lèves-tu et te couches-tu ?',type:'time2',fields:[['wake','Lever','07:00'],['sleep','Coucher','23:00']]},
-{id:'4.4',t:'Quels sont tes cours fixes de la semaine ?',type:'edt',hint:'Crée ton emploi du temps et sa période, puis place tes cours : la matière, puis le type (cours, TD, révision…). Un deuxième (Semestre 2…) peut copier le premier.'},
+{id:'4.4',get t(){return /^Non/.test(A['2.10r']||'')?'Veux-tu préparer ta semaine type (révisions, sport…) ?':'Quels sont tes cours fixes de la semaine ?'},type:'edt',get hint(){return /^Non/.test(A['2.10r']||'')?'Facultatif : place tes créneaux réguliers. Tu pourras le faire plus tard.':'Place tes cours : la matière, puis le type (cours, TD…). Chaque cours sera relié au chapitre vu ce jour-là. Un deuxième emploi du temps (Semestre 2…) peut copier le premier.'}},
 {id:'4.5',t:'Quels jours te reposes-tu ?',type:'multi',opts:[...DAYS_ORDER,'Aucun'],exclusive:'Aucun',hint:'Rien n’est prévu ces jours-là.'},
 {id:'4.6',t:'Combien de temps dure une séance de révision ?',type:'single',opts:['25 min','45 min','60 min','90 min'],def:'60 min'},
 {id:'4.7',s:1,t:'Quelles sont tes vacances ?',type:'vac',show:()=>zone('Études'),hint:'On te propose les dates de ta zone, tu vérifies et tu modifies. Ajoute aussi un voyage ou un stage : rien n’est prévu ces jours-là. Tu pourras tout changer dans Paramètres.'},
 {id:'5.1',s:1,t:'Quelle méthode de révision veux-tu ?',type:'single',opts:['Méthode des J (J1, J3, J5, J7, J10, J14, J30, J60, J90)','Espacement classique (J1, J3, J7, J14, J30)','Aucune révision automatique','Choisis pour moi'],def:'Choisis pour moi',hint:'« Choisis pour moi » : espacement classique si ton examen est dans moins de 3 mois, méthode des J sinon.'},
-{id:'5.1b',t:'À partir de quand compter les J ?',type:'single',opts:['De ma première lecture du cours (J0)','Du cours en présentiel','Du premier des deux'],def:'Du premier des deux',show:()=>A['5.1']!=='Aucune révision automatique',hint:'Les J se rattachent à un chapitre, jamais à un créneau d’emploi du temps.'},
+{id:'5.1b',off:1,t:'À partir de quand compter les J ?',type:'single',opts:['De ma première lecture du cours (J0)','Du cours en présentiel','Du premier des deux'],def:'Du premier des deux',show:()=>A['5.1']!=='Aucune révision automatique',hint:'Les J se rattachent à un chapitre, jamais à un créneau d’emploi du temps.'},
 {id:'5.1c',t:'Veux-tu aussi des J pour tes exercices ?',type:'single',opts:['Oui','Non'],def:'Oui',show:()=>A['5.1']!=='Aucune révision automatique'},
 {id:'5.2',s:1,t:'Veux-tu utiliser des flashcards ?',type:'single',opts:['Oui','Non','Plus tard'],def:'Oui'},
-{id:'2.10d',th:'5',t:'Combien de flashcards veux-tu réviser ?',type:'single',opts:['Aucune','10 par jour','20 par jour','30 par jour','40 par jour','50 par semaine','100 par semaine','200 par semaine'],show:()=>zone('Études')&&A['5.2']!=='Non'&&A['5.2']!=='Plus tard'},
+{id:'2.10d',th:'5',hint:'C’est le nombre de cartes proposées dans « À faire aujourd’hui ».',t:'Combien de flashcards veux-tu réviser ?',type:'single',opts:['Aucune','10 par jour','20 par jour','30 par jour','40 par jour','50 par semaine','100 par semaine','200 par semaine'],show:()=>zone('Études')&&A['5.2']!=='Non'&&A['5.2']!=='Plus tard'},
 {id:'5.3',off:1,t:'Fais-tu des fiches de synthèse ?',type:'single',opts:['Oui, en texte ou Markdown','Oui, à la main','Non'],show:()=>P.subjects.some(s=>s.type==='calc')},
-{id:'5.4',t:'Quelles routines veux-tu suivre ?',type:'multi',opts:['Réveil','Sport','Lecture','Respiration ou méditation','Révision du soir','Préparer le sac','Coucher'],hint:'Avec des horaires par défaut, modifiables.'},
+{id:'5.4',t:'Quelles routines veux-tu suivre ?',type:'routines',opts:['Réveil','Lecture','Respiration ou méditation','Révision du soir','Préparer le sac','Coucher','Boire de l’eau','Soins du soir'],hint:'Tu vois ce que chaque routine crée. Tu pourras tout modifier dans Routines.'},
 {id:'6.4',th:'5',t:'Veux-tu suivre et réguler ton sommeil ?',type:'single',opts:['Non','Oui, suivre mon sommeil'],def:'Non',hint:'Durée, qualité et courbes, dans Routines.',more:'Les heures reprennent ton lever et ton coucher. Des plages de sommeil apparaissent dans le calendrier. Tu pourras le changer plus tard.'},
 {id:'5.5',t:'Veux-tu des rappels ?',type:'remind'},
 {id:'5.6',off:1,t:'Veux-tu un bilan régulier ?',type:'single',opts:['Chaque semaine','Chaque mois','Jamais']},
-{id:'6.1',t:'Quels domaines de ta vie perso veux-tu suivre ?',type:'multi',opts:['Sport','Santé (rendez-vous seulement)','Budget','Administratif','Famille et amis','Loisirs et projets','Maison','Voyages'],show:()=>zone('Perso')},
-{id:'6.1a',t:'Combien as-tu à dépenser chaque mois, en euros ?',type:'text',ph:'Ex. 600 (facultatif)',show:()=>zone('Perso')&&(A['6.1']||[]).includes('Budget'),hint:'Pour calculer ce qu’il te reste dans Finances.'},
-{id:'6.1b',t:'Quels sports pratiques-tu ?',type:'multi',opts:['Course','Musculation','Vélo','Natation','Marche','Yoga ou étirements','Football','Basket','Danse','Sport de combat','Tennis ou badminton'],show:()=>zone('Perso')&&(A['6.1']||[]).includes('Sport'),hint:'Proposés en premier quand tu notes une séance.'},
-{id:'6.1c',t:'Combien de minutes de sport vises-tu par semaine ?',type:'single',opts:['60','90','150','200','300'],def:'150',show:()=>zone('Perso')&&(A['6.1']||[]).includes('Sport'),hint:'L’OMS recommande au moins 150 minutes par semaine.'},
-{id:'6.2',t:'As-tu des activités régulières ?',type:'list',max:15,fields:[['title','Nom',{ph:'Ex. basket'}],['day','Jour',{days:true}],['start','Début',{type:'time'}],['end','Fin',{type:'time'}]],show:()=>zone('Perso')},
+{id:'6.1',t:'Quels domaines de ta vie perso veux-tu suivre ?',type:'multi',opts:['Santé (rendez-vous seulement)','Administratif','Famille et amis','Loisirs et projets','Maison','Voyages'],show:()=>zone('Perso')},
+{id:'6.1a0',th:'6',t:'Combien reçois-tu chaque mois (salaire, bourse, aides, famille) ?',type:'text',ph:'Ex. 900 (facultatif)',show:()=>zone('Budget'),hint:'Ajouté comme revenu qui revient chaque mois.'},
+{id:'6.1a',th:'6',t:'Combien veux-tu pouvoir dépenser chaque mois ?',type:'text',ph:'Ex. 600 (facultatif)',show:()=>zone('Budget'),hint:'Pour calculer ce qu’il te reste dans Finances.'},
+{id:'6.1e',th:'6',t:'Combien veux-tu mettre de côté chaque mois ?',type:'text',ph:'Ex. 100 (facultatif)',show:()=>zone('Budget')},
+{id:'6.1b',t:'Quels sports pratiques-tu ?',type:'multi',opts:['Course','Musculation','Vélo','Natation','Marche','Yoga ou étirements','Football','Basket','Danse','Sport de combat','Tennis ou badminton'],show:()=>zone('Sport'),hint:'Proposés en premier quand tu notes une séance.'},
+{id:'6.1d',th:'6',t:'Quels jours fais-tu du sport, et à quelle heure ?',type:'sportdays',show:()=>zone('Sport'),hint:'Une séance apparaît ces jours-là dans ton calendrier. Facultatif.'},
+{id:'6.1c',t:'Combien de minutes de sport vises-tu par semaine ?',type:'single',opts:['60','90','150','200','300'],def:'150',show:()=>zone('Sport'),hint:'Ta séance du jour compte dans cet objectif. L’OMS recommande au moins 150 minutes par semaine.'},
+{id:'6.2',t:'As-tu d’autres activités régulières (musique, association, job…) ?',type:'list',max:15,fields:[['title','Nom',{ph:'Ex. basket'}],['day','Jour',{days:true}],['start','Début',{type:'time'}],['end','Fin',{type:'time'}]],show:()=>zone('Perso')},
 {id:'6.5',off:1,t:'À quelle heure veux-tu te coucher ?',type:'single',opts:['21:30','22:00','22:30','23:00','23:30','00:00','00:30'],def:'23:00',show:()=>/^Oui/.test(A['6.4']||'')},
 {id:'6.6',off:1,t:'À quelle heure veux-tu te lever ?',type:'single',opts:['05:30','06:00','06:30','07:00','07:30','08:00','08:30','09:00'],def:'07:00',show:()=>/^Oui/.test(A['6.4']||''),hint:'La durée de sommeil visée se calcule toute seule (une nuit de 7 à 9 heures convient à la plupart des adultes, un peu plus pour les adolescents).'},
 {id:'6.3',off:1,t:'Quel est ton objectif perso du moment ?',type:'text',ph:'Une phrase (facultatif)',show:()=>zone('Perso')},
 {id:'7.1',s:1,t:'Quelle est ta situation professionnelle ?',type:'single',opts:['Aucune pour l’instant','Je cherche un stage','Stage en cours','Alternance','Job étudiant','Emploi','Indépendant'],show:()=>zone('Pro')},
-{id:'7.2',t:'Quel poste ou secteur vises-tu ?',type:'text',ph:'Un à trois intitulés',show:()=>zone('Pro')&&/cherche|Alternance|Emploi/.test(A['7.1']||'')},
+{id:'7.2',t:'Quels postes ou secteurs vises-tu ?',type:'text',ph:'Un à trois intitulés',show:()=>zone('Pro')&&/cherche|Alternance|Emploi/.test(A['7.1']||'')},
 {id:'7.3',t:'Veux-tu suivre tes candidatures dans l’appli ?',type:'single',opts:['Oui','Non'],show:()=>zone('Pro')&&/cherche/.test(A['7.1']||'')},
 {id:'8.1',s:1,t:'Quel thème et quelle couleur d’accent ?',type:'theme'},
 {id:'8.2',t:'Veux-tu le fond animé ?',type:'single',opts:['Oui','Non','Seulement sur ordinateur'],def:'Oui',g:'look'},
 {id:'8.3',t:'Veux-tu le cerveau 3D du tableau de bord ?',type:'single',opts:['Oui','Non, juste des boutons'],def:'Oui',g:'look',hint:'Il peut ralentir un vieux téléphone.'},
-{id:'8.4',t:'Quelle couleur pour chaque matière ?',type:'subjcol',show:()=>P.subjects.length>0,hint:'Change celles que tu veux.'},
-{id:'8.5',t:'Quelle taille de texte et quel contraste ?',type:'single',opts:['Normal','Grand','Contraste élevé'],def:'Normal',g:'look'},
-{id:'8.6',t:'Par quelle page veux-tu commencer ?',type:'single',opts:['Tableau de bord','Calendrier','Études'],def:'Tableau de bord'},
+{id:'8.4',off:1,t:'Quelle couleur pour chaque matière ?',type:'subjcol',show:()=>P.subjects.length>0,hint:'Change celles que tu veux.'},
+{id:'8.5',off:1,t:'Quelle taille de texte et quel contraste ?',type:'single',opts:['Normal','Grand','Contraste élevé'],def:'Normal',g:'look'},
+{id:'8.6',off:1,t:'Par quelle page veux-tu commencer ?',type:'single',opts:['Tableau de bord','Calendrier','Études'],def:'Tableau de bord'},
 {id:'10.1',s:1,t:'Veux-tu un rappel pour sauvegarder tes données ?',type:'single',opts:['Chaque semaine','Chaque mois','Non'],def:'Chaque semaine',show:()=>P.storage!=='drive',hint:'Un fichier de sauvegarde te protège si tu vides ton navigateur.'}
 ];
 const themeOf=q=>q.th||q.id.split('.')[0];
@@ -128,15 +131,16 @@ const CSS=`
 #ob ::placeholder{color:var(--fg3)}
 #ob :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 #ob .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
-#ob .sub{display:flex;gap:8px;align-items:center;margin:8px 0}#ob .obic{width:44px;min-width:44px;height:44px;padding:0;display:grid;place-items:center;flex:none}#ob .sub input[type=text]{flex:1}
+#ob .sub{display:flex;gap:8px;align-items:center;margin:8px 0}#ob .obic{width:44px;min-width:44px;height:44px;padding:0;display:grid;place-items:center;flex:none}#ob .sub input[type=text]{flex:1;min-width:0}#ob .obcol{width:36px;min-width:36px;height:36px;padding:2px;border-radius:10px;flex:none}#ob textarea.subchap{min-height:90px;margin:-2px 0 10px}
 #ob .bar{height:4px;background:var(--ln);border-radius:4px;overflow:hidden;margin:12px 0 20px}#ob .bar i{display:block;height:100%;background:var(--ink);border-radius:4px;transition:width .3s cubic-bezier(.2,.7,.2,1)}
 #ob .nav{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:616px;margin:0 auto;padding:10px;display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;background:var(--s1);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);border:.5px solid var(--ln);box-shadow:inset 0 .5px 0 var(--hi),var(--sh);border-radius:28px}
 #ob .nav .btn{flex:1 1 auto;text-align:center;border-radius:18px}#ob .nav .btn.pri{flex:2 1 auto}
+#ob .rtprev{display:flex;flex-direction:column;gap:8px;margin:14px 0}#ob .rtrow{display:flex;gap:8px;align-items:center}#ob .rtrow .rtt{flex:1;min-width:0;font-size:15px;line-height:1.35}#ob .rtrow input[type=time]{width:auto;flex:none}
 #ob .warn,#ob .ok{border-radius:16px;padding:12px 16px;margin:16px 0;font-size:15px;line-height:1.45}
 #ob .warn{background:none;color:var(--fg2);border:0;padding:0;font-size:14px;margin:12px 0}
 #ob .ok{background:none;border:0;padding:0;color:var(--fg2);font-size:14px}
 #ob .fxl{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mut,inherit);margin-right:10px}#ob .fxl input{width:44px;height:36px;padding:0;border:0;background:none}
-#ob.intro{background:#000!important;color:#f5f5f7}#ob.intro .w{max-width:760px}#ob.intro .ihead{font-size:clamp(36px,7vw,64px);line-height:1.05;letter-spacing:-.02em;color:#f5f5f7;margin:8px 0 8px}#ob.intro .mu,#ob.intro .ihint{color:#a1a1a6}#ob.intro a{color:#f5f5f7}#ob.intro .btn{background:rgba(255,255,255,.1)!important;color:#f5f5f7!important;border:1px solid rgba(255,255,255,.22)!important}#ob .ibrain{height:min(60vh,560px);margin:4px 0;border-radius:0;background:transparent;cursor:pointer;position:relative;display:grid;place-items:center;touch-action:manipulation}#ob .ibrain canvas{touch-action:manipulation}#ob .igoogle{display:flex;flex-direction:column;align-items:center;gap:8px;margin:10px 0 6px;text-align:center;font-size:13px}#ob .ihead{text-align:center;margin-bottom:16px}#ob .ihint{text-align:center;font-size:13px;margin-top:0;opacity:.8}
+#ob.intro{background:#000!important;color:#f5f5f7}@media(prefers-color-scheme:light){html #ob.intro{background:#f5f5f3!important;color:#1c1c1e}html #ob.intro .ihead,html #ob.intro a{color:#1c1c1e!important}html #ob.intro .mu,html #ob.intro .ihint{color:#5f5f66!important}html #ob.intro .btn{background:rgba(0,0,0,.05)!important;color:#1c1c1e!important;border:1px solid rgba(0,0,0,.14)!important}}#ob.intro .w{max-width:760px}#ob.intro .ihead{font-size:clamp(36px,7vw,64px);line-height:1.05;letter-spacing:-.02em;color:#f5f5f7;margin:8px 0 8px}#ob.intro .mu,#ob.intro .ihint{color:#a1a1a6}#ob.intro a{color:#f5f5f7}#ob.intro .btn{background:rgba(255,255,255,.1)!important;color:#f5f5f7!important;border:1px solid rgba(255,255,255,.22)!important}#ob .ibrain{height:min(60vh,560px);margin:4px 0;border-radius:0;background:transparent;cursor:pointer;position:relative;display:grid;place-items:center;touch-action:manipulation}#ob .ibrain canvas{touch-action:manipulation}#ob .igoogle{display:flex;flex-direction:column;align-items:center;gap:8px;margin:10px 0 6px;text-align:center;font-size:13px}#ob .ihead{text-align:center;margin-bottom:16px}#ob .ihint{text-align:center;font-size:13px;margin-top:0;opacity:.8}
 #ob .sw{width:36px;height:36px;border-radius:50%;border:2px solid var(--bg);box-shadow:0 0 0 .5px var(--ln);cursor:pointer;padding:0;min-height:0}#ob .sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
 #ob ol{padding-left:22px;margin:8px 0}#ob li{margin:8px 0}#ob a{color:var(--fg);text-underline-offset:3px}#ob code{background:var(--s2);padding:1px 6px;border-radius:6px}
 #ob .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
@@ -160,7 +164,7 @@ const CSS=`
 #ob .q.solo .qt{font:600 28px/1.15 var(--disp);letter-spacing:-.018em;margin:4px 0 8px}
 #ob .q.solo>.hint{font-size:16px}
 #ob details.more{margin:-4px 0 12px;color:var(--fg2);font-size:15px}#ob details.more summary{cursor:pointer;color:var(--fg);text-decoration:underline;text-underline-offset:3px;list-style:none;display:inline-block;min-height:32px;line-height:32px}#ob details.more summary::-webkit-details-marker{display:none}#ob details.more>div{margin-top:4px;line-height:1.5}
-#ob .nav.slnav{flex-wrap:wrap}#ob .nav.slnav .btn{flex:1 1 0}#ob .nav.slnav .btn.pri{flex:2 1 0}#ob .nav.slnav .btn.skip{flex:0 0 auto;background:none!important;border-color:transparent!important;color:var(--fg2);margin-right:auto;padding-inline:8px}#ob .nav.slnav .btn.back{flex:1 1 0;font-size:inherit}
+#ob .nav.slnav{flex-wrap:wrap}#ob .nav.slnav .btn{flex:1 1 0}#ob .nav.slnav .btn.pri{flex:2 1 0}#ob .nav.slnav .btn.skip{flex:0 0 auto;background:none!important;border-color:transparent!important;color:var(--fg2);margin-right:auto;padding-inline:8px}#ob .nav.slnav .btn.back{flex:1 1 0;font-size:inherit!important;padding:0 12px}
 #ob .swh{flex:1 1 100%;margin:0 0 2px;text-align:center;font-size:13px;color:var(--fg3);pointer-events:none}
 #ob .swh.first{color:var(--fg);font-weight:600;font-size:14px;animation:obnudge 1.6s ease-in-out .6s 3}
 @keyframes obnudge{0%,100%{transform:none}40%{transform:translateX(-10px)}60%{transform:translateX(4px)}}
@@ -201,6 +205,27 @@ function build(q,redraw){
     out.push(wrap);
     if(id==='1.2'&&under15())out.push($h('div',{class:'warn'},'Moins de 15 ans : parles-en à un parent ou à un adulte de confiance. L’appli fonctionne entièrement sur ton appareil, sans IA ni fonction en ligne.'));
     if(id==='1.2'&&A[id]==='15 à 17 ans')out.push($h('div',{class:'warn'},'L’IA est réservée aux 18 ans et plus : elle sera cachée. Tout le reste fonctionne.'));
+    return out}
+  if(q.type==='routines'){const PR=window.ROUTINE_PRESETS||{},cur=Array.isArray(A[id])?A[id]:(A[id]=[]);const nm=r=>typeof r==='string'?r:r.name;
+    const has=n=>cur.some(r=>nm(r)===n);
+    const wrap=$h('div',{class:'opts'});
+    for(const o of q.opts)wrap.append(chip(o,has(o),()=>{const a=A[id]||[];setA(id,has(o)?a.filter(r=>nm(r)!==o):[...a,{name:o,time:(PR[o]||[''])[0]}]);redraw()}));
+    out.push(wrap);
+    const list=$h('div',{class:'rtprev'});
+    cur.forEach((r,i)=>{const n=nm(r),p=PR[n]||['',['Faire : '+n]];const t=(typeof r==='object'&&r.time)||p[0]||'';
+      list.append($h('div',{class:'rtrow'},$h('div',{class:'rtt'},$h('b',{},n),$h('span',{class:'mu'},' · '+p[1].join(', '))),
+        $h('input',{type:'time',value:t,'aria-label':'Heure de '+n,onchange:e=>{const a=A[id].slice();a[i]=Object.assign({},typeof a[i]==='string'?{name:a[i]}:a[i],{time:e.target.value});setA(id,a)}}),
+        $h('button',{class:'btn',type:'button','aria-label':'Retirer '+n,onclick:()=>{setA(id,A[id].filter((_,j)=>j!==i));redraw()}},'×')))});
+    if(cur.length)out.push(list);
+    const inp=$h('input',{type:'text',placeholder:'Créer ma routine (ex. relire mes fiches)'});
+    const add=()=>{const v=inp.value.trim();if(!v||has(v))return;setA(id,[...(A[id]||[]),{name:v,time:''}]);redraw()};
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();add()}});
+    out.push($h('div',{class:'row'},inp,$h('button',{class:'btn',type:'button',onclick:add},'Ajouter')));
+    return out}
+  if(q.type==='sportdays'){const v=A[id]&&typeof A[id]==='object'?A[id]:(A[id]={days:[],time:'18:00'});
+    const wrap=$h('div',{class:'opts'});
+    DAYS_ORDER.forEach((d,i)=>{const wd=(i+1)%7;wrap.append(chip(d,v.days.includes(wd),()=>{v.days=v.days.includes(wd)?v.days.filter(x=>x!==wd):[...v.days,wd];setA(id,Object.assign({},v));redraw()}))});
+    out.push(wrap,$h('label',{class:'row',style:'margin-top:12px;gap:10px;align-items:center'},'Heure',$h('input',{type:'time',value:v.time||'18:00',onchange:e=>{v.time=e.target.value;setA(id,Object.assign({},v))}})));
     return out}
   if(q.type==='multi'){const opts=q.optsFn?q.optsFn():q.opts,cur=A[id]||(q.def?[...q.def]:[]);A[id]=cur;
     const wrap=$h('div',{class:'opts'});
@@ -277,11 +302,16 @@ function build(q,redraw){
     out.push($h('p',{class:'hint',style:'margin-top:16px'},'Domaines : choisis-en un ou plusieurs.'));
     out.push($h('input',{type:'text',placeholder:'Rechercher un domaine (droit, physique, sociologie…)',value:P.domq||'',oninput:e=>{P.domq=e.target.value;const p=e.target.selectionStart;drawDom();}}));
     const dwrap=$h('div',{class:'opts'});out.push(dwrap);
-    const drawDom=()=>{const f=(P.domq||'').toLowerCase();dwrap.replaceChildren(...DOMAINES.filter(d=>!f||d.label.toLowerCase().includes(f)).map(d=>chip(d.label,(P.domains||[]).includes(d.id),()=>{
+    let drawDom=()=>{const f=(P.domq||'').toLowerCase();dwrap.replaceChildren(...DOMAINES.filter(d=>!f||d.label.toLowerCase().includes(f)).map(d=>chip(d.label,(P.domains||[]).includes(d.id),()=>{
       const cur=P.domains||(P.domains=[]);
-      if(cur.includes(d.id)){P.domains=cur.filter(x=>x!==d.id);dropSrc('dom:'+d.id)}else{cur.push(d.id);addSubjects(d.subs.map(x=>({name:x[0],type:x[1],chapters:[]})),'dom:'+d.id)}
+      if(cur.includes(d.id)){P.domains=cur.filter(x=>x!==d.id);dropSrc('dom:'+d.id)}else{cur.push(d.id);if(d.id!=='langvivantes')addSubjects(d.subs.map(x=>({name:x[0],type:x[1],chapters:[]})),'dom:'+d.id)}
       save();drawDom();const sl=document.getElementById('obsubj');if(sl)sl.dispatchEvent(new Event('obrefresh'))})))};
-    drawDom();
+    const lwrap=$h('div',{});
+    const drawLang=()=>{const D=DOMAINES.find(x=>x.id==='langvivantes');if(!D||!(P.domains||[]).includes('langvivantes')){lwrap.replaceChildren();return}
+      const on=n=>P.subjects.some(x=>x.name===n);
+      lwrap.replaceChildren($h('p',{class:'hint',style:'margin-top:12px'},'Quelles langues ?'),$h('div',{class:'opts'},D.subs.map(([n])=>chip(n,on(n),()=>{if(on(n))P.subjects=P.subjects.filter(x=>x.name!==n);else addSubjects([{name:n,type:'lang',chapters:[]}],'dom:langvivantes');save();drawLang()}))))};
+    {const d0=drawDom;drawDom=()=>{d0();drawLang()}}
+    drawDom();out.push(lwrap);
     out.push($h('div',{class:'row',style:'margin-top:12px'},$h('input',{type:'text',placeholder:'Autre domaine (texte libre)',onkeydown:e=>{if(e.key==='Enter'){e.preventDefault();const v=e.target.value.trim();if(v){addSubjects([{name:v,type:'autre',chapters:[]}],'free');e.target.value='';save();redraw()}}}})));
     out.push($h('p',{class:'hint'},'Les matières proposées pour un domaine sont génériques : modifie-les à l’étape suivante. Elles n’ont pas de chapitres (tu les ajoutes, l’IA les propose ou tu colles ta liste).'));
     {const pt=out.splice(0,3);out.push($h('details',{style:'margin-top:16px'},$h('summary',{class:'hint',style:'cursor:pointer'},'Parcours types (facultatif)'),...pt))}
@@ -291,13 +321,15 @@ function build(q,redraw){
       out.push($h('div',{class:'sub'},$h('input',{type:'color',value:s.col,'aria-label':'Couleur de '+s.name,oninput:e=>{s.col=e.target.value;save()}}),$h('span',{style:'flex:1'},s.name)))});
     return out}
   if(q.type==='subjects'){
-    P.subjects.forEach((s,i)=>out.push($h('div',{class:'sub'},(()=>{const b=$h('button',{class:'btn obic',type:'button',title:'Choisir l’icône','aria-label':'Choisir l’icône de '+s.name,onclick:async()=>{if(!window.iconPick)return;const v=await iconPick(s.icon||iconGuess(s.name),'Icône de « '+s.name+' »');if(v){s.icon=v;save();redraw()}}});b.innerHTML=window.iconSvg?iconSvg(s.icon||iconGuess(s.name),20):'';return b})(),$h('input',{type:'text',value:s.name,maxlength:60,oninput:e=>{s.name=e.target.value;save()}}),
-      $h('span',{class:'mu'},s.chapters&&s.chapters.length?s.chapters.length+' chapitres':'sans programme'),
-      $h('button',{class:'btn',type:'button','aria-label':'Retirer',onclick:()=>{P.subjects.splice(i,1);save();redraw()}},'×'))));
+    P.subjects.forEach((s,i)=>{out.push($h('div',{class:'sub'},(()=>{const b=$h('button',{class:'btn obic',type:'button',title:'Choisir l’icône','aria-label':'Choisir l’icône de '+s.name,onclick:async()=>{if(!window.iconPick)return;const v=await iconPick(s.icon||iconGuess(s.name),'Icône de « '+s.name+' »');if(v){s.icon=v;save();redraw()}}});b.innerHTML=window.iconSvg?iconSvg(s.icon||iconGuess(s.name),20):'';return b})(),$h('input',{type:'text',value:s.name,maxlength:60,oninput:e=>{s.name=e.target.value;save()}}),
+      $h('input',{type:'color',class:'obcol',value:s.col||(s.col=window.COLS[i%window.COLS.length]),title:'Couleur','aria-label':'Couleur de '+s.name,oninput:e=>{s.col=e.target.value;save()}}),
+      $h('button',{class:'btn mu',type:'button','aria-expanded':String(!!s._open),onclick:()=>{s._open=!s._open;redraw()}},s.chapters&&s.chapters.length?s.chapters.length+' chap.':'Chapitres'),
+      $h('button',{class:'btn',type:'button','aria-label':'Retirer',onclick:()=>{P.subjects.splice(i,1);save();redraw()}},'×')));
+      if(s._open)out.push($h('textarea',{class:'subchap',placeholder:'Colle ou écris les chapitres de '+s.name+', un par ligne',oninput:e=>{s.chapters=cleanChaps(e.target.value);s._own=1;save()}},(s.chapters||[]).join('\n')))});
     const inp=$h('input',{type:'text',placeholder:'+ Ajouter une matière',maxlength:60,onkeydown:e=>{if(e.key==='Enter'){e.preventDefault();add()}}});
     const add=()=>{const v=inp.value.trim();if(!v)return;if(P.subjects.some(s=>s.name.toLowerCase()===v.toLowerCase()))return;P.subjects.push({name:v,type:'autre',chapters:[]});save();redraw()};
     out.push($h('div',{class:'row'},inp,$h('button',{class:'btn',type:'button',onclick:add},'Ajouter')));
-    if(P.subjects.some(s=>!s.chapters||!s.chapters.length))out.push($h('p',{class:'hint'},'Les matières sans chapitres sont des propositions génériques : renomme-les, retire-les ou ajoutes-en. Les chapitres viendront à l’étape « programme ».'));return out}
+    out.push($h('p',{class:'hint'},'Touche « Chapitres » pour coller la liste d’une matière (un par ligne). Tu peux aussi le faire plus tard.'));return out}
   if(q.type==='subjexo'){const v=A[id]||(A[id]={});const def=({'1 jour':1,'2 jours':2,'3 jours':3,'4 jours':4,'5 jours':5,'Tous les jours':7}[A['2.10b']])||2;
     const O=[[0,'Aucun'],[1,'1 jour'],[2,'2 jours'],[3,'3 jours'],[4,'4 jours'],[5,'5 jours'],[7,'Tous les jours']];
     P.subjects.filter(s=>!s.parent).forEach(s=>{if(v[s.name]==null)v[s.name]=def;out.push($h('div',{class:'sub'},$h('b',{style:'min-width:140px'},s.name),
@@ -316,7 +348,7 @@ function build(q,redraw){
     const hasCat=P.subjects.some(s=>s.chapters&&s.chapters.length);
     const opts=[];
     if(hasCat)opts.push('Utiliser le programme type de ma filière');
-    if(!minor())opts.push('Laisser l’IA le proposer (18 ans et plus, clé Gemini)');
+    if(!minor()&&P.wantAI!=='non')opts.push('Laisser l’IA le proposer (18 ans et plus, clé Gemini)');
     opts.push('Coller ma liste de chapitres','Commencer vide, j’ajoute moi-même');
     if(A[id]==null)A[id]=hasCat?opts[0]:'Commencer vide, j’ajoute moi-même';
     out.push($h('div',{class:'opts',style:'flex-direction:column'},opts.map(o=>chip(o,A[id]===o,()=>{setA(id,o);redraw()}))));
@@ -327,20 +359,27 @@ function build(q,redraw){
   return out}
 
 /* « Coller ma liste » : analyse du texte */
+function cleanChap(l){return l.trim().replace(/^[-–•*·]\s*/,'').replace(/^(chapitre|chap\.?|ch\.?|th[eè]me|partie|unit[eé])\s*\d+\s*[:.)\-–]?\s*/i,'').replace(/^\d{1,2}\s*[.)\-–:]\s+/,'').trim()}
+function cleanChaps(t){return String(t||'').split('\n').map(cleanChap).filter(Boolean)}
 function parsePasted(txt){const bySub={};let cur='';
+  const known=(P.subjects||[]).map(s=>s.name.toLowerCase());
   for(let l of String(txt||'').split('\n')){l=l.trim();if(!l)continue;
-    if(l.includes('|')){const[a,...b]=l.split('|');(bySub[a.trim()]=bySub[a.trim()]||[]).push(b.join('|').trim());continue}
-    if(/[:：]$/.test(l)){cur=l.replace(/[:：]$/,'').trim();bySub[cur]=bySub[cur]||[];continue}
-    if(cur)bySub[cur].push(l.replace(/^[-•*\d.)\s]+/,''))}
+    if(l.includes('|')){const[a,...b]=l.split('|');(bySub[a.trim()]=bySub[a.trim()]||[]).push(cleanChap(b.join('|')));continue}
+    const bare=l.replace(/[:：]\s*$/,'').trim();
+    if(/[:：]\s*$/.test(l)||known.includes(bare.toLowerCase())){cur=bare;bySub[cur]=bySub[cur]||[];continue}
+    const c=cleanChap(l);if(!c)continue;
+    if(!cur){cur='Mes chapitres';bySub[cur]=[]}
+    bySub[cur].push(c)}
   return bySub}
 function finalizeSubjects(){
   const m=A['2.7'];
   if(m==='Coller ma liste de chapitres'){const pp=parsePasted(P.pasted);
-    for(const s of P.subjects){const key=Object.keys(pp).find(k=>k.toLowerCase()===s.name.toLowerCase());s.chapters=key?pp[key]:[]}
+    for(const s of P.subjects){const key=Object.keys(pp).find(k=>k.toLowerCase()===s.name.toLowerCase());if(key)s.chapters=pp[key];else if(!s._own)s.chapters=[]}
     for(const k of Object.keys(pp))if(!P.subjects.some(s=>s.name.toLowerCase()===k.toLowerCase()))P.subjects.push({name:k,type:'autre',chapters:pp[k]})}
-  else if(m!=='Utiliser le programme type de ma filière'&&!EDIT)P.subjects.forEach(s=>s.chapters=[]);
+  else if(m!=='Utiliser le programme type de ma filière'&&!EDIT)P.subjects.forEach(s=>{if(!s._own)s.chapters=[]});
+  if(m==='Coller ma liste de chapitres')P.subjects.forEach(s=>{if(s._own&&!s.chapters.length)s._own=0});
   if(P.mode==='S'||!A['2.4'])P.subjects.forEach(s=>{s.type=s.type||'autre'});
-  P.subjects.forEach(s=>{delete s._askType});
+  P.subjects.forEach(s=>{delete s._askType;delete s._open});
   deriveAnswers()}
 /* Réponses déduites des autres (questions fusionnées ou retirées du parcours) */
 function deriveAnswers(){
@@ -364,8 +403,9 @@ function intro(){
     $h('p',{class:'mu',style:'text-align:center'},$h('a',{href:'confidentialite.html',target:'_blank'},'Confidentialité')));
   root.classList.add('intro');
   const t0=Date.now(),w=setInterval(()=>{
+    if(document.getElementById('brainintro')){if(!host.isConnected)clearInterval(w);return}   /* l'intro joue encore, ou son cerveau sert d'accueil */
     if(window.BrainViz&&window.THREE){clearInterval(w);if(!host.isConnected)return;
-      Promise.resolve(BrainViz.mountBrain(host,{dataUrl:'lib/points.bin',theme:'dark',colors:{etudes:'#f5f5f7',perso:'#c7c7cc',pro:'#8e8e93',centre:'#636366',hypophyse:'#f5f5f7'},fit:true,autoRotate:true,highlightOnClick:false})).then(b=>{if(!host.isConnected){try{b.destroy()}catch(e){}return}introBrain=b}).catch(()=>{host.append($h('span',{class:'mu'},'Touche ici pour commencer'))})}
+      Promise.resolve(BrainViz.mountBrain(host,{dataUrl:'lib/points.bin',theme:dark?'dark':'light',colors:dark?{etudes:'#f5f5f7',perso:'#c7c7cc',pro:'#8e8e93',centre:'#636366',hypophyse:'#f5f5f7'}:{etudes:'#1c1c1e',perso:'#3a3a3c',pro:'#636366',centre:'#8e8e93',hypophyse:'#1c1c1e'},fit:true,autoRotate:true,highlightOnClick:false})).then(b=>{if(!host.isConnected){try{b.destroy()}catch(e){}return}introBrain=b}).catch(()=>{host.append($h('span',{class:'mu'},'Touche ici pour commencer'))})}
     else if(Date.now()-t0>6000){clearInterval(w);host.append($h('span',{class:'mu'},'Touche ici pour commencer'))}},60)}
 function storageChoice(){
   const pick=v=>{P.storage=v;try{localStorage.setItem('espace_storage',v)}catch(e){}save();aiChoice()};
@@ -437,7 +477,7 @@ function page(dir){
   if(!Number.isInteger(i)){i=Math.ceil(i);if(i>=SL.length)return recap();step=SL[i].key}
   const sl=SL[i],th=sl.th,S=steps(),solo=sl.qs.length===1;
   const err=$h('div',{class:'warn',role:'alert',hidden:true});
-  const fwd=how=>{const m=canLeave(sl);if(m){err.textContent=m;err.hidden=false;if(how==='swipe')snap();return}go(1)};
+  const fwd=how=>{if(how!=='auto'&&Date.now()-(window.__obAuto||0)<900)return;if(how==='auto')window.__obAuto=Date.now();const m=canLeave(sl);if(m){err.textContent=m;err.hidden=false;if(how==='swipe')snap();return}go(1)};
   /* barre de progression : un segment par thème */
   const prog=()=>{const SL2=slides(),cur=SL2.findIndex(s=>s.key===sl.key),S2=steps();
     return $h('div',{class:'prog','aria-hidden':'true'},S2.map(t=>{const mine=SL2.filter(s=>s.th===t),done=mine.filter(s=>SL2.indexOf(s)<cur).length+(mine.some(s=>s.key===sl.key)?1:0);
@@ -489,7 +529,7 @@ function recap(){
   shell($h('div',{class:'bar'},$h('i',{style:'width:92%'})),$h('h2',{},EDIT?'Tes réponses modifiées':'Voici ce qu’on a préparé pour toi'),
    $h('div',{class:'q'},$h('ul',{},
      li('Prénom',A['1.1']),li('Matières',P.subjects.map(s=>s.name).join(', ')||'aucune pour l’instant'),li('Chapitres',nCh?nCh+' chapitres répartis dans le planning':'à ajouter toi-même'),
-     li('Objectif',A['3.1']),li('Échéance',(A['3.2']&&A['3.2'].name)?A['3.2'].name+(A['3.2'].date?' le '+A['3.2'].date:' (date à vérifier)'):''),
+     li('Objectif',A['3.1']),li('Examens',Array.isArray(A['3.2'])?A['3.2'].filter(x=>x&&x.name).map(x=>x.name+(x.date?' le '+x.date:'')).join(', '):((A['3.2']&&A['3.2'].name)?A['3.2'].name+(A['3.2'].date?' le '+A['3.2'].date:''):'')),
      li('Parties',(A['1.4']||[]).join(', ')),li('Thème',A['8.1']||'Sombre'),
      li('Rappel de sauvegarde',A['10.1']||''))),
    $h('p',{class:'mu'},EDIT?'Rien n’est effacé : tes matières, chapitres, tâches, flashcards et fichiers sont gardés. Seuls les changements de tes réponses sont appliqués (nouvelles matières, nouveaux chapitres, objectif, rythme, apparence…).':'Tout est modifiable dans Paramètres. Le planning est une première proposition : tu peux déplacer chaque chapitre.'),
@@ -509,7 +549,7 @@ function create(){
   try{localStorage.removeItem('espace_v1')}catch(e){}
   sessionStorage.removeItem('ob_draft');
   root.remove();
-  window.__bootApp(()=>{try{if(window.addModelSpace){if((A['1.4']||[]).includes('Sport'))addModelSpace('sport');if((A['1.4']||[]).includes('Budget'))addModelSpace('finance')}}catch(e){}const nx=()=>{if(!window.isAdult()&&P.aiKeyOk){try{window.geminiSetKey('')}catch(e){}}if(P.wantAI!=='non'&&window.isAdult()&&!P.aiKeyOk)aiStep();else if(P.aiKeyOk&&window.isAdult()&&A['2.7']&&A['2.7'].startsWith('Laisser')&&window.__aiProgram){Promise.resolve(window.__aiProgram()).catch(()=>{}).then(done)}else done()};if(A['1.2']!=='Moins de 15 ans')driveStep(nx);else nx()})}
+  window.__bootApp(()=>{const nx=()=>{if(!window.isAdult()&&P.aiKeyOk){try{window.geminiSetKey('')}catch(e){}}if(P.wantAI!=='non'&&window.isAdult()&&!P.aiKeyOk)aiStep();else if(P.aiKeyOk&&window.isAdult()&&A['2.7']&&A['2.7'].startsWith('Laisser')&&window.__aiProgram){Promise.resolve(window.__aiProgram()).catch(()=>{}).then(done)}else done()};if(A['1.2']!=='Moins de 15 ans')driveStep(nx);else nx()})}
 
 /* ---------- étape : sauvegarde avec le compte Google ---------- */
 function driveStep(next){
