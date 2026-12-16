@@ -120,7 +120,7 @@ const CSS=`
 #ob .warn{background:var(--warnbg);color:var(--fg);border-left:3px solid var(--warn)}
 #ob .ok{background:var(--s1);border:.5px solid var(--ln)}
 #ob .fxl{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mut,inherit);margin-right:10px}#ob .fxl input{width:44px;height:36px;padding:0;border:0;background:none}
-#ob .ibrain{height:min(52vh,420px);margin:8px 0;border-radius:24px;background:#000;cursor:pointer;position:relative;display:grid;place-items:center;touch-action:manipulation}#ob .ibrain canvas{touch-action:manipulation}#ob .igoogle{display:flex;flex-direction:column;align-items:center;gap:8px;margin:10px 0 6px;text-align:center;font-size:13px}#ob .ihead{text-align:center;margin-bottom:16px}#ob .ihint{text-align:center;font-size:13px;margin-top:0;opacity:.8}
+#ob.intro{background:#000!important;color:#f5f5f7}#ob.intro .w{max-width:760px}#ob.intro .ihead{font-size:clamp(36px,7vw,64px);line-height:1.05;letter-spacing:-.02em;color:#f5f5f7;margin:8px 0 8px}#ob.intro .mu,#ob.intro .ihint{color:#a1a1a6}#ob.intro a{color:#f5f5f7}#ob.intro .btn{background:rgba(255,255,255,.1)!important;color:#f5f5f7!important;border:1px solid rgba(255,255,255,.22)!important}#ob .ibrain{height:min(60vh,560px);margin:4px 0;border-radius:0;background:transparent;cursor:pointer;position:relative;display:grid;place-items:center;touch-action:manipulation}#ob .ibrain canvas{touch-action:manipulation}#ob .igoogle{display:flex;flex-direction:column;align-items:center;gap:8px;margin:10px 0 6px;text-align:center;font-size:13px}#ob .ihead{text-align:center;margin-bottom:16px}#ob .ihint{text-align:center;font-size:13px;margin-top:0;opacity:.8}
 #ob .sw{width:36px;height:36px;border-radius:50%;border:2px solid var(--bg);box-shadow:0 0 0 .5px var(--ln);cursor:pointer;padding:0;min-height:0}#ob .sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
 #ob ol{padding-left:22px;margin:8px 0}#ob li{margin:8px 0}#ob a{color:var(--fg);text-underline-offset:3px}#ob code{background:var(--s2);padding:1px 6px;border-radius:6px}
 #ob .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
@@ -288,7 +288,7 @@ function finalizeSubjects(){
   if(P.mode==='S'||!A['2.4'])P.subjects.forEach(s=>{s.type=s.type||'autre'})}
 
 /* ---------- écrans ---------- */
-function shell(...kids){root.replaceChildren($h('div',{class:'w'},...kids));root.scrollTop=0}
+function shell(...kids){root.classList.remove('intro');root.replaceChildren($h('div',{class:'w'},...kids));root.scrollTop=0}
 let introBrain=null;
 function stopIntro(){try{introBrain&&introBrain.destroy&&introBrain.destroy()}catch(e){}introBrain=null}
 function intro(){
@@ -300,6 +300,7 @@ function intro(){
     $h('p',{class:'mu ihint'},'Appuie sur le cerveau pour commencer'),
     window.driveEnabled&&driveEnabled()?$h('div',{class:'igoogle'},$h('button',{class:'btn',type:'button',onclick:()=>{restoreDrive()}},'Se connecter avec Google'),$h('div',{class:'mu',id:'obrmsg',role:'status'},'Tu as déjà un espace sauvegardé sur Google Drive ? Reconnecte-toi pour le retrouver.')):null,
     $h('p',{class:'mu',style:'text-align:center'},$h('a',{href:'confidentialite.html',target:'_blank'},'Confidentialité')));
+  root.classList.add('intro');
   const t0=Date.now(),w=setInterval(()=>{
     if(window.BrainViz&&window.THREE){clearInterval(w);if(!host.isConnected)return;
       Promise.resolve(BrainViz.mountBrain(host,{dataUrl:'lib/points.bin',theme:'dark',colors:{etudes:'#f5f5f7',perso:'#c7c7cc',pro:'#8e8e93',centre:'#636366',hypophyse:'#f5f5f7'},fit:true,autoRotate:true,highlightOnClick:false})).then(b=>{if(!host.isConnected){try{b.destroy()}catch(e){}return}introBrain=b}).catch(()=>{host.append($h('span',{class:'mu'},'Touche ici pour commencer'))})}
