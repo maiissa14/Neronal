@@ -1703,6 +1703,11 @@ window.__applyProfileEdit=async function(oldP,newP){
     for(const g of (T1.goals||[]).slice(1))if(!gNames.has(low(g.name))&&!S.goals.some(x=>low(x.name)===low(g.name))){S.goals.push(Object.assign(clone(g),{id:'g'+uid()}));log.push('objectif')}
     const rNames=new Set((T0.routines||[]).map(x=>low(x.name)));
     for(const r of (T1.routines||[]))if(!rNames.has(low(r.name))&&!S.routines.some(x=>low(x.name)===low(r.name))){S.routines.push(Object.assign(clone(r),{id:uid(),log:{}}));log.push('routine')}
+    /* cours fixes et activités de la semaine : ajoutés, retirés ou modifiés */
+    const ek=e=>low(e.t)+'|'+((e.rec&&e.rec.days)||[]).join(',')+'|'+(e.start||'')+'|'+(e.end||'');
+    const E0=new Set((T0.events||[]).filter(e=>e.rec).map(ek)),E1=new Set((T1.events||[]).filter(e=>e.rec).map(ek));
+    const gone=[...E0].filter(k=>!E1.has(k));if(gone.length){const n=S.events.length;S.events=S.events.filter(e=>!(e.rec&&gone.includes(ek(e))));if(S.events.length<n)log.push('cours retiré')}
+    for(const e of (T1.events||[]))if(e.rec&&!E0.has(ek(e))&&!S.events.some(x=>ek(x)===ek(e))){S.events.push(Object.assign(clone(e),{id:uid()}));log.push('cours fixe')}
   },'Réponses modifiées');
   window.setProfile(newP);applyTheme();render();
   toast(log.length?'Changements appliqués, rien n’a été effacé'+(delOk?' (sauf les matières retirées)':''):'Aucun changement à appliquer')};
