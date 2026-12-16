@@ -125,7 +125,12 @@ window.restoreBackup=async function(o){
   await Files.clear();
   for(const[id,f]of Object.entries(o.files||{})){const bin=atob(f.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
    await tx('readwrite',s=>s.put({blob:new Blob([u],{type:f.type}),name:f.name,type:f.type},id))}
-  if(o.profile)setProfile(o.profile);
+  if(o.profile){/* la clé IA et les connexions restent celles de cet appareil : on garde leur accord et l'âge déclaré */
+    const cur=getProfile()||{},np=Object.assign({},o.profile);np.A=Object.assign({},(o.profile||{}).A||{});
+    ['aiConsent','aiKeyOk','storage'].forEach(k=>{if(cur[k]!=null&&np[k]==null)np[k]=cur[k]});
+    if(cur.wantAI==='oui'&&localStorage.getItem(KEY_KEY))np.wantAI='oui';
+    if(cur.A&&cur.A['1.2']&&!np.A['1.2'])np.A['1.2']=cur.A['1.2'];
+    setProfile(np)}
   return o.state};
 storage.ask();
 })();

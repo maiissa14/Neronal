@@ -49,7 +49,7 @@ window.doExport=async function(){
 ACT.doimport=function(){
   const f=($('#impf')||{}).files&&$('#impf').files[0];
   const go=async txt=>{try{const o=JSON.parse(txt);let state;
-    if(o&&o.app==='espace-revisions'){if(!await confirmDlg('Remplacer tes données actuelles ?','Le planning, les fichiers et les réglages actuels seront remplacés par ceux de la sauvegarde.','Remplacer'))return;state=await restoreBackup(o)}
+    if(o&&o.app==='espace-revisions'){if(!await confirmDlg('Remplacer tes données actuelles ?','Le planning, les fichiers et les réglages actuels seront remplacés par ceux de la sauvegarde. Ta clé IA et ta connexion Google, propres à cet appareil, sont gardées.','Remplacer'))return;state=await restoreBackup(o)}
     else if(o&&o.set&&o.cs)state=o;else throw 0;
     window.__reloadState(state);toast('Sauvegarde importée')}catch(e){toast('Fichier invalide')}};
   if(f){const r=new FileReader();r.onload=()=>go(r.result);r.readAsText(f)}else go(($('#impt')||{}).value||'')};
@@ -71,7 +71,7 @@ VIEWS.set=function(){
    <div class="sm mut">${on?'Connectée. Modèle : '+esc(geminiModel())+'. Les textes envoyés partent directement vers Google avec ta clé ; sur l’offre gratuite Google peut les utiliser pour améliorer ses produits. N’envoie rien de sensible.':'Non connectée. L’IA est facultative : l’appli fonctionne entièrement sans elle.'}</div>
    <ol class="sm mut" style="padding-left:20px"><li>Ouvre <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--ac-t)">aistudio.google.com/apikey</a> et connecte-toi avec Google.</li><li>Clique sur « Créer une clé API », copie-la.</li><li>Colle-la ci-dessous. Réservé aux 18 ans et plus.</li></ol>
    <label class="row" style="gap:8px;font-size:14px;margin:6px 0"><input type="checkbox" id="kcons" ${(getProfile()||{}).aiConsent?'checked':''} style="width:20px;height:20px">Je comprends que l’offre gratuite de Google peut utiliser mes textes pour améliorer ses produits et que des personnes peuvent les lire.</label>
-   <input type="password" id="kin" placeholder="${on?'Clé enregistrée (colle une nouvelle clé pour la remplacer)':'Colle ta clé Gemini'}" autocomplete="off">
+   ${!on&&window.aiKey&&aiKey()?'<div class="banner" style="margin:6px 0">Ta clé Gemini est toujours enregistrée sur cet appareil. Coche la case ci-dessous puis « Tester et enregistrer » pour la réactiver, sans la recoller.</div>':''}<input type="password" id="kin" value="${!on&&window.aiKey&&aiKey()?esc(aiKey()):''}" placeholder="${on?'Clé enregistrée (colle une nouvelle clé pour la remplacer)':'Colle ta clé Gemini'}" autocomplete="off">
    <div class="row" style="margin-top:8px"><button class="btn pri" data-a="keysave">Tester et enregistrer</button>${on?'<button class="btn" data-a="keydel">Supprimer ma clé</button>':''}</div>
    <div id="kmsg" class="tiny" style="margin-top:6px"></div>
    <div class="tiny">Ne partage pas ta clé et efface-la si tu utilises un ordinateur partagé.</div></div>`:'';
@@ -83,7 +83,7 @@ VIEWS.set=function(){
    <div class="row" style="margin-top:8px"><button class="btn pri" data-a="export">Exporter ma sauvegarde</button><button class="btn" data-a="importbox">Importer une sauvegarde</button></div>
    <div class="row" style="margin-top:8px"><label class="row" style="gap:8px;font-size:14px">Rappel d’export <select data-c="bkev" style="padding:6px"><option value="7" ${S.set.backupEvery===7?'selected':''}>chaque semaine</option><option value="30" ${S.set.backupEvery===30?'selected':''}>chaque mois</option><option value="0" ${!S.set.backupEvery?'selected':''}>jamais</option></select></label></div></div>
   ${aiCard}${aiOff}<div class="card lk-card"><h2>Objectifs et concours</h2><div class="sm mut">${(getProfile()||{}).concours?'La partie concours est affichée dans la page Objectifs.':'La page Objectifs n’affiche pas la partie concours.'}</div><div class="row" style="margin-top:8px"><button class="btn" data-a="concours">${(getProfile()||{}).concours?'Masquer la partie concours':'Afficher la partie concours'}</button></div></div>
-  <div class="card"><h2>Questionnaire et effacement</h2><div class="row"><button class="btn" data-a="redoq">Refaire le questionnaire</button><button class="btn bad" data-a="wipeall">Effacer toutes mes données sur cet appareil</button></div><div class="tiny" style="margin-top:6px">Refaire le questionnaire remplace ton planning actuel. Exporte une sauvegarde avant.</div></div>`};
+  <div class="card"><h2>Questionnaire et effacement</h2><div class="row"><button class="btn pri" data-a="editq">Modifier mes réponses</button><button class="btn" data-a="redoq">Refaire le questionnaire</button><button class="btn bad" data-a="wipeall">Effacer toutes mes données sur cet appareil</button></div><div class="tiny" style="margin-top:6px">« Modifier mes réponses » rouvre le questionnaire déjà rempli et n’efface rien : seuls tes changements sont appliqués. « Refaire le questionnaire » repart de zéro et remplace ton planning : exporte une sauvegarde avant.</div></div>`};
 document.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.c==='bkev')mut(()=>{S.set.backupEvery=+el.value},'Rappel d’export')});
 ACT.keysave=async function(){
   const m=$('#kmsg'),k=($('#kin')||{}).value.trim(),cons=($('#kcons')||{}).checked;
@@ -1649,4 +1649,47 @@ ACT.fichesee=function(el){const id=el.dataset.id,f=(S.ficheTex||{})[id];if(!f)re
 const sv=VIEWS.set;VIEWS.set=function(){const h=sv.apply(this,arguments);const card=`<div class="card"><h2>Fiches de révision</h2><label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" data-a="fichesopt" ${S.set.fiches?'checked':''} style="width:20px;height:20px;flex:none;margin-top:2px"><span>Ajouter une tâche « préparer la fiche » la veille de chaque cours planifié<br><span class="tiny mut">Elle apparaît dans « À faire aujourd’hui », le Planning et le Calendrier. Tu peux la cocher, la déplacer à un autre jour, et, si l’IA est connectée, faire rédiger une fiche en LaTeX à partir du cours converti du chapitre.</span></span></label></div>`;
   const i=h.lastIndexOf('<div class="card"><h2>Questionnaire et effacement</h2>');return i>0?h.slice(0,i)+card+h.slice(i):h+card};
 ACT.fichesopt=el=>{mut(()=>{S.set.fiches=el.checked},el.checked?'Fiches activées':'Fiches désactivées');render()};
+})();
+
+
+/* ---------- modifier mes réponses : questionnaire pré-rempli, fusion sans rien effacer ---------- */
+(function(){
+const clone=o=>JSON.parse(JSON.stringify(o));
+const low=x=>String(x||'').trim().toLowerCase();
+function gen(profile){const P0=window.PERSONALIZE;window.PERSONALIZE=null;let b;try{b=freshState()}finally{window.PERSONALIZE=P0}return P0?P0(clone(b),clone(profile)):b}
+const chOfT=(T,k)=>(T.custom||[]).filter(c=>c.s===k);
+ACT.editq=function(){
+  const subjects=(S.subjects||[]).map(x=>({name:x.name,col:colOf(x.k),icon:x.icon||'',group:x.group||'',type:x.type||'autre',chapters:allIds().filter(id=>chSubjKey(id)===x.k).map(id=>chTitle(id))}));
+  window.startOnboardingEdit({subjects})};
+window.__applyProfileEdit=async function(oldP,newP){
+  let T0,T1;try{T0=gen(oldP);T1=gen(newP)}catch(e){console.error(e);toast('Impossible d’appliquer les changements : '+(e.message||e));return}
+  const sN=T=>new Map((T.subjects||[]).map(x=>[low(x.name),x]));const M0=sN(T0),M1=sN(T1);
+  const inS=n=>(S.subjects||[]).find(x=>low(x.name)===n);
+  const removed=[...M0.keys()].filter(n=>!M1.has(n)&&inS(n));
+  let delOk=false;
+  if(removed.length)delOk=await confirmDlg('Supprimer '+removed.length+' matière(s) ?','Tu as retiré : '+removed.map(n=>inS(n).name).join(', ')+'. Supprimer aussi ces matières et leurs chapitres ? Si tu fermes cette fenêtre, elles sont gardées.','Supprimer');
+  const log=[];
+  mut(()=>{
+    /* réglages : seulement ceux que tes nouvelles réponses changent */
+    for(const k of Object.keys(T1.set||{}))if(k!=='colors'&&JSON.stringify((T0.set||{})[k])!==JSON.stringify(T1.set[k])){S.set[k]=clone(T1.set[k]);log.push('réglage')}
+    /* matières et chapitres */
+    for(const [n,x1] of M1){let cur=inS(n);const x0=M0.get(n);
+      if(!cur){const k='m'+uid();(S.subjects=S.subjects||[]).push({k,name:x1.name,col:x1.col,icon:x1.icon||'',group:x1.group||'',type:x1.type||'autre'});S.set.colors[k]=x1.col;syncSubjects();cur=inS(n);log.push('matière '+x1.name)}
+      else if(x0){['col','icon','group','type'].forEach(f=>{if((x0[f]||'')!==(x1[f]||'')){cur[f]=x1[f];if(f==='col')S.set.colors[cur.k]=x1[f]}})}
+      const have=new Set(allIds().filter(id=>chSubjKey(id)===cur.k).map(id=>low(chTitle(id))));
+      const had=new Set(x0?chOfT(T0,x0.k).map(c=>low(c.t)):[]);
+      for(const c of chOfT(T1,x1.k)){if(have.has(low(c.t))||had.has(low(c.t)))continue;
+        const id='C'+uid();const ch={id,s:SK2G[cur.k]||cur.k,n:0,t:c.t,o:'',th:'',res:[],custom:1,ord:9999+S.custom.length};S.custom.push(ch);CHS[id]=ch;cst(id).s=cur.k;const d=T1.cs&&T1.cs[c.id]&&T1.cs[c.id].d;if(d)cst(id).d=d;have.add(low(c.t));log.push('chapitre')}}
+    if(delOk)for(const n of removed){const x=inS(n);if(!x)continue;for(const id of allIds().filter(id=>chSubjKey(id)===x.k)){const i=S.custom.findIndex(c=>c.id===id);if(i>=0)S.custom.splice(i,1);delete CHS[id];delete S.cs[id]}S.subjects=S.subjects.filter(y=>y!==x);log.push('suppression')}
+    syncSubjects();
+    /* objectif principal renommé, nouveaux objectifs, nouvelles routines */
+    const g0=(T0.goals||[])[0],g1=(T1.goals||[])[0];
+    if(g0&&g1&&low(g0.name)!==low(g1.name)){const g=S.goals.find(x=>low(x.name)===low(g0.name));if(g){g.name=g1.name;g.cat=g1.cat||g.cat;log.push('objectif')}}
+    const gNames=new Set((T0.goals||[]).map(x=>low(x.name)));
+    for(const g of (T1.goals||[]).slice(1))if(!gNames.has(low(g.name))&&!S.goals.some(x=>low(x.name)===low(g.name))){S.goals.push(Object.assign(clone(g),{id:'g'+uid()}));log.push('objectif')}
+    const rNames=new Set((T0.routines||[]).map(x=>low(x.name)));
+    for(const r of (T1.routines||[]))if(!rNames.has(low(r.name))&&!S.routines.some(x=>low(x.name)===low(r.name))){S.routines.push(Object.assign(clone(r),{id:uid(),log:{}}));log.push('routine')}
+  },'Réponses modifiées');
+  window.setProfile(newP);applyTheme();render();
+  toast(log.length?'Changements appliqués, rien n’a été effacé'+(delOk?' (sauf les matières retirées)':''):'Aucun changement à appliquer')};
 })();

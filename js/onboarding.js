@@ -9,7 +9,7 @@ const TYPES=[['calc','Calcul et sciences (formules)'],['lang','Langue'],['memo',
 const SIT=['Collège ou lycée','Classe prépa','Université','École (ingénieur, commerce, autre)','Apprentissage ou alternance','En activité, je me forme','Autre'];
 const SITK={'Collège ou lycée':'lycee','Classe prépa':'prepa','Université':'univ','École (ingénieur, commerce, autre)':'ecole','Apprentissage ou alternance':'alt','En activité, je me forme':'actif','Autre':'autre'};
 const THEMES=[['1','Profil et âge','Qui est la personne, et quelles parties de l’appli on lui montre.'],['2','Études','Niveau, filière, matières et programme.'],['3','Objectifs et examens','Pour quoi tu travailles, et pour quelle date.'],['4','Emploi du temps','Quand tu peux travailler, et ce qui est déjà occupé.'],['5','Méthode et routines','Comment tu révises, et les routines à créer.'],['6','Perso','Seulement si tu as choisi la zone Perso.'],['7','Pro','Seulement si tu as choisi la zone Pro.'],['8','Apparence','Thème, couleurs, animations et accessibilité.'],['10','Sauvegarde et fin','Pour ne pas perdre tes données.']];
-let A={},P={subjects:[],mode:'S'},step=-1,root;
+let A={},P={subjects:[],mode:'S'},step=-1,root,EDIT=false;
 const ageK=()=>A['1.2'];
 const minor=()=>ageK()==='Moins de 15 ans'||ageK()==='15 à 17 ans';
 const under15=()=>ageK()==='Moins de 15 ans';
@@ -301,7 +301,7 @@ function finalizeSubjects(){
   if(m==='Coller ma liste de chapitres'){const pp=parsePasted(P.pasted);
     for(const s of P.subjects){const key=Object.keys(pp).find(k=>k.toLowerCase()===s.name.toLowerCase());s.chapters=key?pp[key]:[]}
     for(const k of Object.keys(pp))if(!P.subjects.some(s=>s.name.toLowerCase()===k.toLowerCase()))P.subjects.push({name:k,type:'autre',chapters:pp[k]})}
-  else if(m!=='Utiliser le programme type de ma filière')P.subjects.forEach(s=>s.chapters=[]);
+  else if(m!=='Utiliser le programme type de ma filière'&&!EDIT)P.subjects.forEach(s=>s.chapters=[]);
   if(P.mode==='S'||!A['2.4'])P.subjects.forEach(s=>{s.type=s.type||'autre'})}
 
 /* ---------- écrans ---------- */
@@ -358,7 +358,7 @@ function welcome(){
        window.driveEnabled&&driveEnabled()?$h('button',{class:'btn',onclick:restoreDrive},'Restaurer depuis Google Drive'):null),$h('div',{class:'mu',id:'obrmsg'})),
    $h('p',{class:'mu',style:'margin-top:14px'},'Tout est modifiable ensuite dans Paramètres, et tu peux refaire le questionnaire quand tu veux. ',$h('a',{href:'confidentialite.html',target:'_blank'},'Confidentialité')))}
 async function restoreFile(e){const f=e.target.files[0];if(!f)return;const m=document.getElementById('obrmsg');
-  try{const o=JSON.parse(await f.text());const st=await window.restoreBackup(o);if(o.profile)window.setProfile(o.profile);localStorage.setItem('espace_v1',JSON.stringify(st));location.reload()}
+  try{const o=JSON.parse(await f.text());const st=await window.restoreBackup(o);localStorage.setItem('espace_v1',JSON.stringify(st));location.reload()}
   catch(x){m.textContent='Fichier invalide : '+(x.message||'')}}
 async function restoreDrive(){const m=document.getElementById('obrmsg');m.textContent='Connexion à Google…';
   try{await driveSignIn(true);const mm=driveMeta();mm.linked=true;localStorage.setItem('espace_drive',JSON.stringify(mm));const o=await drivePull();if(!o){m.textContent='Aucune sauvegarde trouvée dans ce compte Google.';return}driveRestoreApply(o)}
@@ -369,8 +369,8 @@ function page(){
   const th=S[step],qs=visibleQs(th[0]);
   const bar=$h('div',{class:'bar'},$h('i',{style:'width:'+Math.round((step+1)/(S.length+1)*100)+'%'}));
   const nav=$h('div',{class:'nav'},
-    $h('button',{class:'btn',onclick:()=>step===0?welcome():next(step-1)},'‹ Retour'),
-    $h('button',{class:'btn',onclick:()=>{next(step+1)}},'Passer cette étape'),
+    $h('button',{class:'btn',onclick:()=>EDIT?editMenu():step===0?welcome():next(step-1)},EDIT?'‹ Sections':'‹ Retour'),
+    EDIT?$h('button',{class:'btn',onclick:()=>{step=steps().length;save();recap()}},'Terminer'):$h('button',{class:'btn',onclick:()=>{next(step+1)}},'Passer cette étape'),
     $h('button',{class:'btn pri',onclick:()=>{if(th[0]==='1'&&!A['1.2']){alert('Choisis ta tranche d’âge pour continuer (elle décide si l’IA est proposée).');return}next(step+1)}},'Continuer ›'));
   const content=$h('div');
   const draw=()=>{content.replaceChildren(...visibleQs(th[0]).map(renderQ))};draw();
@@ -381,15 +381,22 @@ function recap(){
   finalizeSubjects();
   const nCh=P.subjects.reduce((a,s)=>a+(s.chapters||[]).length,0);
   const li=(a,b)=>b?$h('li',{},$h('b',{},a+' : '),b):null;
-  shell($h('div',{class:'bar'},$h('i',{style:'width:92%'})),$h('h2',{},'Voici ce qu’on a préparé pour toi'),
+  shell($h('div',{class:'bar'},$h('i',{style:'width:92%'})),$h('h2',{},EDIT?'Tes réponses modifiées':'Voici ce qu’on a préparé pour toi'),
    $h('div',{class:'q'},$h('ul',{},
      li('Prénom',A['1.1']),li('Matières',P.subjects.map(s=>s.name).join(', ')||'aucune pour l’instant'),li('Chapitres',nCh?nCh+' chapitres répartis dans le planning':'à ajouter toi-même'),
      li('Objectif',A['3.1']),li('Échéance',(A['3.2']&&A['3.2'].name)?A['3.2'].name+(A['3.2'].date?' le '+A['3.2'].date:' (date à vérifier)'):''),
      li('Parties',(A['1.4']||[]).join(', ')),li('Thème',A['8.1']||'Sombre'),
      li('Rappel de sauvegarde',A['10.1']||''))),
-   $h('p',{class:'mu'},'Tout est modifiable dans Paramètres. Le planning est une première proposition : tu peux déplacer chaque chapitre.'),
-   $h('div',{class:'nav'},$h('button',{class:'btn',onclick:()=>next(steps().length-1)},'‹ Retour'),
-     $h('button',{class:'btn pri',onclick:create},'Créer mon espace')))}
+   $h('p',{class:'mu'},EDIT?'Rien n’est effacé : tes matières, chapitres, tâches, flashcards et fichiers sont gardés. Seuls les changements de tes réponses sont appliqués (nouvelles matières, nouveaux chapitres, objectif, rythme, apparence…).':'Tout est modifiable dans Paramètres. Le planning est une première proposition : tu peux déplacer chaque chapitre.'),
+   $h('div',{class:'nav'},$h('button',{class:'btn',onclick:()=>EDIT?editMenu():next(steps().length-1)},EDIT?'‹ Sections':'‹ Retour'),
+     EDIT?$h('button',{class:'btn',onclick:()=>{root.remove();sessionStorage.removeItem('ob_draft')}},'Annuler'):null,
+     $h('button',{class:'btn pri',onclick:EDIT?applyEdit:create},EDIT?'Enregistrer les changements':'Créer mon espace')))}
+function editMenu(){const S_=steps();
+  shell($h('h1',{},'Modifier mes réponses'),$h('p',{},'Tes réponses sont déjà remplies. Choisis une section à revoir, ou repasse tout. Rien n’est effacé : seuls les changements sont appliqués.'),
+   $h('div',{class:'q'},...S_.map((t,i)=>$h('div',{class:'row',style:'justify-content:space-between;align-items:center;padding:8px 0;border-top:.5px solid var(--ln)'},$h('span',{},$h('b',{},t[1]),$h('br'),$h('span',{class:'mu'},t[2]||'')),$h('button',{class:'btn',onclick:()=>next(i)},'Modifier')))),
+   $h('div',{class:'nav'},$h('button',{class:'btn',onclick:()=>{root.remove();sessionStorage.removeItem('ob_draft')}},'Annuler'),$h('button',{class:'btn',onclick:()=>next(0)},'Tout revoir'),$h('button',{class:'btn pri',onclick:()=>{step=S_.length;save();recap()}},'Voir le résumé')))}
+function applyEdit(){const old=window.getProfile()||{};const np=Object.assign({},old,P,{A});np.concours=A['1.7']==='Oui';
+  sessionStorage.removeItem('ob_draft');root.remove();window.__applyProfileEdit&&window.__applyProfileEdit(old,np)}
 function create(){
   P.A=A;P.created=Date.now();P.concours=A['1.7']==='Oui';
   if(!A['1.2'])A['1.2']='18 à 24 ans';
@@ -481,4 +488,10 @@ window.startOnboarding=function(){
   try{const d=JSON.parse(sessionStorage.getItem('ob_draft')||'null');if(d){A=d.A||{};P=d.P||P}}catch(e){}
   intro()};
 window.PARSE_PASTED=parsePasted;
+window.startOnboardingEdit=function(prefill){
+  if(!document.getElementById('obcss')){const st=document.createElement('style');st.id='obcss';st.textContent=CSS;document.head.append(st)}
+  root=$h('div',{id:'ob'});document.body.append(root);EDIT=true;
+  const pr=JSON.parse(JSON.stringify(window.getProfile()||{}));A=pr.A||{};P=Object.assign({subjects:[],mode:'C'},pr);P.mode='C';delete P.A;
+  if(prefill&&prefill.subjects)P.subjects=prefill.subjects;
+  editMenu()};
 })();
