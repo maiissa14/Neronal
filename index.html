@@ -39,7 +39,7 @@
 .ytp{width:56px;height:56px;border-radius:50%;background:#e5484d;color:#fff;display:grid;place-items:center;font-size:20px;padding-left:3px}
 .fl{display:flex;flex-direction:column;gap:4px;padding:14px;min-height:90px;color:var(--fg);text-decoration:none;overflow-wrap:anywhere}
 </style></head><body>
-<script>window.APP_V='20261216004509';(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.APP_V&&!sessionStorage.getItem('app_reload_'+j.v)){sessionStorage.setItem('app_reload_'+j.v,'1');location.replace(location.pathname+'?v='+j.v)}}).catch(function(){})}catch(e){}})()</script><title>Mon espace de révisions</title>
+<script>window.APP_V='20261216005246';(function(){try{fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.APP_V&&!sessionStorage.getItem('app_reload_'+j.v)){sessionStorage.setItem('app_reload_'+j.v,'1');location.replace(location.pathname+'?v='+j.v)}}).catch(function(){})}catch(e){}})()</script><title>Mon espace de révisions</title>
 <meta name="description" content="Application gratuite d'organisation des révisions : calendrier, planning, flashcards, objectifs, routines. Les données restent dans ton navigateur, sans compte.">
 <style>
 /* Cahier de révisions: neutral surfaces, one accent (user setting), colour reserved for subjects */
@@ -218,13 +218,13 @@ h1,h2{letter-spacing:-.022em;font-weight:700}
 @media(max-width:640px){.side{margin:6px;height:auto;border-radius:24px}}
 @media(prefers-reduced-transparency:reduce){.side,.card,.modal,.pj,.cont,.stat,.tabs{background:var(--bg2)!important}}
 </style>
-<script src="js/shim.js?v=20261216004509"></script>
-<script src="js/programmes.js?v=20261216004509"></script>
-<script src="js/domaines.js?v=20261216004509"></script>
-<script src="js/generate.js?v=20261216004509"></script>
-<script src="js/onboarding.js?v=20261216004509"></script>
-<script src="js/config.js?v=20261216004509"></script>
-<script src="js/gdrive.js?v=20261216004509"></script>
+<script src="js/shim.js?v=20261216005246"></script>
+<script src="js/programmes.js?v=20261216005246"></script>
+<script src="js/domaines.js?v=20261216005246"></script>
+<script src="js/generate.js?v=20261216005246"></script>
+<script src="js/onboarding.js?v=20261216005246"></script>
+<script src="js/config.js?v=20261216005246"></script>
+<script src="js/gdrive.js?v=20261216005246"></script>
 <script>
 'use strict';
 /* ===== Utils ===== */
@@ -1355,7 +1355,8 @@ document.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-drag
  const end=ev=>{g.remove();removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);if(ev.type!=='pointerup')return;const z=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('[data-day]');if(z)dropItem(id,z.dataset.day)};
  addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end);move(e)});
 const NAVG=[['etu','Études','book',[['etu','Vue d’ensemble'],['study','Planning'],['js','Mes J'],['anki','Flashcards'],['tasks','Projets scolaires'],['goals',(window.goalsLabel?goalsLabel():'Objectifs')],['stats','Suivi et statistiques']]],
- ['perso','Perso','leaf',[['perso','Vue d’ensemble'],['rout','Routines et habitudes']]],
+ ['perso','Perso','leaf',[['perso','Vue d’ensemble']]],
+ ['rout','Routines et habitudes','loop',[['rout','Vue d’ensemble'],['sleep','Sommeil'],['routs','Mes routines']]],
  ['pro','Pro','bag',[['pro','Vue d’ensemble'],['stage','Stages']]]];
 const navOpen=new Set();
 function navHTML(){const b=(v,l,i,c)=>`<button class="nav ${c||''} ${view===v?'on':''}" data-a="go" data-v="${v}" title="${l}">${ic(i)}<span>${l}</span></button>`;
@@ -1835,8 +1836,21 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 let C={bg:'#1c1c1e',ink:'#e5e5ea',ac:'#8e8e93'},cv=null,x=null,W=0,H=0,raf=0,last=0;
 const B=[[-.54,.15,.13,.9],[-.33,.17,.24,1.3],[-.08,.12,.18,.7],[.15,.19,.24,1.1],[.38,.13,.15,.8],[.57,.16,.12,1.2]];
 const G=[[.8,.16,.5,.42,.7],[.12,.88,.42,.26,.5],[.5,.5,.22,.1,.9]];
-function size(){const r=Math.min(1,700/Math.max(innerWidth,innerHeight));W=Math.max(320,Math.round(innerWidth*r));H=Math.max(240,Math.round(innerHeight*r));if(cv){cv.width=W;cv.height=H}}
-function draw(t){if(!x)return;const s=t/1000,D=Math.hypot(W,H);
+let gl=null,GP=null,GU={};
+function initGL(c){try{const g=c.getContext('webgl',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false,powerPreference:'low-power'});if(!g)return false;
+ const mk=(t,src)=>{const sh=g.createShader(t);g.shaderSource(sh,src);g.compileShader(sh);if(!g.getShaderParameter(sh,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(sh));return sh};
+ const vs=mk(g.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}');
+ const fs=mk(g.FRAGMENT_SHADER,'precision highp float;uniform vec2 R;uniform vec3 bg,ink,ac;uniform float ang,dith;uniform vec3 bd[6];uniform vec4 rd[3];float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);vec3 c=bg;vec2 d=f-R*.5;float ca=cos(ang),sa=sin(ang);vec2 l=vec2(ca*d.x+sa*d.y,-sa*d.x+ca*d.y);for(int i=0;i<6;i++){float cc=bd[i].x,hw=bd[i].y,al=bd[i].z;float u=(l.x-(cc-hw))/(2.*hw);if(u>0.&&u<1.){float a=al*(1.-abs(2.*u-1.));c=c*(1.-a)+ink*a;}}for(int i=0;i<3;i++){float dd=length(f-rd[i].xy);if(dd<rd[i].z){float a=rd[i].w*(1.-dd/rd[i].z);c=c*(1.-a)+ac*a;}}float n=h(gl_FragCoord.xy)+h(gl_FragCoord.xy+vec2(17.3,5.1))-1.;c+=n*dith/255.;gl_FragColor=vec4(c,1.);}');
+ const p=g.createProgram();g.attachShader(p,vs);g.attachShader(p,fs);g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw new Error('link');
+ g.useProgram(p);const buf=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,buf);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),g.STATIC_DRAW);const loc=g.getAttribLocation(p,'p');g.enableVertexAttribArray(loc);g.vertexAttribPointer(loc,2,g.FLOAT,false,0,0);
+ ['R','bg','ink','ac','ang','dith','bd','rd'].forEach(n=>GU[n]=g.getUniformLocation(p,n));gl=g;GP=p;return true}catch(e){gl=null;return false}}
+function size(){if(gl){const dpr=Math.min(window.devicePixelRatio||1,2);W=Math.max(320,Math.min(2400,Math.round(innerWidth*dpr)));H=Math.max(240,Math.min(2400,Math.round(innerHeight*dpr)))}else{const r=Math.min(1,700/Math.max(innerWidth,innerHeight));W=Math.max(320,Math.round(innerWidth*r));H=Math.max(240,Math.round(innerHeight*r))}if(cv){cv.width=W;cv.height=H}}
+function drawGL(t){const s=t/1000,D=Math.hypot(W,H),rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);gl.viewport(0,0,W,H);
+ const bd=[];B.forEach(([o,w,a,sp],i)=>{const c=(o+.09*Math.sin(s*.32*sp+i*1.7))*D,hw=w*D*(1+.25*Math.sin(s*.27*sp+i)),al=a*(.75+.25*Math.sin(s*.4+i*2.1));bd.push(c,hw,al)});
+ const rd=[];for(const[cx,cy,r,a,sp]of G){rd.push((cx+.12*Math.sin(s*.2*sp+cx*9))*W,(cy+.12*Math.cos(s*.23*sp+cy*7))*H,r*W,a)}
+ let dt=1;try{if(typeof S!=='undefined'&&S&&S.set&&S.set.fxDither===false)dt=0}catch(e){}
+ gl.uniform2f(GU.R,W,H);gl.uniform3fv(GU.bg,rgb(C.bg));gl.uniform3fv(GU.ink,rgb(C.ink));gl.uniform3fv(GU.ac,rgb(C.ac));gl.uniform1f(GU.ang,-.45+.08*Math.sin(s*.15));gl.uniform1f(GU.dith,dt);gl.uniform3fv(GU.bd,new Float32Array(bd));gl.uniform4fv(GU.rd,new Float32Array(rd));gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+function draw(t){if(gl)return drawGL(t);if(!x)return;const s=t/1000,D=Math.hypot(W,H);
  x.globalCompositeOperation='source-over';x.fillStyle=C.bg;x.fillRect(0,0,W,H);
  x.save();x.translate(W/2,H/2);x.rotate(-.45+.08*Math.sin(s*.15));
  B.forEach(([o,w,a,sp],i)=>{const c=(o+.09*Math.sin(s*.32*sp+i*1.7))*D,hw=w*D*(1+.25*Math.sin(s*.27*sp+i)),al=a*(.75+.25*Math.sin(s*.4+i*2.1));const g=x.createLinearGradient(c-hw,0,c+hw,0);g.addColorStop(0,rgba(C.ink,0));g.addColorStop(.5,rgba(C.ink,al));g.addColorStop(1,rgba(C.ink,0));x.fillStyle=g;x.fillRect(c-hw,-D,2*hw,2*D)});
@@ -1846,8 +1860,8 @@ const anim=()=>{try{return!(typeof S!=='undefined'&&S&&S.set&&S.set.fxAnim===fal
 function loop(t){raf=0;if(document.hidden||!anim())return;if(t-last>=40){last=t;draw(t)}raf=requestAnimationFrame(loop)}
 function start(){if(!raf)raf=requestAnimationFrame(loop)}
 function mount(){let g=document.getElementById('fxground');if(!g){g=document.createElement('div');g.id='fxground';g.setAttribute('aria-hidden','true');document.body.prepend(g)}
- if(!cv){cv=document.createElement('canvas');cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block';try{x=cv.getContext('2d',{alpha:false})}catch(e){x=null}
-  if(!x){g.style.background=C.bg;return}g.style.background=C.bg;g.style.opacity='1';g.append(cv);size();addEventListener('resize',()=>{size();draw(performance.now())})}}
+ if(!cv){cv=document.createElement('canvas');cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block';try{if(!initGL(cv)){cv=document.createElement('canvas');cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block';x=cv.getContext('2d',{alpha:false})}}catch(e){x=null}
+  if(!x&&!gl){g.style.background=C.bg;return}g.style.background=C.bg;g.style.opacity='1';g.append(cv);size();addEventListener('resize',()=>{size();draw(performance.now())})}}
 window.fxApply=()=>{let f={};try{f=(typeof S!=='undefined'&&S&&S.set&&S.set.fx)||{}}catch(e){}
  const _dk=(document.documentElement.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))==='dark';C={bg:ok(f.bg)?f.bg:(_dk?'#1c1c1e':'#ececf0'),ink:ok(f.ink)?f.ink:(_dk?'#e5e5ea':'#2c2c30'),ac:ok(f.ac)?f.ac:'#8e8e93'};mount();const g=document.getElementById('fxground');if(g)g.style.backgroundColor=C.bg;draw(performance.now());start()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){draw(performance.now());start()}});
@@ -1855,5 +1869,5 @@ reduce.addEventListener?.('change',()=>{draw(performance.now());start()});
 fxApply();let n=0;const w=setInterval(()=>{n++;try{if(typeof S!=='undefined'&&S){clearInterval(w);fxApply()}}catch(e){}if(n>40)clearInterval(w)},250)}
 </script>
 
-<script src="lib/three.min.js"></script><script src="js/brain.js?v=20261216004509"></script><script src="js/avis.js?v=20261216004509"></script><script src="js/tour.js?v=20261216004509"></script><script src="js/glue.js?v=20261216004509"></script>
+<script src="lib/three.min.js"></script><script src="js/brain.js?v=20261216005246"></script><script src="js/avis.js?v=20261216005246"></script><script src="js/tour.js?v=20261216005246"></script><script src="js/glue.js?v=20261216005246"></script>
 </body></html>
