@@ -26,7 +26,10 @@ window.SCHEDULE=function(S,A,spread){
   const order=[];let more=true;
   for(let r=0;more;r++){more=false;for(const L of bySub)if(L[r]){order.push(L[r].id);more=true}}
   let end=S.set.endDate;if(!end||end<=today)end=addD(today,150);
-  const days=[];for(let d=addD(today,1);d<=end&&days.length<800;d=addD(d,1))if(!isOff(d))days.push(d);
+  /* « surtout avant un examen » : les chapitres ne sont placés que sur la période qui précède l'examen ; sans date d'examen, ils restent à planifier */
+  let start=addD(today,1);
+  if(S.set.chapRhythm==='examen'){if(!spread)return;const s0=addD(end,-(S.set.examLead||14));if(s0>start)start=s0}
+  const days=[];for(let d=start;d<=end&&days.length<800;d=addD(d,1))if(!isOff(d))days.push(d);
   if(!order.length||!days.length)return;
   const cap=days.map(d=>{const w=dow(d)===0||dow(d)===6;return Math.max(1,Math.round((w?hWe:hWd)*60/chapMin))});
   const total=cap.reduce((a,b)=>a+b,0),scale=Math.max(1,Math.ceil(order.length/Math.max(total,1)));
@@ -78,11 +81,15 @@ window.PERSONALIZE=function(S,profile){
    const days=(A['2.10']==='Jamais'?[]:(PRE[exoN]||[])).filter(d=>!restSel.includes(d));
    const per=A['2.10f']||{};S.subjects.forEach((x,i)=>{const n=per[x.name]!=null?+per[x.name]:null;const d=n==null||A['2.10']==='Jamais'?days:(PRE[n]||[]).filter(z=>!restSel.includes(z));x.exo=d.length>0;x.exoDays=d.slice()});
    S.set.rest=restSel;const fcm=String(A['2.10d']||'').match(/(\d+)(.*semaine)?/);S.set.rhythm={fc:fcm?(fcm[2]?Math.max(1,Math.round(+fcm[1]/7)):+fcm[1]):0,exoN:2,fresh:1};
-   const cp={'1 par jour':1,'2 par jour':2,'3 par jour':3,'4 par jour':4}[A['2.10c']];if(cp)S.set.perDay=cp;
-   const cw=String(A['2.10c']||'').match(/^(\d+) par semaine/);if(cw){S.set.perWeek=+cw[1];S.set.perDay=Math.max(1,Math.round(+cw[1]/Math.max(1,7-restSel.length)))}}
+   S.set.chapRhythm={'Quelques jours par semaine':'semaine','Surtout avant un examen':'examen'}[A['2.10r']]||'jour';
+   S.set.examLead={'1 semaine avant':7,'2 semaines avant':14,'3 semaines avant':21,'1 mois avant':30,'2 mois avant':60}[A['2.10cx']]||14;
+   const cp={'1 par jour':1,'2 par jour':2,'3 par jour':3,'4 par jour':4}[A['2.10c']];if(cp&&S.set.chapRhythm!=='semaine')S.set.perDay=cp;
+   /* anciennes réponses : « 5 par semaine » dans 2.10c */
+   const cw=String((S.set.chapRhythm==='semaine'?A['2.10cw']:'')||A['2.10c']||'').match(/^(\d+) par semaine/);if(cw){if(!A['2.10r'])S.set.chapRhythm='semaine';S.set.perWeek=+cw[1];S.set.perDay=Math.max(1,Math.round(+cw[1]/Math.max(1,7-restSel.length)))}}
   const wake=(A['4.3']||{}).wake,sleep=(A['4.3']||{}).sleep;
   S.set.startHour=wake?Math.max(0,Math.min(12,+wake.split(':')[0])):({'Le matin':7,'L’après-midi':9,'Le soir':9}[A['4.2']]||7);
-  S.set.theme={'Sombre':'dark','Clair':'light','Suivre l’appareil':'auto'}[A['8.1']]||'dark';S.set.themeAuto=!!A['8.1auto'];S.set.fiches=A['2.10g']==='Oui';
+  S.set.theme={'Sombre':'dark','Clair':'light','Suivre l’appareil':'auto'}[A['8.1']]||'dark';S.set.themeAuto=!!A['8.1auto'];{const fw={'Oui':'veille','La veille du cours':'veille','Le soir même du cours':'soir','Le lendemain du cours':'lendemain','Un rappel chaque soir':'jour'}[A['2.10g']];S.set.fiches=!!fw;S.set.fichesWhen=fw||'veille';
+   const ft=(Array.isArray(A['2.10h'])?A['2.10h']:[]).map(x=>({'Faire mes flashcards':'fc','Générer mes fiches avec l’IA':'ia','Écrire mes fiches moi-même':'ecrire'})[x]).filter(Boolean);S.set.fichesTodo=ft.length?ft:['ecrire']}
   const acc=A['8.1b']||'blanc';S.set.accent=hexOk(acc)?acc:(ACCENTS[acc]||'#f5f5f7');S.set.acv2=1;const bgc=A['8.1c']||(S.set.theme==='dark'?'Noir':'');S.set.bg=hexOk(bgc)?bgc:(BGS[bgc]?bgc:'');
   {const f=A['8.1fx'];if(f&&typeof f==='object'){const u=Object.assign({},S.set.fxu||{bg:'#000000',ink:'#111111',ac:'#222222'});['bg','ink','ac'].forEach(k=>{if(hexOk(f[k]))u[k]=f[k]});S.set.fxu=u;S.set.fx=Object.assign({},u)}}
   if(bgc==='Noir'&&!S.set.fxu){S.set.fxu={bg:'#000000',ink:'#111111',ac:'#222222'};S.set.fx=Object.assign({},S.set.fxu)}
@@ -128,7 +135,11 @@ window.PERSONALIZE=function(S,profile){
   S.events=[];
   const nextDate=wd=>{let d=today;for(let i=0;i<8&&dow(d)!==wd;i++)d=addD(d,1);return d};
   const addWeekly=(t,wdIdx,start,end,cat)=>S.events.push({id:uid(),t,type:'event',date:nextDate(wdIdx),start:start||'',end:end||'',cat:cat||'Études',notes:'',rec:{f:'weekly',every:1,end:'',days:[wdIdx]}});
-  for(const c of(A['4.4']||[]))if(c.title&&c.day!=null&&c.day!=='')addWeekly(c.title,+c.day,c.start,c.end,'Études');
+  const EV={'Une semaine sur deux':2,'Une semaine sur trois':3,'Une semaine sur quatre':4};
+  for(const c of(A['4.4']||[]))if(c.title&&c.day!=null&&c.day!==''){
+    let d=c.from&&/^\d{4}-\d\d-\d\d$/.test(c.from)?c.from:today;for(let i=0;i<8&&dow(d)!==+c.day;i++)d=addD(d,1);
+    const sj=c.subj?S.subjects.find(x=>x.name===c.subj):null;
+    S.events.push({id:uid(),t:c.title,type:'event',date:d,start:c.start||'',end:c.end||'',cat:'Études',notes:'',sk:sj?sj.k:'',sjn:c.subj||'',rec:{f:'weekly',every:EV[c.every]||1,end:c.to||'',days:[+c.day]}})}
   for(const c of(A['6.2']||[]))if(c.title&&c.day!=null&&c.day!=='')addWeekly(c.title,+c.day,c.start,c.end,'Vie personnelle');
   for(const b of blocked)S.events.push({id:uid(),t:b.label||'Pas de travail',type:'pause',date:b.from,start:'',end:'',cat:'Vie personnelle',notes:'',rec:null});
   /* tâches : documents, objectifs perso */

@@ -39,7 +39,7 @@
 .ytp{width:56px;height:56px;border-radius:50%;background:#e5484d;color:#fff;display:grid;place-items:center;font-size:20px;padding-left:3px}
 .fl{display:flex;flex-direction:column;gap:4px;padding:14px;min-height:90px;color:var(--fg);text-decoration:none;overflow-wrap:anywhere}
 </style></head><body>
-<script>window.APP_V='20261216125232';(function(){function chk1(){try{fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.APP_V&&!sessionStorage.getItem('app_reload_'+j.v)){sessionStorage.setItem('app_reload_'+j.v,'1');location.replace(location.pathname+'?v='+j.v)}}).catch(function(){})}catch(e){}};chk1();addEventListener('pageshow',function(e){if(e.persisted)chk1()});document.addEventListener('visibilitychange',function(){if(!document.hidden)chk1()})})()</script><title>Mon espace de révisions</title><meta name="description" content="Planner : organise tes études, ta vie perso et pro (calendrier, cours, flashcards, objectifs, routines). Gratuit, tes données restent sur ton appareil."><meta property="og:type" content="website"><meta property="og:title" content="Planner, organise tes études, ta vie perso et pro"><meta property="og:description" content="Calendrier, cours, flashcards, objectifs, routines : tout au même endroit, gratuit, et tes données restent sur ton appareil."><meta property="og:url" content="https://maiissa14.github.io/Planner/"><meta property="og:image" content="https://maiissa14.github.io/Planner/apercu/apercu-social.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="copyright" content="© 2026 Maïssa Oufkir. Tous droits réservés.">
+<script>window.APP_V='20261216125323';(function(){function chk1(){try{fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.APP_V&&!sessionStorage.getItem('app_reload_'+j.v)){sessionStorage.setItem('app_reload_'+j.v,'1');location.replace(location.pathname+'?v='+j.v)}}).catch(function(){})}catch(e){}};chk1();addEventListener('pageshow',function(e){if(e.persisted)chk1()});document.addEventListener('visibilitychange',function(){if(!document.hidden)chk1()})})()</script><title>Mon espace de révisions</title><meta name="description" content="Planner : organise tes études, ta vie perso et pro (calendrier, cours, flashcards, objectifs, routines). Gratuit, tes données restent sur ton appareil."><meta property="og:type" content="website"><meta property="og:title" content="Planner, organise tes études, ta vie perso et pro"><meta property="og:description" content="Calendrier, cours, flashcards, objectifs, routines : tout au même endroit, gratuit, et tes données restent sur ton appareil."><meta property="og:url" content="https://maiissa14.github.io/Planner/"><meta property="og:image" content="https://maiissa14.github.io/Planner/apercu/apercu-social.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="copyright" content="© 2026 Maïssa Oufkir. Tous droits réservés.">
 <meta name="description" content="Application gratuite d'organisation des révisions : calendrier, planning, flashcards, objectifs, routines. Les données restent dans ton navigateur, sans compte.">
 <style>
 /* Cahier de révisions: neutral surfaces, one accent (user setting), colour reserved for subjects */
@@ -218,14 +218,14 @@ h1,h2{letter-spacing:-.022em;font-weight:700}
 @media(max-width:640px){.side{margin:6px;height:auto;border-radius:24px}}
 @media(prefers-reduced-transparency:reduce){.side,.card,.modal,.pj,.cont,.stat,.tabs{background:var(--bg2)!important}}
 </style>
-<script src="js/icones.js?v=20261216125232"></script>
-<script src="js/shim.js?v=20261216125232"></script>
-<script src="js/programmes.js?v=20261216125232"></script>
-<script src="js/domaines.js?v=20261216125232"></script>
-<script src="js/generate.js?v=20261216125232"></script>
-<script src="js/onboarding.js?v=20261216125232"></script>
-<script src="js/config.js?v=20261216125232"></script>
-<script src="js/gdrive.js?v=20261216125232"></script>
+<script src="js/icones.js?v=20261216130208"></script>
+<script src="js/shim.js?v=20261216130208"></script>
+<script src="js/programmes.js?v=20261216130208"></script>
+<script src="js/domaines.js?v=20261216130208"></script>
+<script src="js/generate.js?v=20261216130208"></script>
+<script src="js/onboarding.js?v=20261216130208"></script>
+<script src="js/config.js?v=20261216130208"></script>
+<script src="js/gdrive.js?v=20261216130208"></script>
 <script>
 'use strict';
 /* ===== Utils ===== */
@@ -270,10 +270,10 @@ const CHK=ic('chk');
 
 /* ===== Constants ===== */
 const STAGES=[['c','Cours appris'],['e','Exercices effectués'],['v','Révisions réalisées'],['a','Annales traitées'],['m','Chapitre maîtrisé']];
-const SESS=[['learn','Apprentissage du cours'],['exo','Exercices'],['mem','Mémorisation'],['rev','Révision'],['ann','Annales'],['err','Correction et erreurs']];
+const SESS=[['learn','Découverte (première lecture)'],['class','Cours (emploi du temps)'],['exo','Exercices'],['mem','Mémorisation'],['rev','Révision'],['ann','Annales'],['err','Correction et erreurs']];
 const RST=[['','À faire'],['started','Commencé'],['done','Terminé'],['corrected','Corrigé'],['redo','À refaire']];
 const MODS=[['dash','Tableau de bord','home'],['cal','Calendrier','cal'],['study','Planning','book'],['js','Mes révisions','book'],['conv','Convertisseur','pen'],['anki','Flashcards','book'],['stage','Stages','cal'],['ex','Exercices','pen'],['res','Ressources','book'],['goals',(window.goalsLabel?goalsLabel():'Objectifs'),'flag'],['tasks','Tâches et projets','list'],['rout','Routines et habitudes','loop'],['stats','Suivi et statistiques','chart'],['ai','Assistant','cloud'],['set','Paramètres','gear']];
-const DEFAULT_SET={theme:'dark',accent:'#8e8e93',perDay:3,chapMin:60,dayMax:480,startHour:7,
+const DEFAULT_SET={theme:'dark',accent:'#8e8e93',perDay:3,chapRhythm:'jour',perWeek:5,examLead:14,fichesWhen:'veille',fichesTodo:['ecrire'],chapMin:60,dayMax:480,startHour:7,
  colors:{perso:'#a1a1a8'},
  mods:MODS.map(m=>m[0]),
  prios:['Basse','Normale','Haute','Urgente'],
@@ -440,15 +440,15 @@ function occurs(it,date){
   if(it.skip&&it.skip.includes(date))return false;
   const n=diff(d0,date);const ev=Math.max(1,r.every||1);
   if(r.f==='daily')return n%ev===0;
-  if(r.f==='weekly'){const dw=P(date).getDay();const days=(r.days&&r.days.length)?r.days:[P(d0).getDay()];return days.includes(dw)&&Math.floor(n/7)%ev===0||(days.includes(dw)&&ev===1)}
+  if(r.f==='weekly'){const dw=P(date).getDay();const days=(r.days&&r.days.length)?r.days:[P(d0).getDay()];return days.includes(dw)&&Math.floor((n+((P(d0).getDay()+6)%7))/7)%ev===0}
   if(r.f==='monthly')return P(date).getDate()===P(d0).getDate();
   return false;
 }
 function dayItems(date){
   const o=[];
   for(const id of allIds()){if(planned(id)===date)o.push({k:'ch',id,t:chTitle(id),col:chCol(id),done:isDone(id),all:1})}
-  for(const s of S.sessions)if(s.date===date){const st=tmin(s.start);o.push({k:'ses',id:s.id,t:(s.cid&&CHS[s.cid]?chTitle(s.cid):'Séance'),sub:(SESS.find(x=>x[0]===s.type)||[0,'Séance'])[1],col:s.cid&&CHS[s.cid]?chCol(s.cid):colOf('perso'),st,en:st!=null?st+(s.dur||60):null,all:st==null,done:s.done})}
-  for(const e of S.events)if(occurs(e,date))o.push({k:'ev',id:e.id,t:e.t,col:catCol(e.cat),st:tmin(e.start),en:e.end?tmin(e.end):(tmin(e.start)!=null?tmin(e.start)+60:null),all:!e.start,sub:e.type==='rdv'?'Rendez-vous':e.type==='pause'?'Pause':'Événement'});
+  for(const s of S.sessions)if(s.date===date){const st=tmin(s.start);o.push({k:'ses',id:s.id,t:(({learn:'Découverte',class:'Cours',rev:'Révision',mem:'Flashcards',exo:'Exercices',ann:'Annales',err:'Erreurs'})[s.type]||'Séance')+' · '+(s.cid&&CHS[s.cid]?chTitle(s.cid):(s.note||'')),sub:(SESS.find(x=>x[0]===s.type)||[0,'Séance'])[1],col:s.cid&&CHS[s.cid]?chCol(s.cid):colOf('perso'),st,en:st!=null?st+(s.dur||60):null,all:st==null,done:s.done})}
+  for(const e of S.events)if(occurs(e,date))o.push({k:'ev',id:e.id,t:e.t,col:e.sk&&S.set.colors[e.sk]?S.set.colors[e.sk]:catCol(e.cat),st:tmin(e.start),en:e.end?tmin(e.end):(tmin(e.start)!=null?tmin(e.start)+60:null),all:!e.start,sub:e.type==='rdv'?'Rendez-vous':e.type==='pause'?'Pause':'Événement'});
   for(const t of S.tasks)if(t.date&&occurs(t,date)){const dn=t.rec&&t.rec.f?(t.rd&&t.rd[date]):t.status==='done';o.push({k:'task',id:t.id,t:t.t,col:catCol(t.cat),done:!!dn,st:tmin(t.time),en:tmin(t.time)!=null?tmin(t.time)+(t.est||30):null,all:!t.time,sub:'Tâche'})}
   for(const f of(S.fcLog||[]))if(f.date===date&&CHS[f.cid]){const st=tmin(f.start);o.push({k:'fc',id:f.cid,t:'Flashcards · '+chTitle(f.cid),sub:'Flashcards',col:chCol(f.cid),st,en:st+Math.max(15,f.dur||0),done:false})}
   for(const d of S.deadlines)if(d.date===date)o.push({k:'dl',id:d.id,t:d.t,col:'#e5484d',all:1,sub:'Échéance',st:tmin(d.time),en:d.end?tmin(d.end):null,done:d.done||date<TODAY(),rel:d.rel,ol:1});
@@ -466,6 +466,10 @@ function dayItems(date){
 const catCol=c=>(S.set.cats.find(x=>x[0]===c)||[0,'#a1a1a8'])[1];
 function routineOn(r,date){
   if(r.start&&date<r.start)return false;
+  const ev=Math.max(1,r.every||1);
+  if(ev>1){const a=r.start||date;const n=diff(a,date);
+    if(r.freq==='weekly'){const wk=Math.floor((n+((P(a).getDay()+6)%7))/7);if(wk%ev!==0)return false}
+    else if(n%ev!==0)return false}
   if(r.freq==='weekly')return(r.days||[]).includes(P(date).getDay());
   return true;
 }
@@ -581,7 +585,7 @@ function accToday(items,t){items=items.filter(i=>i.k!=='fc'&&i.k!=='slot');if(!S
  const sh=n=>'color-mix(in srgb,var(--ac) '+n+'%,var(--bg))',li2=(c)=>x=>li(Object.assign({},x,{col:c}));
  const T=[['c','📘','Cours',sh(100),co.length,co.map(li2(sh(100))).join('')],
   ['j','🔁','Révisions J',sh(86),J.length,J.map(jRow).join('')],
-  ...(S.set.fiches?[['l','📝','Fiches à préparer',sh(78),lx.length,lx.map(id=>window.ficheRow?ficheRow(id):'').join('')]]:[]),
+  ...(S.set.fiches?[['l','📝',ficheSoirOn()?'Fiches du soir':'Fiches à préparer',sh(78),lx.length+(ficheSoirOn()?1:0),ficheSoirHtml(t)+lx.map(id=>window.ficheRow?ficheRow(id):'').join('')]]:[]),
   ['e','✏️','Exercices',sh(72),nex,exoCard()],
   ['p','🌿','Tâches perso',sh(60),perso.length,perso.map(li2(sh(60))).join('')],
   ['w','💼','Tâches pro',sh(50),pro.length,pro.map(li2(sh(50))).join('')],
@@ -654,7 +658,7 @@ document.addEventListener('pointerdown',e=>{if(e.button>0)return;const m=e.targe
 function vCal(){
   const c=tab.cal||(tab.cal={mode:'week',date:TODAY()});const t=TODAY();
   const nav=`<div class="row"><button class="btn ico" data-a="calnav" data-v="-1">‹</button><button class="btn" data-a="caltoday">Aujourd’hui</button><button class="btn ico" data-a="calnav" data-v="1">›</button><button class="btn pri" data-a="caladd" data-date="${(c.mode==='day'||c.mode==='week'||c.mode==='month')?c.date:t}">+ Ajouter</button></div>`;
-  const modes=[['day','Jour'],['week','Semaine'],['month','Mois'],['year','Année'],['dl','Échéances']];
+  const modes=[['day','Jour'],['week','Semaine'],['month','Mois'],['year','Année'],['dl','Échéances'],['edt','Emploi du temps']];
   let title='',body='';
   const d=c.date;
   if(c.mode==='day'){title=fmtY(d);body=slotDay(d)}
@@ -675,6 +679,7 @@ function vCal(){
     const y=P(d).getFullYear();title=String(y);
     body=`<div class="grid g3">${Array.from({length:12},(_,m)=>{const f=new Date(y,m,1);const n=new Date(y,m+1,0).getDate();const off=(f.getDay()+6)%7;
      return`<div class="card flat"><b>${MONL[m]}</b><div class="heat ymonth" style="margin-top:8px">${Array.from({length:off},()=>'<span></span>').join('')}${Array.from({length:n},(_,i)=>{const x=iso(new Date(y,m,i+1));const k=dayItems(x).length;const o=Math.min(1,k/5);return`<i data-a="goday" data-date="${x}" title="${fmt(x)} : ${k}" style="cursor:pointer;${k?`background:color-mix(in srgb,var(--ink) ${Math.round(15+o*70)}%,var(--bg3))`:''};${x===t?'outline:2px solid var(--fg)':''}"></i>`}).join('')}</div></div>`}).join('')}</div>`;
+  }else if(c.mode==='edt'&&window.edtView){title='Emploi du temps';body=edtView();
   }else{
     title='Échéances et concours';
     const L=S.deadlines.slice().sort((a,b)=>(a.date||'9999')<(b.date||'9999')?-1:1);
@@ -682,7 +687,7 @@ function vCal(){
   }
   return`<div class="top"><div><h1>Calendrier</h1><div class="sub">${esc(title)}</div></div><div class="row">${nav}</div></div>
   <div class="tabs">${modes.map(m=>`<button class="tab ${c.mode===m[0]?'on':''}" data-a="calmode" data-v="${m[0]}">${m[1]}</button>`).join('')}</div>${body}
-  <div class="tiny" style="margin-top:8px">Glisse un chapitre ou une tâche sur un autre jour pour le déplacer. Pour ajouter des cours ou des tâches, passe par Planning : tout s’affiche ici automatiquement.</div>`}
+  <div class="tiny" style="margin-top:8px">Glisse un chapitre ou une tâche sur un autre jour pour le déplacer. Pour ajouter un cours, une révision ou une tâche, touche une case vide ou « + Ajouter ». Tes cours fixes se règlent dans l’onglet Emploi du temps.</div>`}
 function nowLine(hp){hp=hp||48;const n=new Date();const m=n.getHours()*60+n.getMinutes();const top=(m-S.set.startHour*60)*hp/60;return top>0&&top<hp*16?`<span style="position:absolute;left:0;right:0;top:${top}px;border-top:2px solid var(--bad)"></span>`:''}
 
 /* ===== Études ===== */
@@ -715,7 +720,14 @@ function studyDays(){const t=TODAY(),start=addD(mondayOf(t),wkOff*7),ids=allIds(
   return `<details class="acc card" data-day="${d}" data-acc="${k}" ${o?'open':''} ontoggle="this.open?accOpen.delete('x${k}'):accOpen.add('x${k}')"><summary>${fmt(d)} · ${co.length} cours · ${j.length} J</summary>
   <h3>📘 Cours</h3>${co.map(id=>`<div style="display:flex;gap:6px;align-items:center"><div style="flex:1;min-width:0">${wkChip(id)}</div>${chk(isDone(id),'togc',id)}</div>`).join('')||'<div class="mut">Dépose un chapitre ici.</div>'}
   <h3>🔁 Révisions espacées</h3>${j.map(jRow).join('')||'<div class="mut">Aucune.</div>'}</details>`}).join('')}</div></div>`}
-const latexFor=d=>S.set.fiches?allIds().filter(id=>planned(id)&&!isDone(id)&&(S.fdate?.[id]||addD(planned(id),-1))===d):[];
+/* fiches : la veille du cours, le soir même, le lendemain, ou un rappel chaque soir (avec les cours du jour) */
+const FICHE_OFF={veille:-1,soir:0,lendemain:1,jour:0};
+const ficheWhen=()=>FICHE_OFF[S.set.fichesWhen]!=null?S.set.fichesWhen:'veille';
+const latexFor=d=>{if(!S.set.fiches)return[];const w=ficheWhen(),o=FICHE_OFF[w];
+ return allIds().filter(id=>planned(id)&&(w!=='veille'||!isDone(id))&&(S.fdate?.[id]||addD(planned(id),o))===d)};
+const ficheTitle=()=>({veille:'Fiches à préparer (cours du lendemain)',soir:'Fiches à préparer (cours du jour)',lendemain:'Fiches à préparer (cours de la veille)',jour:'Fiches du soir'})[ficheWhen()];
+const ficheSoirOn=()=>S.set.fiches&&ficheWhen()==='jour';
+const ficheSoirHtml=d=>ficheSoirOn()&&window.ficheSoirRow?ficheSoirRow(d):'';
 function dropItem(k,d){if(k.startsWith('ch:'))k=k.slice(3);if(k.startsWith('t:')){const x=S.tasks.find(q=>q.id===k.slice(2));if(x&&(x.date||'')!==(d||''))mut(()=>{x.date=d||''},'Tâche déplacée');return}const type=k[1]===':'?k[0]:'',v=type?k.slice(2):k;
  if(!type){if(d!==(planned(v)||''))mut(()=>{cst(v).d=d},'Chapitre déplacé');return}
  if(!d)return;mut(()=>{if(type==='j')(S.jmove??={})[v]=d;else if(type==='l')(S.fdate??={})[v]=d;else S.res[v].d=d},'Déplacé')}
@@ -724,14 +736,14 @@ function planExtra(d,J,t){const j=J.filter(x=>x.done===d||!x.done&&(d===t?x.due<
  for(const k of EXS)for(const r of exAll(k))if(exDone(r)&&S.res[r.rid].d===d)ex.push({...r,s:k});
  const sec=(titre,a)=>a.length?`<div style="margin-top:10px"><b>${titre} (${a.length})</b>${a.join('')}</div>`:'';
  return sec('🔁 Révisions J',j.map(x=>x.done?jRow(x):hd('j:'+x.key,jRow(x))))
-  +sec('📝 Fiches à préparer (cours du lendemain)',lx.map(id=>hd('l:'+id,window.ficheRow?ficheRow(id):esc(chTitle(id)))))
+  +sec('📝 '+ficheTitle(),(ficheSoirOn()?[ficheSoirHtml(d)]:[]).concat(lx.map(id=>hd('l:'+id,window.ficheRow?ficheRow(id):esc(chTitle(id))))))
   +exPlan(d)}
 function studyPlan(T){
   const J=allJ(),q=wkQ.toLowerCase();const t=TODAY();const from=T.from;const days=Array.from({length:14},(_,i)=>addD(from,i));
   const unpl=allIds().filter(id=>!planned(id)&&!isDone(id));
   const late=allIds().filter(id=>planned(id)&&planned(id)<t&&!isDone(id));
   return`<div class="card flat" style="margin-bottom:12px"><div class="row"><button class="btn sm" data-a="spl" data-v="distrib">Répartir les non planifiés</button><button class="btn sm" data-a="spl" data-v="reorg">Réorganiser une période</button><button class="btn sm" data-a="spl" data-v="shift">Décaler à partir d’un jour</button><button class="btn sm" data-a="replan">Replanifier les retards</button><button class="btn sm bad" data-a="spl" data-v="clear">Déplanifier une période</button></div>
-  <div class="tiny" style="margin-top:8px">Objectif par défaut : ${S.set.perDay} chapitres par jour (réglable dans Paramètres). Les jours en pause sont ignorés lors des répartitions. Déplacer un chapitre n’en décale aucun autre.</div></div>
+  <div class="tiny" style="margin-top:8px">Objectif par défaut : ${S.set.chapRhythm==='semaine'?(S.set.perWeek||5)+' chapitres par semaine, '+S.set.perDay+' par jour travaillé':S.set.chapRhythm==='examen'?S.set.perDay+' chapitres par jour, à partir de '+(S.set.examLead||14)+' jours avant l’examen':S.set.perDay+' chapitres par jour'} (réglable dans Paramètres). Les jours en pause sont ignorés lors des répartitions. Déplacer un chapitre n’en décale aucun autre.</div></div>
   <div class="row" style="margin-bottom:12px"><button class="btn ico" data-a="splnav" data-v="-14">‹</button><b>${fmt(days[0])} → ${fmt(days[13])}</b><button class="btn ico" data-a="splnav" data-v="14">›</button><button class="btn sm" data-a="splnav" data-v="0">Aujourd’hui</button></div>
   <details class="acc card" data-day="" data-acc="pool" ${accOpen.has('pool')?'open':''}><summary>📚 Tous les chapitres</summary>${ecoForm('')}<select style="padding:8px" onchange="wkSub=this.value;wkQ='';render()">${[...new Set(allIds().map(id=>CHS[id].s))].map(s=>`<option value="${s}" ${s===wkSub?'selected':''}>${s==='pc'?'Physique-chimie':SUBJ[s]||s}</option>`).join('')}</select> <input style="padding:8px" placeholder="Rechercher" value="${esc(wkQ)}" onchange="wkQ=this.value;render()"><div style="max-height:240px;overflow:auto">${allIds().filter(id=>q?(chCode(id)+' '+chTitle(id)).toLowerCase().includes(q):CHS[id].s===wkSub).map(wkChip).join('')}</div></details>
   <div class="pgrid">${days.map(d=>{const ids=allIds().filter(id=>planned(id)===d);const ev=S.deadlines.filter(x=>x.date===d);const ps=isPause(d);
@@ -1064,7 +1076,7 @@ function taskModal(x){
   ${fld('Priorité',sel('prio',S.set.prios.map((p,i)=>[i,p]),x.prio))}${fld('Objectif lié',sel('goal',[['','Aucun']].concat(S.goals.map(g=>[g.id,g.name])),x.goal))}
   ${fld('Date prévue',inp('date',x.date,'date'))}${fld('Heure',inp('time',x.time,'time'))}
   ${fld('Durée estimée (min)',inp('est',x.est,'number','min="0" step="5"'))}${fld('Échéance limite',inp('due',x.due,'date'))}
-  ${fld('Répétition',sel('rf',[['','Aucune'],['daily','Chaque jour'],['weekly','Chaque semaine'],['monthly','Chaque mois']],r.f||''))}${fld('Tous les (n)',inp('rev',r.every||1,'number','min="1"'))}
+  ${fld('Répétition',sel('rf',[['','Aucune'],['daily','Chaque jour'],['weekly','Chaque semaine'],['monthly','Chaque mois']],r.f||''))}${fld('Rythme',sel('rev',[[1,'Chaque fois'],[2,'Une fois sur deux (une semaine sur deux…)'],[3,'Une fois sur trois'],[4,'Une fois sur quatre']],String(r.every||1)))}
   ${fld('Jours (semaine)',`<div class="row">${[1,2,3,4,5,6,0].map(d=>`<label class="sw"><input type="checkbox" name="rd${d}" ${(r.days||[]).includes(d)?'checked':''}>${DOW[d].replace('.','')}</label>`).join('')}</div>`)}${fld('Fin de répétition',inp('rend',r.end||'','date'))}
   ${fld('Rappel : jours avant',inp('remo',rem.o,'number','min="0"'))}${fld('Rappel : heure',inp('remt',rem.t,'time'))}</div>
   <label class="sw" style="margin:8px 0"><input type="checkbox" name="mand" ${x.mand?'checked':''}> Tâche obligatoire</label>
@@ -1091,7 +1103,7 @@ function routChart(){const PAL=[100,80,62,48,90,70,55,40].map(n=>'color-mix(in s
  return `<div class="card" style="margin-bottom:12px"><h2>Suivi des 30 derniers jours</h2><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;color:var(--fg)" role="img" aria-label="Part des étapes faites chaque jour, par routine">${gr}${xl}${lines}</svg><div class="row" style="gap:16px;margin-top:10px;flex-wrap:wrap">${S.routines.map((r,k)=>`<span class="row sm" style="gap:6px"><span class="dot" style="background:${PAL[k%PAL.length]}"></span>${esc(r.name)} · ${rate(r)} % en moyenne</span>`).join('')}</div></div>`}
 function routModal(r){
   const n=!r.id;r=Object.assign({name:'',time:'',freq:'daily',days:[],steps:[],start:TODAY()},r);
-  return`<h2>${n?'Nouvelle routine':'Modifier la routine'}</h2><div class="grid g2">${fld('Nom',inp('name',r.name))}${fld('Heure habituelle',inp('time',r.time,'time'))}${fld('Fréquence',sel('freq',[['daily','Chaque jour'],['weekly','Certains jours']],r.freq))}${fld('À partir du',inp('start',r.start,'date'))}</div>
+  return`<h2>${n?'Nouvelle routine':'Modifier la routine'}</h2><div class="grid g2">${fld('Nom',inp('name',r.name))}${fld('Heure habituelle',inp('time',r.time,'time'))}${fld('Fréquence',sel('freq',[['daily','Chaque jour'],['weekly','Certains jours']],r.freq))}${fld('À partir du',inp('start',r.start,'date'))}${fld('Rythme',sel('rev',[[1,'Chaque fois'],[2,'Une fois sur deux (une semaine sur deux…)'],[3,'Une fois sur trois'],[4,'Une fois sur quatre']],String(r.every||1)))}</div><div class="tiny" style="margin:-4px 0 8px">« Une fois sur deux » compte à partir de la date « À partir du » (ou de cette semaine si elle est vide).</div>
   ${fld('Jours',`<div class="row">${[1,2,3,4,5,6,0].map(d=>`<label class="sw"><input type="checkbox" name="rd${d}" ${(r.days||[]).includes(d)?'checked':''}>${DOW[d].replace('.','')}</label>`).join('')}</div>`)}
   ${fld('Étapes (une par ligne)',`<textarea name="steps">${esc(r.steps.map(s=>s.t).join('\n'))}</textarea>`)}
   <div class="row" style="margin-top:12px"><button class="btn pri" data-a="saverout" data-id="${r.id||''}">Enregistrer</button>${!n?`<button class="btn bad" data-a="delrout" data-id="${r.id}">Supprimer</button>`:''}<button class="btn" data-a="close">Fermer</button></div>`}
@@ -1243,7 +1255,10 @@ function vSet(){
    ${fld('Thème',sel('theme',[['dark','Sombre'],['light','Clair'],['auto','Suivre l’appareil']],s.theme,'data-c="set" data-k="theme"'))}
    <div class="f" style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--fg2)">Couleur d’accent<div class="acs">${[['#8e8e93','Gris'],['#d9822b','Ambre'],['#3b7ddd','Bleu'],['#2e9d6b','Vert'],['#8e5bd8','Violet'],['#d6578f','Rose'],['#7d8590','Graphite']].map(a=>`<button type="button" title="${a[1]}" aria-label="${a[1]}" class="${(s.accent||'').toLowerCase()===a[0]?'on':''}" style="background:${a[0]}" data-a="setac" data-v="${a[0]}"></button>`).join('')}<input type="color" value="${s.accent||'#8e8e93'}" data-c="accc" aria-label="Couleur personnalisée"></div></div>
    <div class="f" style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--fg2)">Couleurs du fond animé (fond, plis, reflet)<div class="row" style="gap:10px;flex-wrap:wrap">${[['bg','Fond','#1c1c1e'],['ink','Plis','#e5e5ea'],['ac','Reflet','#8e8e93']].map(([k,l,v])=>`<label class="row" style="gap:6px">${l}<input type="color" value="${(s.fx||{})[k]||v}" data-c="fxcol" data-k="${k}" aria-label="Fond 3D : ${l}"></label>`).join('')}<button type="button" class="btn sm" data-a="fxreset">Revenir au thème</button></div><label class="row" style="gap:8px;margin-top:6px;font-size:14px;color:var(--fg)"><input type="checkbox" ${s.fxAnim===false?'':'checked'} data-c="fxanim" style="width:20px;height:20px">Animer le fond</label></div>
-   ${fld('Chapitres par jour (objectif)',inp('perDay',s.perDay,'number','min="0" max="9" data-c="set" data-k="perDay"'))}
+   ${fld('Rythme des chapitres',sel('chapRhythm',[['jour','Un peu tous les jours'],['semaine','Quelques jours par semaine'],['examen','Surtout avant un examen']],s.chapRhythm||'jour','data-c="set" data-k="chapRhythm"'))}
+   ${s.chapRhythm==='semaine'?fld('Chapitres par semaine (objectif)',inp('perWeek',s.perWeek||5,'number','min="1" max="40" data-c="set" data-k="perWeek"')):''}
+   ${s.chapRhythm==='examen'?fld('Commencer à avancer (jours avant l’examen)',inp('examLead',s.examLead||14,'number','min="1" max="120" data-c="set" data-k="examLead"')):''}
+   ${fld(s.chapRhythm==='semaine'?'Chapitres par jour travaillé (pour les répartitions)':s.chapRhythm==='examen'?'Chapitres par jour pendant les révisions':'Chapitres par jour (objectif)',inp('perDay',s.perDay,'number','min="0" max="9" data-c="set" data-k="perDay"'))}
    ${fld('Durée moyenne d’un chapitre (min)',inp('chapMin',s.chapMin,'number','min="10" step="5" data-c="set" data-k="chapMin"'))}
    ${fld('Début de la grille horaire',inp('startHour',s.startHour,'number','min="0" max="12" data-c="set" data-k="startHour"'))}
    ${fld('Méthode de révision par défaut',sel('method',s.methods.map(m=>[m.id,m.name]),s.method,'data-c="set" data-k="method"'))}</div></div></div>
@@ -1294,7 +1309,7 @@ function sesModal(s){
   <div class="row" style="margin-top:12px"><button class="btn pri" data-a="saveses" data-id="${s.id||''}">Enregistrer</button>${!n?`<button class="btn bad" data-a="delses" data-id="${s.id}">Supprimer</button>`:''}<button class="btn" data-a="close">Fermer</button></div>`}
 function evModal(e){
   const n=!e.id;e=Object.assign({t:'',type:'event',date:TODAY(),start:'',end:'',cat:'Études',notes:'',rec:null},e);const r=e.rec||{};
-  return`<h2>${n?'Nouvel événement':'Modifier l’événement'}</h2><div class="grid g2">${fld('Titre',inp('t',e.t))}${fld('Type',sel('type',[['event','Événement'],['rdv','Rendez-vous'],['task','Tâche']],e.type))}${fld('Date',inp('date',e.date,'date'))}${fld('Catégorie',sel('cat',S.set.cats.map(c=>c[0]),e.cat))}${fld('Début',inp('start',e.start,'time'))}${fld('Fin',inp('end',e.end,'time'))}${fld('Répétition',sel('rf',[['','Aucune'],['daily','Chaque jour'],['weekly','Chaque semaine'],['monthly','Chaque mois']],r.f||''))}${fld('Fin de répétition',inp('rend',r.end||'','date'))}</div>${fld('Notes',`<textarea name="notes">${esc(e.notes)}</textarea>`)}
+  return`<h2>${n?'Nouvel événement':'Modifier l’événement'}</h2><div class="grid g2">${fld('Titre',inp('t',e.t))}${fld('Type',sel('type',[['event','Événement'],['rdv','Rendez-vous'],['task','Tâche']],e.type))}${fld('Date',inp('date',e.date,'date'))}${fld('Catégorie',sel('cat',S.set.cats.map(c=>c[0]),e.cat))}${fld('Début',inp('start',e.start,'time'))}${fld('Fin',inp('end',e.end,'time'))}${fld('Répétition',sel('rf',[['','Aucune'],['daily','Chaque jour'],['weekly','Chaque semaine'],['monthly','Chaque mois']],r.f||''))}${fld('Rythme',sel('rev',[[1,'Chaque fois'],[2,'Une fois sur deux (une semaine sur deux…)'],[3,'Une fois sur trois'],[4,'Une fois sur quatre']],String(r.every||1)))}${fld('Fin de répétition',inp('rend',r.end||'','date'))}</div><div class="tiny" style="margin:-4px 0 8px">Le rythme compte à partir de la date choisie : « Chaque semaine » + « Une fois sur deux » = une semaine sur deux à compter de cette date.</div>${fld('Notes',`<textarea name="notes">${esc(e.notes)}</textarea>`)}
   <div class="row" style="margin-top:12px"><button class="btn pri" data-a="saveev" data-id="${e.id||''}">Enregistrer</button>${!n?`<button class="btn bad" data-a="delev" data-id="${e.id}">Supprimer</button>`:''}<button class="btn" data-a="close">Fermer</button></div>`}
 function dlModal(d){
   const n=!d.id;d=Object.assign({t:'',date:'',time:'',end:'',rel:'unknown',goal:'',notes:'',done:false},d);
@@ -1462,7 +1477,7 @@ const ACT={
  newrout(){openModal('rout',{o:{}})},editrout(el){openModal('rout',{o:S.routines.find(q=>q.id===el.dataset.id)})},
  saverout(el){const steps=mv('steps').split('\n').map(s=>s.trim()).filter(Boolean);
   mut(()=>{let r=S.routines.find(q=>q.id===el.dataset.id);if(!r){r={id:uid(),log:{}};S.routines.push(r)}
-   const old=r.steps||[];r.name=mv('name')||'Routine';r.time=mv('time');r.freq=mv('freq');r.start=mv('start');r.days=[0,1,2,3,4,5,6].filter(d=>mv('rd'+d));
+   const old=r.steps||[];r.name=mv('name')||'Routine';r.time=mv('time');r.freq=mv('freq');r.start=mv('start')||((+mv('rev')||1)>1?TODAY():'');r.every=+mv('rev')||1;r.days=[0,1,2,3,4,5,6].filter(d=>mv('rd'+d));
    r.steps=steps.map((t,i)=>({id:(old[i]&&old[i].t===t)?old[i].id:(old.find(o=>o.t===t)||{}).id||uid(),t}))},'Routine');closeModal()},
  delrout(el){mut(()=>{S.routines=S.routines.filter(q=>q.id!==el.dataset.id)},'Routine supprimée');closeModal()},
  newtask(el){openModal('task',{o:{date:el.dataset.date||'',goal:el.dataset.goal||''}})},
@@ -1487,7 +1502,7 @@ const ACT={
  newev(el){openModal('ev',{o:{date:el.dataset.date||TODAY()}})},editev(el){openModal('ev',{o:S.events.find(q=>q.id===el.dataset.id)})},
  saveev(el){const rf=mv('rf');const t=mv('t').trim();if(!t){toast('Donne un titre');return}
   mut(()=>{let e=S.events.find(q=>q.id===el.dataset.id);if(!e){e={id:uid()};S.events.push(e)}
-   Object.assign(e,{t,type:mv('type'),date:mv('date'),cat:mv('cat'),start:mv('start'),end:mv('end'),notes:mv('notes'),rec:rf?{f:rf,every:1,end:mv('rend'),days:[]}:null})},'Événement '+t);closeModal()},
+   Object.assign(e,{t,type:mv('type'),date:mv('date'),cat:mv('cat'),start:mv('start'),end:mv('end'),notes:mv('notes'),rec:rf?{f:rf,every:+mv('rev')||1,end:mv('rend'),days:[]}:null})},'Événement '+t);closeModal()},
  delev(el){mut(()=>{S.events=S.events.filter(q=>q.id!==el.dataset.id)},'Événement supprimé');closeModal()},
  newdl(el){openModal('dl',{o:{goal:el.dataset.goal||''}})},editdl(el){openModal('dl',{o:S.deadlines.find(q=>q.id===el.dataset.id)})},
  savedl(el){const t=mv('t').trim();if(!t){toast('Donne un intitulé');return}
@@ -1898,5 +1913,5 @@ reduce.addEventListener?.('change',()=>{draw(performance.now());start()});
 fxApply();let n=0;const w=setInterval(()=>{n++;try{if(typeof S!=='undefined'&&S){clearInterval(w);fxApply()}}catch(e){}if(n>40)clearInterval(w)},250)}
 </script>
 
-<script src="lib/three.min.js"></script><script src="js/brain.js?v=20261216125232"></script><script src="js/avis.js?v=20261216125232"></script><script src="js/tour.js?v=20261216125232"></script><script src="js/glue.js?v=20261216125232"></script><script src="js/gcal.js?v=20261216125232"></script>
+<script src="lib/three.min.js"></script><script src="js/brain.js?v=20261216130208"></script><script src="js/avis.js?v=20261216130208"></script><script src="js/tour.js?v=20261216130208"></script><script src="js/glue.js?v=20261216130208"></script><script src="js/gcal.js?v=20261216130208"></script>
 </body></html>
