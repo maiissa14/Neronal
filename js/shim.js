@@ -64,25 +64,82 @@ window.geminiSetModel=m=>localStorage.setItem(MODEL_KEY,m);
 window.geminiSetKey=k=>{k?localStorage.setItem(KEY_KEY,k):localStorage.removeItem(KEY_KEY)};
 function gerr(code,message,status){const e=new Error(message);e.code=code;e.status=status;return e}
 async function b64(blob){return new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=ko;r.readAsDataURL(blob)})}
+/* réflexion limitée : réponses plus rapides (les modèles qui refusent ce réglage sont mémorisés) */
+let NOTHINK={};try{NOTHINK=JSON.parse(localStorage.getItem('espace_nothink')||'{}')}catch(e){}
+function thinkCfg(model,opt){
+  if(NOTHINK[model])return null;const deep=opt&&opt.effort==='high',mid=opt&&opt.effort==='medium';
+  if(deep)return null;
+  if(/gemini-2\.5-flash/.test(model))return{thinkingBudget:mid?512:0};
+  if(/gemini-2\.5-pro/.test(model))return{thinkingBudget:mid?1024:128};
+  if(/gemini-([3-9]|\d\d)/.test(model))return{thinkingLevel:'low'};
+  return null}
+function abortErr(e,ac){
+  const w=ac&&ac.__why;
+  if(w==='cancel')return gerr('cancel','Demande annulée.');
+  if(w==='first')return gerr('timeout','Gemini ne répond pas après 60 secondes. Il est peut-être surchargé, ou ta connexion est lente. Réessaie.');
+  if(w==='stall')return gerr('timeout','Gemini s’est arrêté en cours de réponse (rien reçu pendant 30 secondes). Réessaie.');
+  if(e&&e.code)return e;
+  return gerr('net','Connexion à Gemini impossible : vérifie ta connexion internet.')}
 async function call(parts,opt,key,model){
-  const body={contents:[{role:'user',parts}],generationConfig:{temperature:opt&&opt.json?.2:.6}};
-  if(opt&&opt.json)body.generationConfig.responseMimeType='application/json';
-  const r=await _fetch(API+'models/'+(model||geminiModel())+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)});
-  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}
+  opt=opt||{};model=model||geminiModel();const P=opt.prog;
+  const body={contents:[{role:'user',parts}],generationConfig:{temperature:opt.json?.2:.6}};
+  if(opt.json)body.generationConfig.responseMimeType='application/json';
+  const tc=thinkCfg(model,opt);if(tc)body.generationConfig.thinkingConfig=tc;
+  const ac=new AbortController();
+  const ctl=opt.ctl||{};ctl.abort=()=>{ac.__why='cancel';ac.abort()};if(P)P.ctl=ctl;
+  let tm=setTimeout(()=>{ac.__why='first';ac.abort()},60000);
+  const t0=performance.now();P&&P.step(1);
+  let r;
+  try{r=await _fetch(API+'models/'+model+':streamGenerateContent?alt=sse',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify(body),signal:ac.signal})}
+  catch(e){clearTimeout(tm);throw abortErr(e,ac)}
+  if(!r.ok){clearTimeout(tm);let m='';try{m=(await r.json()).error.message}catch(e){}
+   if(r.status===400&&tc&&/think/i.test(m)){NOTHINK[model]=1;try{localStorage.setItem('espace_nothink',JSON.stringify(NOTHINK))}catch(e){}return call(parts,opt,key,model)}
    if(r.status===429)throw gerr('quota','Limite gratuite de Gemini atteinte. Réessaie dans quelques minutes (ou demain).',429);
    if(r.status===400&&/API key/i.test(m))throw gerr('key','Clé Gemini refusée : vérifie-la dans Paramètres.',400);
    if(r.status===403||r.status===401)throw gerr('key','Clé Gemini refusée ou non autorisée : vérifie-la dans Paramètres.',r.status);
    if(r.status===404)throw gerr('model','Modèle Gemini introuvable : change de modèle dans Paramètres.',404);
+   if(r.status>=500)throw gerr('api','Gemini est surchargé pour l’instant ('+r.status+'). Réessaie dans un moment.',r.status);
    throw gerr('api','Erreur Gemini ('+r.status+') '+m.slice(0,160),r.status)}
-  const j=await r.json(),c=j.candidates&&j.candidates[0];
-  if(!c||!c.content)throw gerr('empty','Gemini n’a pas répondu (contenu bloqué ?).');
-  return{text:(c.content.parts||[]).map(p=>p.text||'').join(''),truncated:c.finishReason==='MAX_TOKENS'}}
-const sample=async function(input,opt){
+  P&&P.step(2);
+  let text='',fin='',buf='',first=0,apiErr=null;
+  const eat=chunk=>{buf+=chunk;let i;
+    while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);
+      if(!line.startsWith('data:'))continue;let j;try{j=JSON.parse(line.slice(5))}catch(e){continue}
+      if(j.error){apiErr=gerr('api','Erreur Gemini : '+String(j.error.message||'').slice(0,160));continue}
+      const c=j.candidates&&j.candidates[0];if(!c)continue;
+      const t=((c.content&&c.content.parts)||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');
+      if(t){if(!text){first=performance.now();P&&P.step(3)}text+=t;P&&P.text(text);try{opt.onText&&opt.onText(text)}catch(e){}}
+      if(c.finishReason)fin=c.finishReason}};
+  try{
+    if(r.body&&r.body.getReader){const rd=r.body.getReader(),dec=new TextDecoder();
+      for(;;){const x=await rd.read();if(x.done)break;
+        if(text){clearTimeout(tm);tm=setTimeout(()=>{ac.__why='stall';ac.abort()},30000)}
+        eat(dec.decode(x.value,{stream:true}))}
+      eat('\n')}
+    else eat((await r.text())+'\n')}
+  catch(e){throw abortErr(e,ac)}
+  finally{clearTimeout(tm)}
+  if(apiErr&&!text)throw apiErr;
+  if(!text)throw gerr('empty',fin==='SAFETY'||fin==='PROHIBITED_CONTENT'?'Gemini a refusé de répondre à cette demande (contenu jugé sensible).':'Gemini n’a rien répondu. Réessaie.');
+  P&&P.step(4);
+  window.__aiLast={model,thinking:tc,firstMs:Math.round((first||performance.now())-t0),totalMs:Math.round(performance.now()-t0),chars:text.length};
+  return{text,truncated:fin==='MAX_TOKENS'}}
+async function sampleOnce(input,opt){
   if(!aiAvailable())throw gerr('noai','L’IA n’est pas connectée. Va dans Paramètres > IA.');
-  opt=opt||{};let text=typeof input==='string'?input:input.map(m=>m.content).join('\n');
+  let text=typeof input==='string'?input:input.map(m=>m.content).join('\n');
   const parts=[{text}];
   for(const im of(opt.images||[]))parts.push({inline_data:{mime_type:im.type||'image/jpeg',data:await b64(im)}});
-  return call(parts,opt,aiKey())};
+  return call(parts,opt,aiKey())}
+const sample=function(input,opt){
+  opt=Object.assign({},opt||{});
+  return new Promise((ok,ko)=>{
+    const run=async()=>{
+      const P=opt.quiet||!window.__aiProg?null:window.__aiProg(opt.label);
+      try{const r=await sampleOnce(input,Object.assign({},opt,{prog:P}));P&&P.done();ok(r)}
+      catch(e){
+        if(!P||e.code==='cancel'||e.code==='noai'){P&&P.close();return ko(e)}
+        P.fail(e.message,e.code==='key'||e.code==='model'?null:run,()=>ko(e))}};
+    run()})};
 sample.json=async function(prompt,opt){
   const r=await sample(prompt,Object.assign({},opt,{json:true}));
   try{return JSON.parse(r.text.replace(/^```(?:json)?\s*|\s*```$/g,''))}catch(e){throw gerr('invalid_json','Réponse illisible.')}};

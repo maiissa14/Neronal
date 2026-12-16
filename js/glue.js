@@ -114,7 +114,7 @@ window.__aiProgram=async function(){
   const p=getProfile()||{},sm=await appSvc.use('sample');if(!sm)return;
   const A=p.A||{},lvl=A['2.1']||'',empty=S.subjects.filter(x=>!S.custom.some(c=>c.s===x.k));
   for(const sj of empty){
-    try{const r=await sm.json('Propose la liste des chapitres du programme de la matière « '+sj.name+' », niveau « '+lvl+' » ('+(A['1.5']||'France')+'). Titres courts, dans l’ordre du programme, 8 à 25 titres. Réponds uniquement en JSON : {"chapters":["titre", ...]}');
+    try{const r=await sm.json('Propose la liste des chapitres du programme de la matière « '+sj.name+' », niveau « '+lvl+' » ('+(A['1.5']||'France')+'). Titres courts, dans l’ordre du programme, 8 à 25 titres. Réponds uniquement en JSON : {"chapters":["titre", ...]}',{label:'Chapitres proposés pour « '+sj.name+' »'});
       const L=(r.chapters||[]).map(x=>String(x).slice(0,120)).slice(0,30);
       window.__mutState(()=>{const si=S.subjects.indexOf(sj);L.forEach((t,n)=>{const id='C'+(si+1)+'_'+(n+1)+'_'+uid().slice(0,3);S.custom.push({id,s:sj.k,n:n+1,t,o:'',th:'',res:[],custom:1,ord:si*1000+n,goals:[(S.goals[0]||{}).id],code:(sj.name[0]||'?').toUpperCase()+(n+1)});S.cs[id]={s:sj.k}})},'Programme proposé par l’IA')}
     catch(e){}}
@@ -1635,7 +1635,7 @@ ACT.fichegen=async function(el){const id=el.dataset.id;
   el.disabled=true;el.textContent='Rédaction…';
   try{const smp=await window.appSvc.use('sample');
     const P='Rédige une fiche de révision en LaTeX (contenu du document seulement, sans préambule) pour le chapitre « '+chTitle(id)+' » de la matière « '+(SUBJ[chSubjKey(id)]||'')+' ». Adapte-toi à la matière : définitions, notions clés, formules ou règles s’il y en a, méthodes, exemples courts, pièges fréquents. Utilise \\section, \\subsection, itemize et les maths en $…$ ou \\[…\\]. Reste concis : une à deux pages. '+(t?'Appuie-toi uniquement sur ce cours, sans rien inventer :\n\n'+t.slice(0,24000):'Il n’y a pas de cours fourni : reste sur l’essentiel et classique, sans détail douteux.');
-    const r=await smp(P,{});const tex=String(r.text||'').replace(/^```(?:latex|tex)?\s*|\s*```$/g,'').trim();
+    const r=await smp(P,{label:'Rédaction de la fiche LaTeX',effort:'medium'});const tex=String(r.text||'').replace(/^```(?:latex|tex)?\s*|\s*```$/g,'').trim();
     mut(()=>{(S.ficheTex??={})[id]={tex,at:Date.now(),src:!!t}},'Fiche rédigée');toast('Fiche rédigée : « Voir la fiche »');render()}
   catch(e){el.disabled=false;el.textContent='Rédiger avec l’IA';toast('Rédaction impossible : '+(e.message||e))}};
 const toMd=tex=>tex.replace(/\\section\*?\{([^}]*)\}/g,'\n## $1\n').replace(/\\subsection\*?\{([^}]*)\}/g,'\n### $1\n').replace(/\\begin\{(itemize|enumerate)\}|\\end\{(itemize|enumerate)\}/g,'').replace(/^\s*\\item\s*/gm,'- ').replace(/\\textbf\{([^}]*)\}/g,'**$1**').replace(/\\emph\{([^}]*)\}|\\textit\{([^}]*)\}/g,'*$1$2*');
@@ -1692,4 +1692,74 @@ window.__applyProfileEdit=async function(oldP,newP){
   },'Réponses modifiées');
   window.setProfile(newP);applyTheme();render();
   toast(log.length?'Changements appliqués, rien n’a été effacé'+(delOk?' (sauf les matières retirées)':''):'Aucun changement à appliquer')};
+})();
+
+/* ---------- IA : panneau de progression (secondes, étapes, texte qui arrive, Annuler, Réessayer) ---------- */
+(function(){
+const st=document.createElement('style');st.textContent=`
+#aiprogs{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:8px;width:min(440px,calc(100vw - 24px));pointer-events:none}
+.aiprog{pointer-events:auto;background:var(--bg2);border:1px solid var(--line,rgba(127,127,127,.25));border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);color:var(--fg);animation:aipIn .22s cubic-bezier(.2,.8,.2,1)}
+.aiprog.out{animation:aipOut .18s ease-in forwards}
+@keyframes aipIn{from{opacity:0;transform:translateY(8px)}}@keyframes aipOut{to{opacity:0;transform:translateY(8px)}}
+.aiprog .h{display:flex;align-items:center;gap:8px;font-size:14px}.aiprog .h b{font-weight:600}.aiprog .sec{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--fg2);font-size:13px}
+.aiprog .bar{height:4px;border-radius:4px;background:color-mix(in srgb,var(--fg) 12%,transparent);margin:10px 0 8px;overflow:hidden;position:relative}
+.aiprog .bar i{position:absolute;inset:0 auto 0 0;width:8%;background:var(--ac);border-radius:4px;transition:width .4s ease}
+.aiprog.think .bar::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--fg) 25%,transparent),transparent);transform:translateX(-100%);animation:aipShim 1.4s linear infinite}
+@keyframes aipShim{to{transform:translateX(100%)}}
+.aiprog .stp{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--fg3)}.aiprog .stp span.on{color:var(--fg)}.aiprog .stp span.ok{color:var(--fg2)}.aiprog .stp span.ok::before{content:"✓ "}
+.aiprog .prev{font-size:12px;color:var(--fg2);margin-top:8px;max-height:3.2em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.aiprog .prev:empty{display:none}
+.aiprog .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+.aiprog .err{font-size:13px;color:var(--fg);margin-top:8px}
+.aiprog .dot{width:8px;height:8px;border-radius:50%;background:var(--ac);flex:none}
+.aiprog.think .dot{animation:aipDot 1s ease-in-out infinite alternate}@keyframes aipDot{to{opacity:.3}}
+.aiprog.bad .dot{background:var(--bad)}
+@media(max-width:640px){#aiprogs{bottom:calc(76px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){.aiprog,.aiprog.out,.aiprog.think .bar::after,.aiprog.think .dot{animation:none}}
+.msg.live .lv{color:var(--fg2);font-size:13px;display:flex;align-items:center;gap:8px}.msg.live .lv .dot{width:7px;height:7px;border-radius:50%;background:var(--ac);animation:aipDot 1s ease-in-out infinite alternate}
+`;document.head.appendChild(st);
+const STEPS=['Envoi','Réflexion','Rédaction','Mise en forme'];
+function box(){let b=document.getElementById('aiprogs');if(!b){b=document.createElement('div');b.id='aiprogs';b.setAttribute('aria-live','polite');document.body.appendChild(b)}return b}
+window.__aiProg=function(label){
+  const el=document.createElement('div');el.className='aiprog think';
+  el.innerHTML=`<div class="h"><span class="dot"></span><b class="ttl"></b><span class="sec">0 s</span></div><div class="bar"><i></i></div><div class="stp">${STEPS.map(s=>`<span>${s}</span>`).join('')}</div><div class="prev"></div><div class="acts"><button type="button" class="btn sm" data-x="cancel">Annuler</button></div>`;
+  el.querySelector('.ttl').textContent=label||'L’IA réfléchit…';
+  box().appendChild(el);
+  const t0=Date.now(),secEl=el.querySelector('.sec'),bar=el.querySelector('.bar i');let cur=0,gone=false;
+  const iv=setInterval(()=>{if(!el.isConnected){clearInterval(iv);return}secEl.textContent=Math.round((Date.now()-t0)/1000)+' s';
+    if(cur===2){const w=parseFloat(bar.style.width)||30;bar.style.width=Math.min(58,w+1.2)+'%'}},1000);
+  const P={ctl:null,
+    step(n){cur=n;[...el.querySelectorAll('.stp span')].forEach((s,i)=>{s.className=i+1<n?'ok':i+1===n?'on':''});
+      bar.style.width=[0,10,30,62,100][n]+'%';el.classList.toggle('think',n<3);
+      if(n===2&&!label)el.querySelector('.ttl').textContent='L’IA réfléchit…';if(n===3&&!label)el.querySelector('.ttl').textContent='L’IA écrit…'},
+    text(t){const pv=el.querySelector('.prev');pv.textContent=t.replace(/\s+/g,' ').slice(-180);bar.style.width=Math.min(95,62+Math.log10(1+t.length)*9)+'%'},
+    done(){clearInterval(iv);P.close()},
+    close(){if(gone)return;gone=true;clearInterval(iv);el.classList.add('out');setTimeout(()=>el.remove(),200)},
+    fail(msg,retry,giveUp){clearInterval(iv);el.classList.remove('think');el.classList.add('bad');el.querySelector('.ttl').textContent='L’IA n’a pas pu répondre';
+      el.querySelector('.bar').remove();el.querySelector('.stp').remove();el.querySelector('.prev').remove();secEl.textContent=Math.round((Date.now()-t0)/1000)+' s';
+      const e=document.createElement('div');e.className='err';e.textContent=msg;el.insertBefore(e,el.querySelector('.acts'));
+      el.querySelector('.acts').innerHTML=(retry?'<button type="button" class="btn sm pri" data-x="retry">Réessayer</button>':'')+'<button type="button" class="btn sm" data-x="close">Fermer</button>';
+      el.onclick=ev=>{const x=ev.target.closest('[data-x]');if(!x)return;gone=true;el.remove();if(x.dataset.x==='retry')retry();else giveUp()}}};
+  el.addEventListener('click',ev=>{const x=ev.target.closest('[data-x="cancel"]');if(x&&P.ctl&&P.ctl.abort)P.ctl.abort()});
+  return P};
+})();
+
+/* ---------- échéances : barrées une fois passées, case à cocher, date modifiable sur place ---------- */
+(function(){
+const st=document.createElement('style');st.textContent=`
+.dlrow{align-items:center}.dlrow .dlck{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--fg3);background:transparent;display:grid;place-items:center;flex:none;cursor:pointer;padding:0;color:var(--onac,#000)}
+.dlrow .dlck.on{background:var(--ac);border-color:var(--ac)}.dlrow .dlck svg{width:13px;height:13px;opacity:0}.dlrow .dlck.on svg{opacity:1}
+.dlrow.past .dlt,.dlrow.fin .dlt{text-decoration:line-through;text-decoration-color:var(--fg3)}.dlrow.past,.dlrow.fin{opacity:.62}
+.dlrow .dldate{font:inherit;font-size:12px;color:var(--fg2);background:transparent;border:1px solid transparent;border-radius:8px;padding:2px 6px;min-height:28px;max-width:150px}
+.dlrow .dldate:hover,.dlrow .dldate:focus{border-color:var(--fg3)}
+.dlrow .dlst{font-size:12px;color:var(--fg2);white-space:nowrap}
+`;document.head.appendChild(st);
+const CK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+window.dlRow=function(d,o){o=o||{};const t=TODAY(),past=!!(d.date&&d.date<t);
+  const right=d.done?'<span class="dlst">Terminée</span>':past?'<span class="dlst">Passée</span>':(d.date?'<b>'+cdown(d.date)+'</b>':'');
+  return`<div class="li dlrow ${past?'past':''} ${d.done?'fin':''}"><button type="button" class="dlck ${d.done?'on':''}" data-a="dltog" data-id="${d.id}" aria-pressed="${d.done?'true':'false'}" aria-label="${d.done?'Marquer comme non terminée':'Marquer comme terminée'}">${CK}</button>
+  <span class="grow"><b class="dlt">${esc(d.t)}</b>${o.goal&&d.goal?` <span class="tag">${esc((S.goals.find(g=>g.id===d.goal)||{}).name||'')}</span>`:''}<div class="tag"><input type="date" class="dldate" data-dlid="${d.id}" value="${d.date||''}" aria-label="Date de l’échéance">${d.time?' · '+d.time+(d.end?'–'+d.end:''):''}${!d.date?' date inconnue, à vérifier':''}${o.notes&&d.notes?'<br>'+esc(d.notes):''}</div></span>${relPill(d.rel)}${right}${o.edit!==false?`<button class="btn sm" data-a="editdl" data-id="${d.id}">Modifier</button>`:''}</div>`};
+ACT.dltog=el=>{const d=S.deadlines.find(x=>x.id===el.dataset.id);if(!d)return;const v=!d.done;mut(()=>{d.done=v},(v?'Échéance terminée : ':'Échéance rouverte : ')+d.t);toast(v?'Échéance cochée':'Échéance décochée',true)};
+document.addEventListener('change',e=>{const i=e.target.closest&&e.target.closest('.dldate');if(!i)return;const d=S.deadlines.find(x=>x.id===i.dataset.dlid);if(!d||d.date===i.value)return;
+  const v=i.value;mut(()=>{d.date=v},'Date changée : '+d.t);toast(v?'Nouvelle date : '+fmtY(v):'Date retirée',true)},true);
 })();

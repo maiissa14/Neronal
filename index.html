@@ -39,7 +39,7 @@
 .ytp{width:56px;height:56px;border-radius:50%;background:#e5484d;color:#fff;display:grid;place-items:center;font-size:20px;padding-left:3px}
 .fl{display:flex;flex-direction:column;gap:4px;padding:14px;min-height:90px;color:var(--fg);text-decoration:none;overflow-wrap:anywhere}
 </style></head><body>
-<script>window.APP_V='20261216035504';(function(){function chk1(){try{fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.APP_V&&!sessionStorage.getItem('app_reload_'+j.v)){sessionStorage.setItem('app_reload_'+j.v,'1');location.replace(location.pathname+'?v='+j.v)}}).catch(function(){})}catch(e){}};chk1();addEventListener('pageshow',function(e){if(e.persisted)chk1()});document.addEventListener('visibilitychange',function(){if(!document.hidden)chk1()})})()</script><title>Mon espace de révisions</title><meta name="description" content="Planner : organise tes études, ta vie perso et pro (calendrier, cours, flashcards, objectifs, routines). Gratuit, tes données restent sur ton appareil."><meta property="og:type" content="website"><meta property="og:title" content="Planner, organise tes études, ta vie perso et pro"><meta property="og:description" content="Calendrier, cours, flashcards, objectifs, routines : tout au même endroit, gratuit, et tes données restent sur ton appareil."><meta property="og:url" content="https://maiissa14.github.io/Planner/"><meta property="og:image" content="https://maiissa14.github.io/Planner/apercu/apercu-social.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="copyright" content="© 2026 Maïssa Oufkir. Tous droits réservés.">
+<script>window.APP_V='20261216070107';(function(){function chk1(){try{fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.APP_V&&!sessionStorage.getItem('app_reload_'+j.v)){sessionStorage.setItem('app_reload_'+j.v,'1');location.replace(location.pathname+'?v='+j.v)}}).catch(function(){})}catch(e){}};chk1();addEventListener('pageshow',function(e){if(e.persisted)chk1()});document.addEventListener('visibilitychange',function(){if(!document.hidden)chk1()})})()</script><title>Mon espace de révisions</title><meta name="description" content="Planner : organise tes études, ta vie perso et pro (calendrier, cours, flashcards, objectifs, routines). Gratuit, tes données restent sur ton appareil."><meta property="og:type" content="website"><meta property="og:title" content="Planner, organise tes études, ta vie perso et pro"><meta property="og:description" content="Calendrier, cours, flashcards, objectifs, routines : tout au même endroit, gratuit, et tes données restent sur ton appareil."><meta property="og:url" content="https://maiissa14.github.io/Planner/"><meta property="og:image" content="https://maiissa14.github.io/Planner/apercu/apercu-social.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="copyright" content="© 2026 Maïssa Oufkir. Tous droits réservés.">
 <meta name="description" content="Application gratuite d'organisation des révisions : calendrier, planning, flashcards, objectifs, routines. Les données restent dans ton navigateur, sans compte.">
 <style>
 /* Cahier de révisions: neutral surfaces, one accent (user setting), colour reserved for subjects */
@@ -218,14 +218,14 @@ h1,h2{letter-spacing:-.022em;font-weight:700}
 @media(max-width:640px){.side{margin:6px;height:auto;border-radius:24px}}
 @media(prefers-reduced-transparency:reduce){.side,.card,.modal,.pj,.cont,.stat,.tabs{background:var(--bg2)!important}}
 </style>
-<script src="js/icones.js?v=20261216035504"></script>
-<script src="js/shim.js?v=20261216035504"></script>
-<script src="js/programmes.js?v=20261216035504"></script>
-<script src="js/domaines.js?v=20261216035504"></script>
-<script src="js/generate.js?v=20261216035504"></script>
-<script src="js/onboarding.js?v=20261216035504"></script>
-<script src="js/config.js?v=20261216035504"></script>
-<script src="js/gdrive.js?v=20261216035504"></script>
+<script src="js/icones.js?v=20261216070107"></script>
+<script src="js/shim.js?v=20261216070107"></script>
+<script src="js/programmes.js?v=20261216070107"></script>
+<script src="js/domaines.js?v=20261216070107"></script>
+<script src="js/generate.js?v=20261216070107"></script>
+<script src="js/onboarding.js?v=20261216070107"></script>
+<script src="js/config.js?v=20261216070107"></script>
+<script src="js/gdrive.js?v=20261216070107"></script>
 <script>
 'use strict';
 /* ===== Utils ===== */
@@ -451,7 +451,7 @@ function dayItems(date){
   for(const e of S.events)if(occurs(e,date))o.push({k:'ev',id:e.id,t:e.t,col:catCol(e.cat),st:tmin(e.start),en:e.end?tmin(e.end):(tmin(e.start)!=null?tmin(e.start)+60:null),all:!e.start,sub:e.type==='rdv'?'Rendez-vous':e.type==='pause'?'Pause':'Événement'});
   for(const t of S.tasks)if(t.date&&occurs(t,date)){const dn=t.rec&&t.rec.f?(t.rd&&t.rd[date]):t.status==='done';o.push({k:'task',id:t.id,t:t.t,col:catCol(t.cat),done:!!dn,st:tmin(t.time),en:tmin(t.time)!=null?tmin(t.time)+(t.est||30):null,all:!t.time,sub:'Tâche'})}
   for(const f of(S.fcLog||[]))if(f.date===date&&CHS[f.cid]){const st=tmin(f.start);o.push({k:'fc',id:f.cid,t:'Flashcards · '+chTitle(f.cid),sub:'Flashcards',col:chCol(f.cid),st,en:st+Math.max(15,f.dur||0),done:false})}
-  for(const d of S.deadlines)if(d.date===date)o.push({k:'dl',id:d.id,t:d.t,col:'#e5484d',all:1,sub:'Échéance',st:tmin(d.time),en:d.end?tmin(d.end):null,done:d.done,rel:d.rel,ol:1});
+  for(const d of S.deadlines)if(d.date===date)o.push({k:'dl',id:d.id,t:d.t,col:'#e5484d',all:1,sub:'Échéance',st:tmin(d.time),en:d.end?tmin(d.end):null,done:d.done||date<TODAY(),rel:d.rel,ol:1});
   for(const r of S.routines)if(routineOn(r,date))o.push({k:'rt',id:r.id,t:r.name,col:colOf('perso'),all:!r.time,st:tmin(r.time),en:tmin(r.time)!=null?tmin(r.time)+30:null,done:routineDone(r,date),sub:'Routine'});
   const sl=(S.slots&&S.slots[date])||{},used=new Set(),SK={ch:'',task:'t:',ev:'e:',dl:'d:',rt:'r:',ses:'s:'};
   for(const i of o){if(!(i.k in SK))continue;const k=SK[i.k]+i.id,v=sl[k];if(!v)continue;used.add(k);i.st=v.st;i.en=v.st+v.dur;i.all=false;i.slot=k}
@@ -540,12 +540,12 @@ function subjCards(){const ids=allIds();const grpOf=k=>((S.subjects||[]).find(x=
 function vEtu(){const t=TODAY(),T=tab.study||(tab.study={t:'plan',from:TODAY(),f:{s:'',g:'',st:'',q:'',o:''}});
   const late=allIds().filter(id=>planned(id)&&planned(id)<t&&!isDone(id)).sort((a,b)=>planned(a)<planned(b)?-1:1);
   const lateT=S.tasks.filter(x=>x.status!=='done'&&x.date&&x.date<t&&!(x.rec&&x.rec.f));
-  const dl=S.deadlines.filter(d=>d.date&&d.date>=t&&!d.done).sort((a,b)=>a.date<b.date?-1:1).slice(0,6);
+  const dl=S.deadlines.filter(d=>d.date&&d.date>=addD(t,-7)&&(!d.done||d.date>=t)).sort((a,b)=>a.date<b.date?-1:1).slice(0,6);
   const pr=progress(),rv=dueReviews();
   return `<div class="top"><div><h1>Études</h1><div class="sub">${pr.done} / ${pr.n} chapitres terminés · ${rv.length} révision(s) à faire</div></div><div class="row"><button class="btn" data-a="go" data-v="ex">Exercices, annales et erreurs</button></div></div>
   <div style="margin:0 0 16px"><div id="brainslot" data-mode="subj" aria-label="Cerveau 3D : touche une matière pour ouvrir ses ressources"></div></div>
   <div class="row" style="justify-content:space-between;align-items:end;flex-wrap:wrap;gap:8px"><h2 class="sec" style="margin:0">Tes matières</h2><div class="row" style="gap:6px;flex-wrap:wrap"><input id="nsn" placeholder="Nouvelle matière" aria-label="Nom de la nouvelle matière" style="padding:9px;min-width:180px"><input id="nsc" type="color" value="#5e8bff" aria-label="Couleur de la matière" style="width:44px;height:40px;padding:2px"><button class="btn pri" data-a="addsubj">+ Matière</button></div></div><div class="pjs" style="margin-top:12px">${subjCards()}</div>
-  <div class="dash" style="margin-top:16px">${progCard(pr)}<div class="card c6"><h2>Prochaines échéances</h2>${dl.map(d=>`<div class="li"><span class="grow"><b>${esc(d.t)}</b><div class="tag">${fmtY(d.date)}${d.time?' · '+d.time:''}</div></span>${relPill(d.rel)}<b>${cdown(d.date)}</b></div>`).join('')||'<div class="mut">Aucune échéance datée.</div>'}<div style="margin-top:8px"><button class="btn sm" data-a="go" data-v="goals">Tous les objectifs</button></div></div>
+  <div class="dash" style="margin-top:16px">${progCard(pr)}<div class="card c6"><h2>Prochaines échéances</h2>${dl.map(d=>dlRow(d,{edit:false})).join('')||'<div class="mut">Aucune échéance datée.</div>'}<div style="margin-top:8px"><button class="btn sm" data-a="go" data-v="goals">Tous les objectifs</button></div></div>
   <div class="card c6 late"><h2>En retard</h2>${late.length?late.slice(0,3).map(id=>chRow(id)).join('')+(late.length>3?`<div class="tag">+ ${late.length-3} autres</div>`:'')+`<div class="row" style="margin-top:8px"><button class="btn sm" data-a="replan">Replanifier à partir d’aujourd’hui</button><button class="btn sm" data-a="go" data-v="ai">Demander une proposition</button></div>`:'<div class="mut">Aucun chapitre en retard.</div>'}
   ${lateT.length?`<h3 style="margin-top:16px">Tâches en retard</h3>`+lateT.slice(0,5).map(x=>`<div class="li"><span class="tt">${esc(x.t)} <span class="tag late">${fmt(x.date)}</span></span><button class="btn sm" data-a="edittask" data-id="${x.id}">Voir</button></div>`).join(''):''}</div></div>`}
 function vSpace(kind){const pro=kind==='pro',SP=window.spaceOf&&spaceOf(kind);tab.study||(tab.study={t:'plan',from:TODAY(),f:{s:'',g:'',st:'',q:'',o:''}});const st=tab['sp'+kind]||(tab['sp'+kind]={t:'t'});
@@ -559,7 +559,7 @@ function vDash(){
   const t=TODAY();const items=dayItems(t);
   const late=allIds().filter(id=>planned(id)&&planned(id)<t&&!isDone(id)).sort((a,b)=>planned(a)<planned(b)?-1:1);
   const lateT=S.tasks.filter(x=>x.status!=='done'&&x.date&&x.date<t&&!(x.rec&&x.rec.f));
-  const dl=S.deadlines.filter(d=>d.date&&d.date>=t&&!d.done).sort((a,b)=>a.date<b.date?-1:1).slice(0,6);
+  const dl=S.deadlines.filter(d=>d.date&&d.date>=addD(t,-7)&&(!d.done||d.date>=t)).sort((a,b)=>a.date<b.date?-1:1).slice(0,6);
   const rv=dueReviews();
   const pr=progress();const bySub=SUBJ_ORDER.map(g=>{const p=progress(id=>CHS[id].s===g);return{g,...p}}).filter(b=>b.n>0);
   const rem=dueReminders();
@@ -664,7 +664,7 @@ function vCal(){
   }else{
     title='Échéances et concours';
     const L=S.deadlines.slice().sort((a,b)=>(a.date||'9999')<(b.date||'9999')?-1:1);
-    body=`<div class="card">${L.map(x=>`<div class="li"><span class="dot" style="background:${x.date&&x.date<t?'var(--fg3)':'var(--bad)'}"></span><span class="grow"><b>${esc(x.t)}</b> <span class="tag">${(S.goals.find(g=>g.id===x.goal)||{}).name||''}</span><div class="tag">${x.date?fmtY(x.date)+(x.time?' · '+x.time+(x.end?'–'+x.end:''):''):'date inconnue'}${x.notes?' · '+esc(x.notes):''}</div></span>${relPill(x.rel)}${x.date?`<b>${cdown(x.date)}</b>`:''}<button class="btn sm" data-a="editdl" data-id="${x.id}">Modifier</button></div>`).join('')}</div>`;
+    body=`<div class="card">${L.map(x=>dlRow(x,{goal:1,notes:1})).join('')||'<div class="mut">Aucune échéance.</div>'}</div>`;
   }
   return`<div class="top"><div><h1>Calendrier</h1><div class="sub">${esc(title)}</div></div><div class="row">${nav}</div></div>
   <div class="tabs">${modes.map(m=>`<button class="tab ${c.mode===m[0]?'on':''}" data-a="calmode" data-v="${m[0]}">${m[1]}</button>`).join('')}</div>${body}
@@ -814,7 +814,7 @@ async function convRun(id){if(working)return;working=true;const d=()=>docs().fin
   for(let i=1;i<=pdf.numPages;i++){if(d().pages[i-1]?.md)continue;say('Conversion de la page '+i+' sur '+pdf.numPages+'…');
    const pg=await pdf.getPage(i),base=pg.getViewport({scale:1}),vp=pg.getViewport({scale:1400/base.width}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
    const blob=await new Promise(res=>c.toBlob(res,'image/jpeg',.82)),img=d().pages[i-1]?.img||(await as.upload(blob)).url,txt=(await pg.getTextContent()).items.map(x=>x.str).join(' ');
-   const out=await smp('Transcris intégralement cette page en Markdown, sans résumer, reformuler ni omettre quoi que ce soit, dans l’ordre original (titres, paragraphes, notes, légendes, tableaux, code avec indentation). Formules en LaTeX entre $ ou $$. Pour chaque figure écris [FIGURE : description, légende]. Écris [ILLISIBLE] plutôt que d’inventer. Réponds uniquement avec le Markdown.\nTexte extrait, pour aide :\n'+txt.slice(0,8000),{images:[blob],cache:false,model:'auto',modelTier:'default',effort:'low'});
+   const out=await smp('Transcris intégralement cette page en Markdown, sans résumer, reformuler ni omettre quoi que ce soit, dans l’ordre original (titres, paragraphes, notes, légendes, tableaux, code avec indentation). Formules en LaTeX entre $ ou $$. Pour chaque figure écris [FIGURE : description, légende]. Écris [ILLISIBLE] plutôt que d’inventer. Réponds uniquement avec le Markdown.\nTexte extrait, pour aide :\n'+txt.slice(0,8000),{images:[blob],cache:false,model:'auto',modelTier:'default',effort:'low',label:'Lecture de la page '+i+' sur '+pdf.numPages});
    mut(()=>{d().pages[i-1]={md:out.text,img,cut:out.truncated}},null)}
   await fileMd(id);say('Conversion terminée. Vérifie les pages signalées.')}catch(e){say(why(e))}working=false;render()}
 const pickCh=v=>allIds().find(id=>(chCode(id)+' '+chTitle(id))===v);
@@ -864,7 +864,7 @@ async function genRun(){if(working)return;const ch=ankiCh,mode=document.getEleme
  const old=(S.cards?.[ch]||[]).filter(c=>SETS.includes(c.set));
  if(!resuming&&old.length){const v=await askRep(old.length);if(!v)return;if(v==='rep')mut(()=>{S.cards[ch]=S.cards[ch].filter(c=>!SETS.includes(c.set))},'Anciennes cartes remplacées')}
  working=true;let added=0,fails=0;
- try{const smp=await window.appSvc.use('sample'),opt={model:mode==='cours'?'auto':'auto',modelTier:mode==='cours'?'complex':'default',effort:'medium',cache:false},prompt=scr+RULE[det==='court'?'court':'det']+' Réponds uniquement en JSON : {"cards":[{"set":"","cat":"","q":"","a":""}]}\n\n';
+ try{const smp=await window.appSvc.use('sample'),opt={model:'auto',modelTier:mode==='cours'?'complex':'default',effort:'medium',cache:false,label:'Création des flashcards'},prompt=scr+RULE[det==='court'?'court':'det']+' Réponds uniquement en JSON : {"cards":[{"set":"","cat":"","q":"","a":""}]}\n\n';
   for(let i=0;i<parts.length;i++){const x=parts[i],sig=key+'|'+i+':'+x.md.length;if(S.gen?.[sig])continue;say('Cartes : partie '+(i+1)+' sur '+parts.length+'… ('+added+' carte(s) créées)');
    let raw;try{raw=await genChunk(smp,prompt,(x.p?'--- page '+x.p+' ---\n':'')+x.md,opt,0)}catch(e){if(e.code==='invalid_json'){fails++;continue}throw e}
    const cards=raw.filter(c=>c&&c.q&&c.a).map(c=>({q:String(c.q),a:String(c.a),set:String(c.set||mode),cat:String(c.cat||''),p:x.p||0,doc:d?.id||''}));added+=cards.length;
@@ -1000,7 +1000,7 @@ function vGoals(){
    <div class="row nw">${ring(pct(done,ids.length))}<div class="grow"><b>${done}</b> / ${ids.length} chapitres terminés<div class="mut sm">${mast} maîtrisés</div></div></div>
    <div style="display:grid;gap:8px;margin-top:12px">${bySub.map(b=>`<div><div class="row sm"><span class="dot" style="background:${colOf(b.s==='pc'?'physique':b.s)}"></span><span class="grow">${b.s==='pc'?'Physique-chimie':esc(SUBJ[b.s]||b.s)}</span><span class="mut">${b.d}/${b.n}</span></div>${bar(pct(b.d,b.n),colOf(b.s==='pc'?'physique':b.s))}</div>`).join('')||'<div class="mut">Aucun chapitre relié. Utilise « Modifier » ou « Choisir ce qui est relié ».</div>'}</div>
    ${false?'<div class="tiny" style="margin-top:8px">Les liens chapitres ↔ objectif sont posés par défaut (à vérifier) : modifie-les dans chaque fiche.</div>':''}</div>
-  <div class="card"><div class="row"><h2 class="grow" style="margin:0">Dates et échéances</h2><button class="btn sm" data-a="newdl" data-goal="${g.id}">+ Date</button></div>${dls.map(d=>`<div class="li"><span class="grow"><b>${esc(d.t)}</b><div class="tag">${d.date?fmtY(d.date)+(d.time?' · '+d.time+(d.end?'–'+d.end:''):''):'date inconnue, à vérifier'}${d.notes?'<br>'+esc(d.notes):''}</div></span>${relPill(d.rel)}${d.date?`<b>${cdown(d.date)}</b>`:''}<button class="btn sm" data-a="editdl" data-id="${d.id}">Modifier</button></div>`).join('')||'<div class="mut">Aucune date.</div>'}</div>
+  <div class="card"><div class="row"><h2 class="grow" style="margin:0">Dates et échéances</h2><button class="btn sm" data-a="newdl" data-goal="${g.id}">+ Date</button></div>${dls.map(d=>dlRow(d,{notes:1})).join('')||'<div class="mut">Aucune date.</div>'}</div>
   <div class="card"><h2>Documents à préparer</h2>${g.docs.map((d,i)=>`<div class="li ${d.done?'done':''}">${chk(d.done,'tgdoc',g.id+'|'+i)}<span class="tt">${esc(d.t)}</span><button class="btn sm ghost bad" data-a="deldoc" data-id="${g.id}|${i}">Retirer</button></div>`).join('')||'<div class="mut">Aucun document listé.</div>'}<div class="row" style="margin-top:8px"><input type="text" id="newdoc" placeholder="Nouveau document…" class="grow"><button class="btn sm" data-a="adddoc" data-id="${g.id}">Ajouter</button></div></div>
   <div class="card"><h2>Tâches administratives et projets liés</h2>${tasks.map(x=>`<div class="li ${x.status==='done'?'done':''}">${chk(x.status==='done','tgtask',x.id+'|')}<span class="tt">${esc(x.t)} ${x.due?'<span class="tag">'+fmt(x.due)+'</span>':''}</span><button class="btn sm" data-a="edittask" data-id="${x.id}">Voir</button></div>`).join('')||'<div class="mut">Aucune tâche liée.</div>'}<div style="margin-top:8px"><button class="btn sm" data-a="newtask" data-goal="${g.id}">Nouvelle tâche liée</button></div></div>
   <div class="card"><h2>Ressources et notes</h2><textarea data-c="gnote" data-id="${g.id}" data-k="resources" placeholder="Ressources à consulter…">${esc(g.resources)}</textarea><textarea data-c="gnote" data-id="${g.id}" data-k="notes" placeholder="Notes personnelles…" style="margin-top:8px">${esc(g.notes)}</textarea></div>
@@ -1176,7 +1176,7 @@ function propHTML(){
   ${PROP.ch.map((c,i)=>`<label class="li" style="cursor:pointer"><input type="checkbox" data-c="propsel" data-i="${i}" ${c.on?'checked':''}><span class="tt">${c.k==='chdate'?`<span class="cid" style="background:${chCol(c.id)}">${chCode(c.id)}</span> ${esc(chTitle(c.id))} : ${planned(c.id)?fmt(planned(c.id)):'non planifié'} → <b>${fmt(c.to)}</b>`:c.k==='mem'?'Retenir : '+esc(c.t):(c.k==='task'?'Tâche':c.k==='event'?'Événement':'Échéance')+' : '+esc(c.t)+' · '+fmt(c.date)}</span></label>`).join('')}
   <div class="row" style="margin-top:12px">${PROP.ch.length?'<button class="btn pri" data-a="propok">Appliquer la sélection</button>':''}<button class="btn" data-a="propno">${PROP.ch.length?'Refuser':'Fermer'}</button></div></div>`}
 function chatHTML(){
-  return`<div class="chat" id="chat">${S.chat.slice(-30).map(m=>`<div class="msg ${m.r==='u'?'u':'a'}">${esc(m.t)}</div>`).join('')||'<div class="mut sm">Pose une question ou demande une réorganisation. Je propose, tu valides : rien ne change sans ton accord.</div>'}${CHATBUSY?'<div class="msg a">…</div>':''}</div>
+  return`<div class="chat" id="chat">${S.chat.filter(m=>!m.live||CHATBUSY).slice(-30).map((m,i,L)=>`<div class="msg ${m.r==='u'?'u':'a'}${m.live?' live':''}">${esc(m.t)}${m.retry&&i===L.length-1?`<div style="margin-top:6px"><button class="btn sm" data-a="chatretry">Réessayer</button></div>`:''}</div>`).join('')||'<div class="mut sm">Pose une question ou demande une réorganisation. Je propose, tu valides : rien ne change sans ton accord.</div>'}${CHATBUSY?'<div class="msg a">…</div>':''}</div>
   <div class="row nw" style="margin-top:8px"><input type="text" id="chatin" class="grow" placeholder="Ex. : décale la thermo de 3 jours"><button class="btn pri" data-a="send">Envoyer</button></div>
   <div class="tiny" style="margin-top:4px">${SAMPLE===false?'Chat indisponible : connecte l’IA dans Paramètres. Les analyses locales ci-dessus restent utilisables.':'Le chat utilise Gemini avec ta clé : n’envoie pas de données sensibles.'}</div>`}
 function vAi(){
@@ -1189,25 +1189,35 @@ async function getSample(){
   if(SAMPLE!==null&&SAMPLE!==undefined)return SAMPLE;
   try{const c=window.appSvc&&await window.appSvc.use('sample');SAMPLE=c||false}catch(e){SAMPLE=false}
   return SAMPLE}
-async function askAI(text,onlyText,model){
+async function askAI(text,onlyText,model,onText,ctl){
   const sm=await getSample();if(!sm)throw new Error('Le chat n’est pas disponible ici.');
   const sys=`Tu es l'assistant d'organisation d'une personne qui étudie ou se forme (études, révisions, examens). Réponds en français, de façon brève et concrète. Contexte JSON : ${aiContext()}.
 Tu ne modifies jamais rien toi-même. Si tu proposes des changements, termine ta réponse par une ligne unique commençant par PROPOSITION: suivie d'un JSON {"changes":[...]} où chaque élément est l'un de : {"k":"chdate","id":"M12","to":"2026-12-20"}, {"k":"task","t":"...","date":"AAAA-MM-JJ","est":30}, {"k":"event","t":"...","date":"AAAA-MM-JJ","start":"HH:MM","end":"HH:MM"}, {"k":"mem","t":"..."}. N'utilise que des id présents dans le contexte. Ne propose rien si on ne te le demande pas.`;
   const hist=S.chat.slice(-8).map(m=>({role:m.r==='u'?'user':'assistant',content:m.t}));
   hist.push({role:'user',content:text});
-  const r=await sm([{role:'user',content:sys+'\n\nConversation :\n'+hist.map(h=>h.role+': '+h.content).join('\n')}],{cache:false,model:model||'auto',modelTier:model?'quick':'default',effort:model?'low':'medium'});
+  const r=await sm([{role:'user',content:sys+'\n\nConversation :\n'+hist.map(h=>h.role+': '+h.content).join('\n')}],{cache:false,model:model||'auto',modelTier:model?'quick':'default',effort:model?'low':'medium',quiet:!!onText,onText,ctl});
   return r.text}
 function parseProp(txt){
   const i=txt.lastIndexOf('PROPOSITION:');if(i<0)return[txt.trim(),null];
   const msg=txt.slice(0,i).trim();let ch=[];
   try{const j=JSON.parse(txt.slice(i+12).trim());ch=(j.changes||[]).filter(c=>c&&(c.k==='mem'||c.k==='task'||c.k==='event'||(c.k==='chdate'&&CHS[c.id]&&/^\d{4}-\d\d-\d\d$/.test(c.to)))).slice(0,40)}catch(e){}
   return[msg,ch.length?ch:null]}
+let CHATCTL=null;
+function chatLive(){const m=S.chat.find(x=>x.live);const el=document.querySelector('#chat .msg.live');if(!m||!el)return;
+  const t=(m.t||'').split('PROPOSITION:')[0];
+  if(t)el.textContent=t;else el.innerHTML=`<span class="lv"><span class="dot"></span>${m.ph||'Envoi…'} <span style="font-variant-numeric:tabular-nums">${Math.round((Date.now()-m.t0)/1000)} s</span><button class="btn sm ghost" data-a="chatstop" style="margin-left:auto">Annuler</button></span>`;
+  const c=document.getElementById('chat');if(c)c.scrollTop=c.scrollHeight}
 async function sendChat(text){
   if(!text||CHATBUSY)return;
-  S.chat.push({r:'u',t:text});CHATBUSY=true;render();
-  try{const out=await askAI(text,0,(text.length<160&&!/r[ée]organis|planning|d[ée]cal|explique|pourquoi|comment|d[ée]taill/i.test(text))?'auto':0);const[m,ch]=parseProp(out);S.chat.push({r:'a',t:m||'Voici ma proposition.'});if(ch)PROP={title:'Proposition de l’assistant',note:'Vérifie chaque ligne avant d’appliquer.',ch:ch.map(c=>({...c,on:true}))}}
-  catch(e){S.chat.push({r:'a',t:'Je n’ai pas pu répondre : '+(e&&e.message||'erreur')+'. Les analyses rapides fonctionnent sans le chat.'})}
-  CHATBUSY=false;persist();render()}
+  S.chat.push({r:'u',t:text});const live={r:'a',t:'',live:1,t0:Date.now(),ph:'Envoi…'};S.chat.push(live);CHATBUSY=true;render();chatLive();
+  const iv=setInterval(()=>{if(!live.t){if(Date.now()-live.t0>1200)live.ph='L’IA réfléchit…';chatLive()}},1000);
+  CHATCTL={};let out=null,err=null;
+  try{out=await askAI(text,0,(text.length<160&&!/r[ée]organis|planning|d[ée]cal|explique|pourquoi|comment|d[ée]taill/i.test(text))?'auto':0,t=>{live.t=t;chatLive()},CHATCTL)}catch(e){err=e}
+  clearInterval(iv);S.chat=S.chat.filter(x=>x!==live);
+  if(out!=null){const[m,ch]=parseProp(out);S.chat.push({r:'a',t:m||'Voici ma proposition.'});if(ch)PROP={title:'Proposition de l’assistant',note:'Vérifie chaque ligne avant d’appliquer.',ch:ch.map(c=>({...c,on:true}))}}
+  else if(err&&err.code==='cancel')S.chat.push({r:'a',t:'Demande annulée.'});
+  else S.chat.push({r:'a',t:'Je n’ai pas pu répondre : '+(err&&err.message||'erreur')+'.',retry:text});
+  CHATBUSY=false;CHATCTL=null;persist();render()}
 
 /* ===== Settings view ===== */
 function vSet(){
@@ -1517,6 +1527,8 @@ const ACT={
  aibilan(){bilan()},
  an(el){analyze(el.dataset.v)},propok(){applyProp()},propno(){PROP=null;render()},
  openai(){if(view==='ai')return;openModal('ai')},
+ chatstop(){CHATCTL&&CHATCTL.abort&&CHATCTL.abort()},
+ chatretry(){const m=S.chat[S.chat.length-1];if(!m||!m.retry)return;const t=m.retry;S.chat.pop();const u=S.chat[S.chat.length-1];if(u&&u.r==='u'&&u.t===t)S.chat.pop();sendChat(t)},
  send(){const i=$('#chatin');const v=i&&i.value.trim();if(v)sendChat(v)},
  addmem(){const v=$('#memin').value.trim();if(v)mut(()=>S.mem.push({id:uid(),t:v}))},delmem(el){mut(()=>{S.mem=S.mem.filter(m=>m.id!==el.dataset.id)})},
  addinstr(){const v=$('#instin').value.trim();if(v)mut(()=>S.instr.push({id:uid(),t:v}))},delinstr(el){mut(()=>{S.instr=S.instr.filter(m=>m.id!==el.dataset.id)})},
@@ -1538,7 +1550,7 @@ const ACT={
  reset1(){$('#rst').innerHTML='<div class="banner">Cela efface toutes tes données de cet appareil (un point de restauration est créé avant).</div><button class="btn bad" data-a="reset2">Oui, tout réinitialiser</button> <button class="btn" data-a="go" data-v="set">Annuler</button>'},
  reset2(){snapshot();mut(()=>{S=freshState()},'Réinitialisation');load0();view='dash';render()}
 };
-function load0(){S.set=Object.assign({},DEFAULT_SET,S.set);for(const k of ['sessions','tasks','events','custom','deadlines','goals','routines','errors','annales','moodle','objectives','eco','pauses','mem','instr','chat','hist'])if(!S[k])S[k]=[];for(const k of ['cs','res','revdone','remDone'])if(!S[k])S[k]={};buildChapters();applyTheme()}
+function load0(){S.set=Object.assign({},DEFAULT_SET,S.set);if(Array.isArray(S.chat))S.chat=S.chat.filter(m=>!m.live);for(const k of ['sessions','tasks','events','custom','deadlines','goals','routines','errors','annales','moodle','objectives','eco','pauses','mem','instr','chat','hist'])if(!S[k])S[k]=[];for(const k of ['cs','res','revdone','remDone'])if(!S[k])S[k]={};buildChapters();applyTheme()}
 async function doExport(){
   const json=JSON.stringify(S);const name='espace-revisions-'+TODAY()+'.json';
   try{const dl=window.appSvc&&await window.appSvc.use('downloads');if(dl){await dl.save({filename:name,data:json});toast('Sauvegarde proposée au téléchargement');return}}catch(e){}
@@ -1872,5 +1884,5 @@ reduce.addEventListener?.('change',()=>{draw(performance.now());start()});
 fxApply();let n=0;const w=setInterval(()=>{n++;try{if(typeof S!=='undefined'&&S){clearInterval(w);fxApply()}}catch(e){}if(n>40)clearInterval(w)},250)}
 </script>
 
-<script src="lib/three.min.js"></script><script src="js/brain.js?v=20261216035504"></script><script src="js/avis.js?v=20261216035504"></script><script src="js/tour.js?v=20261216035504"></script><script src="js/glue.js?v=20261216035504"></script><script src="js/gcal.js?v=20261216035504"></script>
+<script src="lib/three.min.js"></script><script src="js/brain.js?v=20261216070107"></script><script src="js/avis.js?v=20261216070107"></script><script src="js/tour.js?v=20261216070107"></script><script src="js/glue.js?v=20261216070107"></script><script src="js/gcal.js?v=20261216070107"></script>
 </body></html>
