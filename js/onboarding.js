@@ -356,7 +356,7 @@ function intro(){
   const host=$h('div',{class:'ibrain',role:'button',tabindex:'0','aria-label':'Appuie sur le cerveau pour commencer'});
   const go=()=>{stopIntro();storageChoice()};
   host.addEventListener('click',go);host.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
-  shell($h('h1',{class:'ihead'},'Bienvenue dans ton espace de révisions'),host,
+  shell($h('h1',{class:'ihead'},'Bienvenue dans Neuronly'),host,
     $h('p',{class:'mu ihint'},'Appuie sur le cerveau pour commencer'),
     window.driveEnabled&&driveEnabled()?$h('div',{class:'igoogle'},$h('button',{class:'btn',type:'button',onclick:()=>{restoreDrive()}},'Se connecter avec Google'),$h('div',{class:'mu',id:'obrmsg',role:'status'},'Tu as déjà un espace sauvegardé sur Google Drive ? Reconnecte-toi pour le retrouver.')):null,
     $h('p',{class:'mu',style:'text-align:center'},$h('a',{href:'confidentialite.html',target:'_blank'},'Confidentialité')));
@@ -526,7 +526,7 @@ function driveStep(next){
      $h('li',{},'Sur un autre appareil ou après avoir vidé ton navigateur, tu te reconnectes et tu retrouves tout.'),
      $h('li',{},'L’appli ne lit aucun autre fichier de ton Drive, et nous ne recevons rien : il n’y a pas de serveur.'),
      $h('li',{},'Tu peux te déconnecter à tout moment dans Paramètres.'))),
-   on&&window.gcalSetOn?$h('div',{class:'q'},$h('label',{style:'display:flex;gap:10px;align-items:flex-start;cursor:pointer'},cal,$h('span',{},$h('b',{},'Synchroniser aussi Google Agenda'),$h('br'),$h('span',{class:'mu'},'Tes révisions dans un agenda « Planner », tes événements Google dans ton calendrier. Facultatif.')))):null,
+   on&&window.gcalSetOn?$h('div',{class:'q'},$h('label',{style:'display:flex;gap:10px;align-items:flex-start;cursor:pointer'},cal,$h('span',{},$h('b',{},'Synchroniser aussi Google Agenda'),$h('br'),$h('span',{class:'mu'},'Tes révisions dans un agenda « Neuronly », tes événements Google dans ton calendrier. Facultatif.')))):null,
    on?null:$h('div',{class:'warn'},'Bientôt disponible. En attendant, sauvegarde par fichier dans Paramètres.'),
    msg,
    $h('div',{class:'nav'},$h('button',{class:'btn',onclick:()=>{o.remove();next()}},on?'Passer, plus tard':'Continuer'),on?$h('button',{class:'btn pri',onclick:go},'Se connecter avec Google'):null)))}

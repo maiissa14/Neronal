@@ -1,8 +1,8 @@
 /* Synchronisation facultative avec Google Agenda.
-   Envoi : tâches, révisions et routines vers un agenda « Planner » créé par l'appli dans le compte de la personne.
+   Envoi : tâches, révisions et routines vers un agenda « Neuronly » créé par l'appli dans le compte de la personne.
    Lecture : événements de son agenda principal, affichés (hachurés) dans le Calendrier.
    Aucun serveur : le navigateur parle directement à Google. Accès demandés, seulement quand l'option est activée :
-   - calendar.app.created : créer l'agenda « Planner » et gérer ses événements (aucun autre agenda n'est modifiable) ;
+   - calendar.app.created : créer l'agenda « Neuronly » et gérer ses événements (aucun autre agenda n'est modifiable) ;
    - calendar.events.owned.readonly : lire les événements des agendas dont la personne est propriétaire (lecture seule). */
 (function(){
 'use strict';
@@ -64,12 +64,16 @@ async function api(path,opt,tries){
 window.__gcalFetch=(u,o)=>fetch(u,o);
 const okJson=async r=>{if(!r.ok){let m='';try{m=((await r.json()).error||{}).message||''}catch(e){}const e=new Error('Google Agenda : erreur '+r.status+(m?' ('+m+')':''));e.status=r.status;throw e}return r.status===204?{}:r.json()};
 
-/* agenda dédié « Planner » : retrouvé par son identifiant (gardé ici et dans la sauvegarde), sinon créé */
+/* agenda dédié « Neuronly » : retrouvé par son identifiant (gardé ici et dans la sauvegarde), sinon créé */
+const CAL_DESC='Tâches, révisions et routines envoyées par Neuronly (https://maiissa14.github.io/Neuronly/). Modifie-les dans Neuronly : les changements faits ici seraient remplacés.';
 async function ensureCal(){
   const m=meta();let id=m.calId||(S.set&&S.set.gcalId)||'';
-  if(id){const r=await api('calendars/'+encodeURIComponent(id));if(r.ok){if(m.calId!==id){m.calId=id;setMeta(m)}return id}
+  if(id){const r=await api('calendars/'+encodeURIComponent(id));if(r.ok){if(m.calId!==id){m.calId=id;setMeta(m)}
+    /* ancien nom de l'appli : l'agenda « Planner » déjà créé prend le nouveau nom, une seule fois */
+    if(!m.renamed){try{const c=await r.json();if(c.summary==='Planner')await api('calendars/'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify({summary:'Neuronly',description:CAL_DESC})});m.renamed=1;setMeta(m)}catch(e){}}
+    return id}
     if(r.status!==404&&r.status!==403&&r.status!==410)await okJson(r)}
-  const c=await okJson(await api('calendars',{method:'POST',body:JSON.stringify({summary:'Planner',description:'Tâches, révisions et routines envoyées par Planner (https://maiissa14.github.io/Planner/). Modifie-les dans Planner : les changements faits ici seraient remplacés.',timeZone:tz()})}));
+  const c=await okJson(await api('calendars',{method:'POST',body:JSON.stringify({summary:'Neuronly',description:CAL_DESC,timeZone:tz()})}));
   m.calId=c.id;setMeta(m);try{S.set.gcalId=c.id;persist()}catch(e){}return c.id}
 
 /* ce que l'appli doit envoyer : une entrée par élément et par jour, dans la fenêtre [-7 j ; +60 j] */
@@ -79,7 +83,7 @@ window.gcalDesired=function(){
     for(const it of L){if(!KIND[it.k])continue;
       const key=it.k+':'+(it.k==='slot'?it.slot:it.id)+':'+d,id='pl'+hash(key);
       const sum=(it.done?'✓ ':'')+(it.k==='ch'?'Révision · ':it.k==='ses'&&it.sub?it.sub+' · ':'')+(it.t||KIND[it.k]);
-      const ev={id,summary:sum.slice(0,250),description:(it.sub||KIND[it.k])+' · ajouté par Planner',
+      const ev={id,summary:sum.slice(0,250),description:(it.sub||KIND[it.k])+' · ajouté par Neuronly',
         extendedProperties:{private:{app:'planner',k:it.k}},reminders:{useDefault:true},transparency:it.done?'transparent':'opaque'};
       if(it.st!=null&&!it.all){const en=Math.max(it.st+5,it.en!=null?it.en:it.st+30);
         const at=m=>{const dd=plus(d,Math.floor(m/1440)),mm=m%1440;return{dateTime:dd+'T'+p2(Math.floor(mm/60))+':'+p2(mm%60)+':00',timeZone:Z}};
@@ -178,11 +182,11 @@ const sv=VIEWS.set;
 VIEWS.set=function(){const h=sv.apply(this,arguments);if(!gcalEnabled())return h;window.gcalWarm();
   const m=meta(),rd=gcalReady(),ck=(k,l,s)=>`<label class="row" style="gap:8px;margin:4px 0;align-items:flex-start"><input type="checkbox" data-c="gcopt" data-k="${k}" ${m[k]!==false?'checked':''} style="width:18px;height:18px;margin-top:2px"><span><b class="sm">${l}</b><br><span class="tiny mut">${s}</span></span></label>`;
   const card=`<div class="card" id="gccard"><h2>Google Agenda</h2>
-   <div class="sm mut">Facultatif. Tes tâches, révisions et routines (7 jours passés et 60 jours à venir) sont envoyées dans un agenda « Planner » créé dans ton compte Google, et mises à jour ou supprimées en même temps que dans l’appli. Tes événements Google s’affichent, hachurés, dans le Calendrier. L’appli ne peut modifier que l’agenda « Planner » : ton agenda principal est seulement lu. Aucun serveur de notre côté.</div>
-   ${m.on?`<div style="margin-top:8px">${ck('push','Envoyer mes tâches, révisions et routines','Dans l’agenda « Planner » de ton compte Google.')}${ck('read','Afficher mes événements Google dans le Calendrier','Lecture seule de ton agenda principal.')}</div>
+   <div class="sm mut">Facultatif. Tes tâches, révisions et routines (7 jours passés et 60 jours à venir) sont envoyées dans un agenda « Neuronly » créé dans ton compte Google, et mises à jour ou supprimées en même temps que dans l’appli. Tes événements Google s’affichent, hachurés, dans le Calendrier. L’appli ne peut modifier que l’agenda « Neuronly » : ton agenda principal est seulement lu. Aucun serveur de notre côté.</div>
+   ${m.on?`<div style="margin-top:8px">${ck('push','Envoyer mes tâches, révisions et routines','Dans l’agenda « Neuronly » de ton compte Google.')}${ck('read','Afficher mes événements Google dans le Calendrier','Lecture seule de ton agenda principal.')}</div>
    <div class="sm" style="margin-top:6px">État : <b id="gcst">${esc(rd?(status||'connecté'):'en pause : reconnecte-toi pour reprendre')}</b>${m.last?' · dernière synchro '+esc(new Date(m.last).toLocaleString('fr-FR')):''}</div>
    <div class="row" style="margin-top:8px;flex-wrap:wrap">${`<button class="btn pri" data-a="gcnow">${rd?'Synchroniser maintenant':'Se reconnecter'}</button>`}<button class="btn" data-a="gcoff">Désactiver</button></div>`
-   :`<div class="row" style="margin-top:8px"><button class="btn pri" data-a="gcon">Activer la synchronisation</button></div><div class="tiny mut" style="margin-top:6px">Google te demandera l’autorisation à ce moment-là. Si Google affiche « Google n’a pas validé cette application », c’est normal pour une appli personnelle : clique sur « Paramètres avancés » puis « Accéder à Planner ».</div>`}
+   :`<div class="row" style="margin-top:8px"><button class="btn pri" data-a="gcon">Activer la synchronisation</button></div><div class="tiny mut" style="margin-top:6px">Google te demandera l’autorisation à ce moment-là. Si Google affiche « Google n’a pas validé cette application », c’est normal pour une appli personnelle : clique sur « Paramètres avancés » puis « Accéder à Neuronly ».</div>`}
    <div class="tiny mut" style="margin-top:8px">L’accès Google dure 1 heure : après une pause, un clic sur « Se reconnecter » (ou « Reprendre ») relance la synchro. Sur iPhone et iPad, pour voir ces agendas dans l’app Calendrier : Réglages > Calendrier > Comptes (ou Réglages > Apps > Calendrier > Comptes) > Ajouter un compte > Google, puis active « Calendriers ».</div></div>`;
   const i=h.indexOf('<div class="card" id="drvcard">');
   if(i<0)return h+card;const j=h.indexOf('</div></div>',i);return j<0?h+card:h.slice(0,j+12)+card+h.slice(j+12)};
@@ -192,7 +196,7 @@ ACT.gcon=async function(){const s=document.querySelector('#gccard .btn.pri');if(
   catch(e){const m2=meta();if(!m2.granted){m2.on=false;setMeta(m2)}toast(e.message||'Connexion impossible');render()}};
 ACT.gcnow=async function(){try{if(!gcalReady())await gcalSignIn();await syncAll();render()}catch(e){toast(e.message||'Échec')}};
 ACT.gcoff=async function(){
-  const m=meta();const del=m.calId&&gcalReady()?await confirmDlg('Supprimer aussi l’agenda « Planner » de Google ?','La synchronisation s’arrête dans tous les cas. Si tu supprimes l’agenda, ses événements disparaissent de Google Agenda ; sinon ils restent tels quels. Tes données dans l’appli ne changent pas.','Supprimer l’agenda'):false;
+  const m=meta();const del=m.calId&&gcalReady()?await confirmDlg('Supprimer aussi l’agenda « Neuronly » de Google ?','La synchronisation s’arrête dans tous les cas. Si tu supprimes l’agenda, ses événements disparaissent de Google Agenda ; sinon ils restent tels quels. Tes données dans l’appli ne changent pas.','Supprimer l’agenda'):false;
   if(del){try{await okJson(await api('calendars/'+encodeURIComponent(m.calId),{method:'DELETE'}));m.calId='';try{S.set.gcalId='';persist()}catch(e){}}catch(e){toast(e.message)}}
   m.on=false;m.last=0;m.granted=false;setMeta(m);forget();localStorage.removeItem(KE);idx=null;clearTimeout(timer);
   toast(del?'Synchronisation arrêtée et agenda supprimé':'Synchronisation arrêtée');render()};
@@ -206,7 +210,7 @@ if(va)VIEWS.acct=function(){const h=va.apply(this,arguments);if(!gcalEnabled())r
    ${line('Google Drive',dl?(dr?'Sauvegarde automatique active':'Activé, en pause'):'Non activé',dl?'':'<button class="btn sm" data-a="acctlink">Activer</button>')}
    ${line('Google Agenda',m.on?(gr?'Synchronisé'+(m.last?' · '+esc(new Date(m.last).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})):''):'Activé, en pause'):'Non activé',
      m.on?(gr?'':'<button class="btn sm" data-a="gcnow">Reprendre</button>')+'<button class="btn sm" data-a="gcoff">Désactiver</button>':'<button class="btn sm pri" data-a="gcon">Activer</button>')}
-   <p class="tiny mut" style="margin:10px 0 0">Google Agenda : tes tâches, révisions et routines vont dans un agenda « Planner » de ton compte, et tes événements Google s’affichent dans le Calendrier. Réglages détaillés dans Paramètres.</p></div>`;
+   <p class="tiny mut" style="margin:10px 0 0">Google Agenda : tes tâches, révisions et routines vont dans un agenda « Neuronly » de ton compte, et tes événements Google s’affichent dans le Calendrier. Réglages détaillés dans Paramètres.</p></div>`;
   return (m.on&&!dl?h.replace('Aucun compte Google n’est connecté.','La sauvegarde Google Drive n’est pas activée.'):h)+card};
 document.addEventListener('change',e=>{const el=e.target;if(!el.dataset||el.dataset.c!=='gcopt')return;const m=meta();m[el.dataset.k]=el.checked;setMeta(m);
   if(el.dataset.k==='read'&&!el.checked){localStorage.removeItem(KE);idx=null}
