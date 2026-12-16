@@ -27,7 +27,7 @@ const STEPS=[
  {sec:'Planning',z:'etu',v:'study',sel:['[data-a="spl"][data-v="distrib"]','[data-a="replan"]'],t:'Organiser le planning',x:'« Répartir les non planifiés » place tes chapitres sur les jours libres. Tu peux aussi réorganiser une période, décaler à partir d’un jour, ou déplanifier.'},
  {sec:'Planning',z:'etu',v:'study',sel:'[data-a="replan"]',t:'Replanifier les retards',x:'Un chapitre en retard ? Un clic le replace automatiquement sur les prochains jours.'},
  {sec:'Planning',z:'etu',v:'study',sel:'[data-a="pause"]',opt:1,t:'Mettre en pause',x:'Une semaine de vacances ou de maladie : mets une période en pause, le planning s’adapte.'},
- {sec:'Planning',z:'etu',v:'js',sel:'.main h1',t:'Mes J',x:'Coche un cours ou un exercice : ses révisions espacées (J) apparaissent ici, pour savoir quand le revoir.'},
+ {sec:'Planning',z:'etu',v:'js',sel:'.main h1',t:'Mes révisions',x:'Coche un cours ou un exercice : ses révisions espacées (J+1, J+3, J+7…) apparaissent ici, pour savoir quand le revoir.'},
  /* ---- Flashcards ---- */
  {sec:'Flashcards',z:'etu',v:'anki',sel:'.main .tabs',t:'Flashcards',x:'Le Générateur (avec l’IA, si tu l’as connectée), Importer (depuis un fichier texte ou un collage, sans IA) et tes Flashcards à réviser.'},
  {sec:'Flashcards',z:'etu',v:'anki',ai:1,sel:{tx:'Comment ça marche'},opt:1,t:'Le générateur',x:'Choisis un chapitre, le générateur fabrique des cartes que tu importes dans tes flashcards.'},
