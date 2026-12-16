@@ -634,6 +634,7 @@ function regionsFor(m){
   if(m==='subj'){const l=SUBJ_ORDER.filter(k=>SUBJ[k]);return l.length>=2?l.map(k=>({name:SUBJ[k],color:colOf(k),k})):null}
   const zc=zoneColors();const l=[['Études',zc.etu,'etu'],['Perso',zc.perso,'perso'],['Pro',zc.pro,'pro']].filter(x=>zoneOn(x[2])).map(x=>({name:x[0],color:x[1]}));
   (S.set.spaces||[]).filter(s=>s.on!==false).forEach(s=>l.push({name:s.name,color:s.color,id:s.id}));return (l.length>3||(l.length>1&&(S.set.spaces||[]).some(s=>s.on!==false)))?l:null}
+function baseCols(zc){if(mode==='subj'){const l=SUBJ_ORDER.filter(k=>SUBJ[k]);if(l.length>=2)return{hypophyse:colOf(l[0])};const c=l.length?colOf(l[0]):zc.etu;return{etudes:c,perso:c,pro:c,hypophyse:c,centre:c}}return{etudes:zc.etu,perso:zc.perso,pro:zc.pro,hypophyse:zc.etu,centre:zc.etu}}
 function onZone(n){if(!n)return;
   if(mode==='subj'){const k=SUBJ_ORDER.find(k=>SUBJ[k]===n);if(k)ACT.brsub({dataset:{k}});return}
   let v=NAME2V[n];if(!v){const s=(S.set.spaces||[]).find(x=>x.name===n);if(s&&s.on!==false)v=s.id}
@@ -654,13 +655,13 @@ window.Brain={
     if(!slot){if(host.parentNode!==park)park.append(host);return}
     mode=slot.dataset.mode;slot.append(host);slot.setAttribute('role','img');slot.setAttribute('aria-label','Cerveau 3D : '+(mode==='zones'?'touche un espace (Études, Perso, Pro) pour l’ouvrir':'cerveau décoratif ; choisis une matière dans la liste'));
     chips(slot);
-    if(inst){try{inst.setTheme(dark()?'dark':'light');const rg=regionsFor(mode);const zc=zoneColors();inst.setColors({etudes:zc.etu,perso:zc.perso,pro:zc.pro,hypophyse:zc.etu,centre:zc.etu});inst.setRegions(rg);inst.setFocus(mode==='subj'&&!rg?'Études':null)}catch(e){}return}
+    if(inst){try{inst.setTheme(dark()?'dark':'light');const rg=regionsFor(mode);const zc=zoneColors();inst.setColors(baseCols(zc));inst.setRegions(rg);inst.setFocus(mode==='subj'&&!rg?'Études':null)}catch(e){}return}
     if(busy||state===3)return;busy=true;
     host.innerHTML='<div class="mut" style="display:grid;place-items:center;height:100%">Chargement du cerveau…</div>';
-    load().then(()=>{host.innerHTML='';return BrainViz.mountBrain(host,{dataUrl:'lib/points.bin',theme:dark()?'dark':'light',fit:true,autoRotate:true,highlightOnClick:false,onZone,regions:regionsFor(mode),colors:{etudes:zoneColors().etu,perso:zoneColors().perso,pro:zoneColors().pro,hypophyse:zoneColors().etu,centre:zoneColors().etu}})})
+    load().then(()=>{host.innerHTML='';return BrainViz.mountBrain(host,{dataUrl:'lib/points.bin',theme:dark()?'dark':'light',fit:true,autoRotate:true,highlightOnClick:false,onZone,regions:regionsFor(mode),colors:baseCols(zoneColors())})})
      .then(b=>{inst=b;busy=false;state=2;try{b.setFocus(mode==='subj'&&!regionsFor(mode)?'Études':null)}catch(e){}})
      .catch(()=>{busy=false;state=3;host.innerHTML='<div class="mut" style="display:grid;place-items:center;height:100%">Le cerveau 3D n’a pas pu se charger. Utilise les boutons.</div>'})},
-  refresh(){if(inst){try{inst.setTheme(dark()?'dark':'light');const zc=zoneColors();inst.setColors({etudes:zc.etu,perso:zc.perso,pro:zc.pro,hypophyse:zc.etu,centre:zc.etu});if(mode)inst.setRegions(regionsFor(mode))}catch(e){}}}};
+  refresh(){if(inst){try{inst.setTheme(dark()?'dark':'light');const zc=zoneColors();inst.setColors(baseCols(zc));if(mode)inst.setRegions(regionsFor(mode))}catch(e){}}}};
 const _at2=applyTheme;applyTheme=function(){_at2.apply(this,arguments);try{Brain.refresh()}catch(e){}};
 })();
 
