@@ -220,3 +220,25 @@ window.__keyProg=function(el){if(!el)return()=>{};
   const W={1:45,2:90,3:100};
   tick=setInterval(()=>{if(!lab.isConnected){clearInterval(tick);return}const s=Math.round((Date.now()-t0)/1000);if(s>=4&&lab&&!/s\)$/.test(lab.textContent))lab.textContent=lab.textContent.replace(/…$/,'… ('+s+' s)');else if(lab)lab.textContent=lab.textContent.replace(/\(\d+ s\)$/,'('+s+' s)')},1000);
   return (n,t)=>{requestAnimationFrame(()=>{bar.style.width=W[n]+'%'});lab.textContent=t;pb.setAttribute('aria-valuenow',n);if(n>=3)clearInterval(tick)}};
+
+/* ---------- heures : on les tape (« 9 », « 9h10 », « 9,10 », « 910 ») au lieu de la molette ---------- */
+(function(){
+function norm(v){v=String(v||'').trim().toLowerCase();if(!v)return'';
+  if(!/\d/.test(v))return null;
+  let h,m;const p=v.replace(/\s*(h|:|\.|,|\s)\s*/g,':').replace(/[^0-9:]/g,'');
+  if(p.includes(':')){const a=p.split(':').filter(x=>x!=='');h=+a[0];m=a[1]!=null?+a[1].slice(0,2):0}
+  else if(p.length<=2){h=+p;m=0}else if(p.length===3){h=+p[0];m=+p.slice(1)}else if(p.length===4){h=+p.slice(0,2);m=+p.slice(2)}else return null;
+  if(!(h>=0&&h<24&&m>=0&&m<60))return null;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')}
+window.normTime=norm;
+function conv(i){if(i.dataset.tt)return;i.dataset.tt=1;const v=i.value;i.type='text';i.setAttribute('inputmode','decimal');i.setAttribute('autocomplete','off');
+  if(!i.placeholder)i.placeholder='ex. 9h10';i.value=v;i.classList.add('ttin');if(!i.title)i.title='Tape l’heure : 9, 9h10, 9,10 ou 910'}
+function fix(i,fire){const raw=i.value,n=norm(raw);
+  if(n===null){i.setAttribute('aria-invalid','true');return false}
+  i.removeAttribute('aria-invalid');if(n!==raw){i.value=n;if(fire)i.dispatchEvent(new Event('input',{bubbles:true}))}return true}
+window.addEventListener('change',e=>{const i=e.target;if(i&&i.classList&&i.classList.contains('ttin'))fix(i,false)},true);
+window.addEventListener('focusout',e=>{const i=e.target;if(i&&i.classList&&i.classList.contains('ttin')&&!fix(i,true)){try{(window.toast||alert)('Heure non comprise : écris par exemple 9, 9h10 ou 9,10')}catch(_){}}},true);
+const st=document.createElement('style');st.textContent='input.ttin{width:7.5em;max-width:100%;font-variant-numeric:tabular-nums}input.ttin[aria-invalid=true]{outline:2px solid var(--bad,#e5484d);outline-offset:1px}';
+const go=()=>{document.head.appendChild(st);document.querySelectorAll('input[type=time]').forEach(conv);
+  new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;if(n.matches&&n.matches('input[type=time]'))conv(n);else if(n.querySelectorAll)n.querySelectorAll('input[type=time]').forEach(conv)}}).observe(document.documentElement,{childList:true,subtree:true})};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+})();
