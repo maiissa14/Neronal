@@ -1,6 +1,6 @@
 # Planner
 
-Créé par [maiissa14](https://github.com/maiissa14).
+Créé par **Maïssa Oufkir**, étudiante ([maiissa14](https://github.com/maiissa14) sur GitHub).
 
 Planner est un espace de planning et de révisions qui se personnalise à la première ouverture. Il s'adresse aux lycéens, aux étudiants et à toute personne qui prépare des examens ou des concours et veut tout garder au même endroit.
 
@@ -36,4 +36,4 @@ Planner est un espace de planning et de révisions qui se personnalise à la pre
 
 ## Licence et crédits
 
-© 2026 [maiissa14](https://github.com/maiissa14). Tous droits réservés : l'application est gratuite à utiliser, mais le code et le contenu ne peuvent pas être copiés, modifiés ni redistribués sans autorisation écrite (voir [LICENSE](LICENSE)). Les bibliothèques tierces incluses gardent leurs propres licences libres, listées dans [LICENSES.md](LICENSES.md).
+© 2026 Maïssa Oufkir ([maiissa14](https://github.com/maiissa14)). Tous droits réservés : l'application est gratuite à utiliser, mais le code et le contenu ne peuvent pas être copiés, modifiés ni redistribués sans autorisation écrite (voir [LICENSE](LICENSE)). Les bibliothèques tierces incluses gardent leurs propres licences libres, listées dans [LICENSES.md](LICENSES.md).

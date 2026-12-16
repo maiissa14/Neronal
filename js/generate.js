@@ -67,6 +67,14 @@ window.PERSONALIZE=function(S,profile){
   S.set.chapMin=chapMin;
   S.set.perDay=Math.max(1,Math.round(hWd*60/chapMin));
   S.set.dayMax=Math.max(60,Math.round(Math.max(hWd,hWe,1)*60));
+  {const exoN={'1 jour':1,'2 jours':2,'3 jours':3,'4 jours':4,'5 jours':5,'Tous les jours':7}[A['2.10b']]||({Parfois:2,Souvent:4}[A['2.10']]||0);
+   const PRE={1:[6],2:[2,6],3:[1,3,5],4:[1,2,4,5],5:[1,2,3,4,5],7:[0,1,2,3,4,5,6]};
+   const WDI={Lundi:1,Mardi:2,Mercredi:3,Jeudi:4,Vendredi:5,Samedi:6,Dimanche:0};
+   const restSel=(Array.isArray(A['2.10e'])?A['2.10e']:[]).map(n=>WDI[n]).filter(x=>x!==undefined);
+   const days=(A['2.10']==='Jamais'?[]:(PRE[exoN]||[])).filter(d=>!restSel.includes(d));
+   S.subjects.forEach(x=>{x.exo=days.length>0;x.exoDays=days.slice()});
+   S.set.rest=restSel;S.set.rhythm={fc:+(A['2.10d']||0)||0,exoN:2,fresh:1};
+   const cp={'1 par jour':1,'2 par jour':2,'3 par jour':3,'4 par jour':4}[A['2.10c']];if(cp)S.set.perDay=cp}
   const wake=(A['4.3']||{}).wake,sleep=(A['4.3']||{}).sleep;
   S.set.startHour=wake?Math.max(0,Math.min(12,+wake.split(':')[0])):({'Le matin':7,'L’après-midi':9,'Le soir':9}[A['4.2']]||7);
   S.set.theme={'Sombre':'dark','Clair':'light','Suivre l’appareil':'auto'}[A['8.1']]||'dark';
