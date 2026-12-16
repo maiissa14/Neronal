@@ -18,7 +18,8 @@ window.SCHEDULE=function(S,A,spread){
   const wd=+(A['4.1']||{}).wd,we=+(A['4.1']||{}).we,hWd=isFinite(wd)&&wd>=0?wd:3,hWe=isFinite(we)&&we>=0?we:3;
   const chapMin=S.set.chapMin||60;
   const rest=new Set((A['4.5']||[]).filter(x=>x!=='Aucun').map(x=>DAYS.findIndex(d=>d===x)));
-  const blocked=(A['4.7']||[]).filter(b=>b.from&&b.to);
+  /* vacances : celles de l'appli (Paramètres) si elles existent, sinon celles du questionnaire */
+  const blocked=((S.set.vac&&Array.isArray(S.set.vac.periods))?S.set.vac.periods:(A['4.7']||[])).filter(b=>b&&b.from&&b.to);
   const isOff=d=>rest.has(dow(d))||blocked.some(b=>d>=b.from&&d<=b.to);
   const subs=S.subjects.map(x=>x.k);
   const todo=S.custom.filter(c=>!(S.cs[c.id]||{}).d).sort((a,b)=>a.ord-b.ord);
@@ -122,9 +123,10 @@ window.PERSONALIZE=function(S,profile){
   if((A['1.4']||[]).includes('Pro')||A['7.1'])cats.push(['Professionnel','#5e5ce6']);
   cats.push(['Administration','#f08a24'],['Vie personnelle','#a1a1a8']);
   const seen=new Set();S.set.cats=cats.filter(c=>!seen.has(c[0])&&seen.add(c[0]));
+  /* vacances (zone, type d'études, périodes vérifiées) : affichées dans le calendrier, sans chapitres ni cours fixes */
+  S.set.vac=window.VAC?window.VAC.clean(window.VAC.fromAnswers(A)):{periods:(A['4.7']||[]).filter(b=>b&&b.from&&b.to).map(b=>({label:b.label||'Vacances',from:b.from,to:b.to,src:'perso'})),mode:'off'};
   /* planning initial */
   window.SCHEDULE(S,A,!!examDate);
-  const blocked=(A['4.7']||[]).filter(b=>b.from&&b.to);
   /* routines */
   S.routines=[];
   const RT={'Réveil':['07:00',['Se lever','Boire un verre d’eau','Ouvrir les volets']],'Sport':['18:00',['Séance de sport','Étirements']],'Lecture':['21:00',['Lire 20 minutes']],
@@ -141,7 +143,6 @@ window.PERSONALIZE=function(S,profile){
     const sj=c.subj?S.subjects.find(x=>x.name===c.subj):null;
     S.events.push({id:uid(),t:c.title,type:'event',date:d,start:c.start||'',end:c.end||'',cat:'Études',notes:'',sk:sj?sj.k:'',sjn:c.subj||'',rec:{f:'weekly',every:EV[c.every]||1,end:c.to||'',days:[+c.day]}})}
   for(const c of(A['6.2']||[]))if(c.title&&c.day!=null&&c.day!=='')addWeekly(c.title,+c.day,c.start,c.end,'Vie personnelle');
-  for(const b of blocked)S.events.push({id:uid(),t:b.label||'Pas de travail',type:'pause',date:b.from,start:'',end:'',cat:'Vie personnelle',notes:'',rec:null});
   /* tâches : documents, objectifs perso */
   S.tasks=[];
   for(const d of(A['3.5']||[]))if(d)S.tasks.push({id:uid(),t:'Préparer : '+d,desc:'',cat:'Administration',prio:2,date:'',time:'',est:30,due:examDate?addD(examDate,-14):'',status:'todo',goal:gid,mand:false,rec:null,rem:null,subs:[],notes:'',rd:{},rep:0});

@@ -27,7 +27,6 @@ const Q=[
 {id:'1.3',s:1,t:'Quelle est ta situation principale ?',type:'single',opts:SIT},
 {id:'1.4',s:1,t:'Quelles parties veux-tu utiliser ?',type:'multi',opts:['Études','Perso','Pro'],min:1,def:['Études'],hint:'Tu pourras en ajouter plus tard.'},
 {id:'1.5',t:'Dans quel pays étudies-tu ?',type:'single',opts:['France','Belgique','Suisse','Québec','Maghreb','Autre']},
-{id:'1.6',t:'Dans quelle zone de vacances es-tu ?',type:'single',opts:['A','B','C','Corse','Outre-mer','Je ne sais pas'],show:()=>A['1.5']==='France',hint:'Pour placer tes vacances.'},
 {id:'1.7',off:1,t:'Prépares-tu un concours ?',type:'single',opts:['Non','Oui'],def:'Non',show:()=>zone('Études'),hint:'Si oui, la page Objectifs affiche aussi la partie concours. Tu pourras le changer dans Paramètres.'},
 {id:'2.1',s:1,t:'Quel est ton niveau ou ta classe ?',type:'level',show:()=>zone('Études')},
 {id:'2.2',s:1,t:'Quelle est ta filière ou tes spécialités ?',type:'filiere',show:()=>zone('Études')},
@@ -63,7 +62,7 @@ const Q=[
 {id:'4.4',t:'Quels sont tes cours fixes de la semaine ?',type:'list',max:30,fields:[['title','Intitulé',{ph:'Ex. Cours de maths'}],['subj','Matière',{subj:true}],['day','Jour',{days:true}],['start','Début',{type:'time'}],['end','Fin',{type:'time'}],['every','Rythme',{sel:['Chaque semaine','Une semaine sur deux','Une semaine sur trois','Une semaine sur quatre'],def:'Chaque semaine',top:1}],['from','Du',{type:'date',lbl:1}],['to','Au',{type:'date',lbl:1}]],hint:'Aucune séance ne sera placée sur ces créneaux.',more:'« Du » et « Au » sont facultatifs : par exemple, mets les dates du premier semestre, puis ajoute les cours du deuxième semestre avec leurs propres dates. Pour « une semaine sur deux », la première semaine est celle de la date « Du » (ou cette semaine).'},
 {id:'4.5',t:'Quels jours te reposes-tu ?',type:'multi',opts:[...DAYS_ORDER,'Aucun'],exclusive:'Aucun',hint:'Rien n’est prévu ces jours-là.'},
 {id:'4.6',t:'Combien de temps dure une séance de travail ?',type:'single',opts:['25 min','45 min','60 min','90 min'],def:'60 min'},
-{id:'4.7',t:'As-tu des périodes où tu ne travailles pas (vacances, voyage, stage) ?',type:'list',max:12,fields:[['label','Intitulé',{ph:'Ex. vacances de Noël'}],['from','Du',{type:'date'}],['to','Au',{type:'date'}]]},
+{id:'4.7',s:1,t:'Quelles sont tes vacances ?',type:'vac',show:()=>zone('Études'),hint:'On te propose les dates de ta zone, tu vérifies et tu modifies. Ajoute aussi un voyage ou un stage : rien n’est prévu ces jours-là. Tu pourras tout changer dans Paramètres.'},
 {id:'5.1',s:1,t:'Quelle méthode de révision veux-tu ?',type:'single',opts:['Méthode des J (J1, J3, J5, J7, J10, J14, J30, J60, J90)','Espacement classique (J1, J3, J7, J14, J30)','Aucune révision automatique','Choisis pour moi'],def:'Choisis pour moi'},
 {id:'5.2',s:1,t:'Veux-tu utiliser des flashcards ?',type:'single',opts:['Oui','Non','Plus tard'],def:'Oui'},
 {id:'2.10d',th:'5',t:'Combien de flashcards veux-tu réviser ?',type:'single',opts:['Aucune','10 par jour','20 par jour','30 par jour','40 par jour','50 par semaine','100 par semaine','200 par semaine'],show:()=>zone('Études')&&A['5.2']!=='Non'&&A['5.2']!=='Plus tard'},
@@ -223,6 +222,8 @@ function build(q,redraw){
         line.append(el)}
       line.append($h('button',{class:'btn',type:'button',onclick:()=>{rows.splice(i,1);save();redraw()},'aria-label':'Retirer'},'×'));out.push(line)});
     if(rows.length<(q.max||10))out.push($h('button',{class:'btn',type:'button',onclick:()=>{rows.push({});save();redraw()}},'+ Ajouter'));return out}
+  if(q.type==='vac'){if(!window.VAC)return out;if(!A['4.7v']||typeof A['4.7v']!=='object')A['4.7v']=window.VAC.fromAnswers(A);
+    out.push(window.VAC.editor(A['4.7v'],v=>{A['4.7']=window.VAC.toList(v);save()}));return out}
   if(q.type==='remind'){const v=A[id]||(A[id]={on:true,time:'09:00',before:3});
     out.push($h('div',{class:'opts'},chip('Oui',v.on,()=>{v.on=true;save();redraw()}),chip('Non',!v.on,()=>{v.on=false;save();redraw()})));
     if(v.on)out.push($h('div',{class:'row'},$h('label',{},'Heure ',$h('input',{type:'time',value:v.time,onchange:e=>{v.time=e.target.value;save()}})),$h('label',{},'Jours avant une échéance ',$h('input',{type:'number',min:0,max:30,value:v.before,style:'width:70px',onchange:e=>{v.before=e.target.value;save()}}))),
