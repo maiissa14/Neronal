@@ -16,8 +16,8 @@ function loadGsi(){return gsi||(gsi=new Promise((ok,ko)=>{if(window.google&&goog
 window.driveWarm=()=>{try{loadGsi().catch(()=>{})}catch(e){}};
 window.driveSignIn=function(interactive){
   const go=()=>new Promise((ok,ko)=>{
-    client=google.accounts.oauth2.initTokenClient({client_id:cid(),scope:SCOPE,
-      callback:r=>{if(r.error)return ko(new Error(r.error_description||r.error));token=r.access_token;tokenExp=Date.now()+((+r.expires_in||3600)-60)*1000;ok(token)},
+    client=google.accounts.oauth2.initTokenClient({client_id:cid(),scope:SCOPE+((window.gcalExtraScopes&&gcalExtraScopes())?' '+gcalExtraScopes():''),
+      callback:r=>{if(r.error)return ko(new Error(r.error_description||r.error));token=r.access_token;tokenExp=Date.now()+((+r.expires_in||3600)-60)*1000;try{window.gcalAdopt&&gcalAdopt(r)}catch(e){}ok(token)},
       error_callback:e=>ko(new Error(e&&e.type==='popup_closed'?'Fenêtre fermée avant la fin.':'Connexion Google impossible ('+((e&&e.type)||'erreur')+').'))});
     client.requestAccessToken({prompt:meta().linked?'':'consent'})});
   /* si le script Google est déjà chargé, on ouvre la fenêtre tout de suite (Safari exige que ce soit dans le geste de l'utilisateur) */
@@ -57,6 +57,8 @@ window.driveEmail=()=>meta().email||'';
 window.driveWho=async function(){const r=await(await api('drive/v3/about?fields=user(displayName,emailAddress)')).json();const m=meta();m.email=(r.user||{}).emailAddress||'';m.gname=(r.user||{}).displayName||'';setMeta(m);return m};
 window.driveUnlink=function(){const t=token;token=null;meta().linked=false;localStorage.removeItem(K);try{t&&window.google&&google.accounts.oauth2.revoke(t,()=>{})}catch(e){}};
 window.driveMeta=meta;
+/* jeton obtenu par la connexion Google Agenda : repris s'il couvre aussi la sauvegarde Drive (une seule fenêtre Google) */
+window.driveAdopt=function(r){try{if(r&&r.access_token&&meta().linked&&google.accounts.oauth2.hasGrantedAllScopes(r,SCOPE)){token=r.access_token;tokenExp=Date.now()+((+r.expires_in||3600)-60)*1000;driveSchedule()}}catch(e){}};
 /* première connexion sur cet appareil : proposer de restaurer si une sauvegarde existe déjà */
 window.driveLink=async function(){
   await driveSignIn(true);const m=meta();m.linked=true;setMeta(m);

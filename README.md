@@ -31,6 +31,7 @@ Planner est un espace de planning et de révisions qui se personnalise à la pre
 
 - Tout reste dans ton navigateur, sur ton appareil. Rien n'est envoyé à un serveur de l'application.
 - La sauvegarde Google Drive est facultative. Elle se trouve dans « Mon compte », en haut à gauche, et enregistre un fichier privé dans ton propre Drive, que seule l'application peut lire.
+- La synchronisation Google Agenda est facultative (Paramètres) : tes tâches, révisions et routines vont dans un agenda « Planner » de ton compte Google, et tes événements Google s'affichent dans le Calendrier.
 - L'export et l'import de fichier sont aussi disponibles dans les Paramètres.
 - Détails dans la [politique de confidentialité](confidentialite.html).
 
