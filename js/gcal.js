@@ -137,13 +137,21 @@ window.dayItems=function(date){const L=di.apply(this,arguments);const m=meta();i
 const setStatus=t=>{status=t;const e=document.getElementById('gcst');if(e)e.textContent=t};
 async function syncAll(){
   if(!meta().on||!gcalReady())return;if(busy){pending=true;return}busy=true;setStatus('Synchronisation en cours…');
-  try{const r=await gcalPush();const n=await gcalPull();const m=meta();m.last=Date.now();m.granted=true;setMeta(m);
+  try{const r=await gcalPush();const n=await gcalPull();const m=meta();m.last=Date.now();m.granted=true;m.dirty=false;setMeta(m);
     setStatus('À jour à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+((r.ins||r.upd||r.del)?' · '+[r.ins&&r.ins+' ajouté(s)',r.upd&&r.upd+' modifié(s)',r.del&&r.del+' supprimé(s)'].filter(Boolean).join(', '):'')+(meta().read!==false?' · '+n+' événement(s) Google lus':''));
     if(window.__getView&&__getView()==='cal')render()}
   catch(e){setStatus(e.message||'Erreur de synchronisation')}
   finally{busy=false;if(pending){pending=false;schedule(3000)}}}
 window.gcalSync=syncAll;
-function schedule(ms){if(!meta().on||!gcalReady())return;clearTimeout(timer);timer=setTimeout(syncAll,ms==null?15000:ms)}
+/* sans sauvegarde Drive : le prochain appui renouvelle l'accès quand des changements attendent (avec Drive, c'est la connexion Drive qui le fait) */
+let lastTry=0;
+document.addEventListener('pointerdown',()=>{try{const m=meta();
+  if(!m.on||!m.granted||!m.dirty||busy||!gcalEnabled()||(window.driveLinked&&driveLinked()))return;
+  if(gcalReady()&&tokenExp-Date.now()>300000)return;
+  if(!(window.google&&google.accounts&&google.accounts.oauth2)){loadGsi().catch(()=>{});return}
+  if(Date.now()-lastTry<120000)return;lastTry=Date.now();
+  gcalSignIn().then(()=>syncAll()).catch(e=>setStatus(e.message||'Connexion Google impossible'))}catch(e){}},true);
+function schedule(ms){const m0=meta();if(!m0.on)return;if(!gcalReady()){if(!m0.dirty){m0.dirty=true;setMeta(m0)}return}clearTimeout(timer);timer=setTimeout(syncAll,ms==null?15000:ms)}
 window.gcalSchedule=schedule;
 const _p=persist;persist=function(){_p.apply(this,arguments);schedule()};
 /* lecture fraîche quand on ouvre le Calendrier (au plus toutes les 10 minutes) */

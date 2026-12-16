@@ -193,7 +193,7 @@ VIEWS.set=function(){
    <div class="sm mut">Facultatif. Une copie de tes données (envoyée en HTTPS) est gardée dans un dossier privé de ton Google Drive, réservé à cette appli : elle ne voit aucun autre fichier de ton Drive. Pratique si tu vides ton navigateur ou changes d’appareil. Aucun serveur de notre côté : tes données vont de ton navigateur vers ton propre Drive. Tu peux retirer l’accès à tout moment dans ton compte Google.</div>
    <div class="sm" style="margin-top:6px">État : <b id="drvst">${lk?(rd?(window.__driveStatus||'connecté'):'connecté, en pause : reconnecte-toi pour reprendre'):'non connecté'}</b>${lk&&driveMeta().last?' · dernière sauvegarde '+esc(new Date(driveMeta().last).toLocaleString('fr-FR')):''}</div>
    <div class="row" style="margin-top:8px">${lk?`<button class="btn pri" data-a="drvnow">${rd?'Sauvegarder maintenant':'Se reconnecter'}</button><button class="btn" data-a="drvunlink">Déconnecter</button>`:'<button class="btn pri" data-a="drvlink">Se connecter avec Google</button>'}</div>
-   <div class="tiny" style="margin-top:6px">L’accès Google dure 1 heure : après une pause, un clic sur « Se reconnecter » reprend la sauvegarde. Garde aussi un export de fichier.</div></div>`}
+   <div class="tiny" style="margin-top:6px">Sauvegarde automatique : chaque modification est envoyée au Drive. L’accès Google dure 1 heure ; quand il est fini et que des modifications attendent, ton prochain appui dans l’appli le renouvelle (une petite fenêtre Google s’ouvre et se ferme toute seule). Garde aussi un export de fichier de temps en temps.</div></div>`}
   return set1()+card};
 window.driveWarm&&driveEnabled()&&0;
 ACT.drvlink=async function(){
@@ -207,7 +207,7 @@ ACT.drvlink=async function(){
 ACT.drvnow=async function(){try{if(!driveReady())await driveSignIn(true);await drivePush();render()}catch(e){toast(e.message)}};
 ACT.drvunlink=function(){driveUnlink();toast('Google Drive déconnecté (ta copie reste dans le Drive)');render()};
 const dash1=VIEWS.dash;
-VIEWS.dash=function(){const ban=(driveEnabled()&&driveLinked()&&!driveReady())?`<div class="banner">Sauvegarde Google Drive en pause. <button class="btn sm" data-a="drvnow">Reprendre</button></div>`:'';return ban+dash1()};
+VIEWS.dash=function(){const ban=(driveEnabled()&&driveLinked()&&!driveReady()&&driveMeta().dirty)?`<div class="banner">Modifications en attente de sauvegarde sur Google Drive. <button class="btn sm" data-a="drvnow">Reprendre</button></div>`:'';return ban+dash1()};
 })();
 
 /* ---------- couleur de fond (Paramètres) ---------- */
