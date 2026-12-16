@@ -218,14 +218,14 @@ h1,h2{letter-spacing:-.022em;font-weight:700}
 @media(max-width:640px){.side{margin:6px;height:auto;border-radius:24px}}
 @media(prefers-reduced-transparency:reduce){.side,.card,.modal,.pj,.cont,.stat,.tabs{background:var(--bg2)!important}}
 </style>
-<script src="js/icones.js?v=20261216070107"></script>
-<script src="js/shim.js?v=20261216070107"></script>
-<script src="js/programmes.js?v=20261216070107"></script>
-<script src="js/domaines.js?v=20261216070107"></script>
-<script src="js/generate.js?v=20261216070107"></script>
-<script src="js/onboarding.js?v=20261216070107"></script>
-<script src="js/config.js?v=20261216070107"></script>
-<script src="js/gdrive.js?v=20261216070107"></script>
+<script src="js/icones.js?v=20261216125234"></script>
+<script src="js/shim.js?v=20261216125234"></script>
+<script src="js/programmes.js?v=20261216125234"></script>
+<script src="js/domaines.js?v=20261216125234"></script>
+<script src="js/generate.js?v=20261216125234"></script>
+<script src="js/onboarding.js?v=20261216125234"></script>
+<script src="js/config.js?v=20261216125234"></script>
+<script src="js/gdrive.js?v=20261216125234"></script>
 <script>
 'use strict';
 /* ===== Utils ===== */
@@ -273,7 +273,7 @@ const STAGES=[['c','Cours appris'],['e','Exercices effectués'],['v','Révisions
 const SESS=[['learn','Apprentissage du cours'],['exo','Exercices'],['mem','Mémorisation'],['rev','Révision'],['ann','Annales'],['err','Correction et erreurs']];
 const RST=[['','À faire'],['started','Commencé'],['done','Terminé'],['corrected','Corrigé'],['redo','À refaire']];
 const MODS=[['dash','Tableau de bord','home'],['cal','Calendrier','cal'],['study','Planning','book'],['js','Mes révisions','book'],['conv','Convertisseur','pen'],['anki','Flashcards','book'],['stage','Stages','cal'],['ex','Exercices','pen'],['res','Ressources','book'],['goals',(window.goalsLabel?goalsLabel():'Objectifs'),'flag'],['tasks','Tâches et projets','list'],['rout','Routines et habitudes','loop'],['stats','Suivi et statistiques','chart'],['ai','Assistant','cloud'],['set','Paramètres','gear']];
-const DEFAULT_SET={theme:'dark',accent:'#8e8e93',perDay:3,chapMin:60,dayMax:480,startHour:7,
+const DEFAULT_SET={theme:'dark',accent:'#8e8e93',perDay:3,chapRhythm:'jour',perWeek:5,examLead:14,fichesWhen:'veille',fichesTodo:['ecrire'],chapMin:60,dayMax:480,startHour:7,
  colors:{perso:'#a1a1a8'},
  mods:MODS.map(m=>m[0]),
  prios:['Basse','Normale','Haute','Urgente'],
@@ -581,7 +581,7 @@ function accToday(items,t){items=items.filter(i=>i.k!=='fc'&&i.k!=='slot');if(!S
  const sh=n=>'color-mix(in srgb,var(--ac) '+n+'%,var(--bg))',li2=(c)=>x=>li(Object.assign({},x,{col:c}));
  const T=[['c','📘','Cours',sh(100),co.length,co.map(li2(sh(100))).join('')],
   ['j','🔁','Révisions J',sh(86),J.length,J.map(jRow).join('')],
-  ...(S.set.fiches?[['l','📝','Fiches à préparer',sh(78),lx.length,lx.map(id=>window.ficheRow?ficheRow(id):'').join('')]]:[]),
+  ...(S.set.fiches?[['l','📝',ficheSoirOn()?'Fiches du soir':'Fiches à préparer',sh(78),lx.length+(ficheSoirOn()?1:0),ficheSoirHtml(t)+lx.map(id=>window.ficheRow?ficheRow(id):'').join('')]]:[]),
   ['e','✏️','Exercices',sh(72),nex,exoCard()],
   ['p','🌿','Tâches perso',sh(60),perso.length,perso.map(li2(sh(60))).join('')],
   ['w','💼','Tâches pro',sh(50),pro.length,pro.map(li2(sh(50))).join('')],
@@ -701,7 +701,14 @@ function studyDays(){const t=TODAY(),start=addD(mondayOf(t),wkOff*7),ids=allIds(
   return `<details class="acc card" data-day="${d}" data-acc="${k}" ${o?'open':''} ontoggle="this.open?accOpen.delete('x${k}'):accOpen.add('x${k}')"><summary>${fmt(d)} · ${co.length} cours · ${j.length} J</summary>
   <h3>📘 Cours</h3>${co.map(id=>`<div style="display:flex;gap:6px;align-items:center"><div style="flex:1;min-width:0">${wkChip(id)}</div>${chk(isDone(id),'togc',id)}</div>`).join('')||'<div class="mut">Dépose un chapitre ici.</div>'}
   <h3>🔁 Révisions espacées</h3>${j.map(jRow).join('')||'<div class="mut">Aucune.</div>'}</details>`}).join('')}</div></div>`}
-const latexFor=d=>S.set.fiches?allIds().filter(id=>planned(id)&&!isDone(id)&&(S.fdate?.[id]||addD(planned(id),-1))===d):[];
+/* fiches : la veille du cours, le soir même, le lendemain, ou un rappel chaque soir (avec les cours du jour) */
+const FICHE_OFF={veille:-1,soir:0,lendemain:1,jour:0};
+const ficheWhen=()=>FICHE_OFF[S.set.fichesWhen]!=null?S.set.fichesWhen:'veille';
+const latexFor=d=>{if(!S.set.fiches)return[];const w=ficheWhen(),o=FICHE_OFF[w];
+ return allIds().filter(id=>planned(id)&&(w!=='veille'||!isDone(id))&&(S.fdate?.[id]||addD(planned(id),o))===d)};
+const ficheTitle=()=>({veille:'Fiches à préparer (cours du lendemain)',soir:'Fiches à préparer (cours du jour)',lendemain:'Fiches à préparer (cours de la veille)',jour:'Fiches du soir'})[ficheWhen()];
+const ficheSoirOn=()=>S.set.fiches&&ficheWhen()==='jour';
+const ficheSoirHtml=d=>ficheSoirOn()&&window.ficheSoirRow?ficheSoirRow(d):'';
 function dropItem(k,d){if(k.startsWith('ch:'))k=k.slice(3);if(k.startsWith('t:')){const x=S.tasks.find(q=>q.id===k.slice(2));if(x&&(x.date||'')!==(d||''))mut(()=>{x.date=d||''},'Tâche déplacée');return}const type=k[1]===':'?k[0]:'',v=type?k.slice(2):k;
  if(!type){if(d!==(planned(v)||''))mut(()=>{cst(v).d=d},'Chapitre déplacé');return}
  if(!d)return;mut(()=>{if(type==='j')(S.jmove??={})[v]=d;else if(type==='l')(S.fdate??={})[v]=d;else S.res[v].d=d},'Déplacé')}
@@ -710,14 +717,14 @@ function planExtra(d,J,t){const j=J.filter(x=>x.done===d||!x.done&&(d===t?x.due<
  for(const k of EXS)for(const r of exAll(k))if(exDone(r)&&S.res[r.rid].d===d)ex.push({...r,s:k});
  const sec=(titre,a)=>a.length?`<div style="margin-top:10px"><b>${titre} (${a.length})</b>${a.join('')}</div>`:'';
  return sec('🔁 Révisions J',j.map(x=>x.done?jRow(x):hd('j:'+x.key,jRow(x))))
-  +sec('📝 Fiches à préparer (cours du lendemain)',lx.map(id=>hd('l:'+id,window.ficheRow?ficheRow(id):esc(chTitle(id)))))
+  +sec('📝 '+ficheTitle(),(ficheSoirOn()?[ficheSoirHtml(d)]:[]).concat(lx.map(id=>hd('l:'+id,window.ficheRow?ficheRow(id):esc(chTitle(id))))))
   +exPlan(d)}
 function studyPlan(T){
   const J=allJ(),q=wkQ.toLowerCase();const t=TODAY();const from=T.from;const days=Array.from({length:14},(_,i)=>addD(from,i));
   const unpl=allIds().filter(id=>!planned(id)&&!isDone(id));
   const late=allIds().filter(id=>planned(id)&&planned(id)<t&&!isDone(id));
   return`<div class="card flat" style="margin-bottom:12px"><div class="row"><button class="btn sm" data-a="spl" data-v="distrib">Répartir les non planifiés</button><button class="btn sm" data-a="spl" data-v="reorg">Réorganiser une période</button><button class="btn sm" data-a="spl" data-v="shift">Décaler à partir d’un jour</button><button class="btn sm" data-a="replan">Replanifier les retards</button><button class="btn sm bad" data-a="spl" data-v="clear">Déplanifier une période</button></div>
-  <div class="tiny" style="margin-top:8px">Objectif par défaut : ${S.set.perDay} chapitres par jour (réglable dans Paramètres). Les jours en pause sont ignorés lors des répartitions. Déplacer un chapitre n’en décale aucun autre.</div></div>
+  <div class="tiny" style="margin-top:8px">Objectif par défaut : ${S.set.chapRhythm==='semaine'?(S.set.perWeek||5)+' chapitres par semaine, '+S.set.perDay+' par jour travaillé':S.set.chapRhythm==='examen'?S.set.perDay+' chapitres par jour, à partir de '+(S.set.examLead||14)+' jours avant l’examen':S.set.perDay+' chapitres par jour'} (réglable dans Paramètres). Les jours en pause sont ignorés lors des répartitions. Déplacer un chapitre n’en décale aucun autre.</div></div>
   <div class="row" style="margin-bottom:12px"><button class="btn ico" data-a="splnav" data-v="-14">‹</button><b>${fmt(days[0])} → ${fmt(days[13])}</b><button class="btn ico" data-a="splnav" data-v="14">›</button><button class="btn sm" data-a="splnav" data-v="0">Aujourd’hui</button></div>
   <details class="acc card" data-day="" data-acc="pool" ${accOpen.has('pool')?'open':''}><summary>📚 Tous les chapitres</summary>${ecoForm('')}<select style="padding:8px" onchange="wkSub=this.value;wkQ='';render()">${[...new Set(allIds().map(id=>CHS[id].s))].map(s=>`<option value="${s}" ${s===wkSub?'selected':''}>${s==='pc'?'Physique-chimie':SUBJ[s]||s}</option>`).join('')}</select> <input style="padding:8px" placeholder="Rechercher" value="${esc(wkQ)}" onchange="wkQ=this.value;render()"><div style="max-height:240px;overflow:auto">${allIds().filter(id=>q?(chCode(id)+' '+chTitle(id)).toLowerCase().includes(q):CHS[id].s===wkSub).map(wkChip).join('')}</div></details>
   <div class="pgrid">${days.map(d=>{const ids=allIds().filter(id=>planned(id)===d);const ev=S.deadlines.filter(x=>x.date===d);const ps=isPause(d);
@@ -1229,7 +1236,10 @@ function vSet(){
    ${fld('Thème',sel('theme',[['dark','Sombre'],['light','Clair'],['auto','Suivre l’appareil']],s.theme,'data-c="set" data-k="theme"'))}
    <div class="f" style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--fg2)">Couleur d’accent<div class="acs">${[['#8e8e93','Gris'],['#d9822b','Ambre'],['#3b7ddd','Bleu'],['#2e9d6b','Vert'],['#8e5bd8','Violet'],['#d6578f','Rose'],['#7d8590','Graphite']].map(a=>`<button type="button" title="${a[1]}" aria-label="${a[1]}" class="${(s.accent||'').toLowerCase()===a[0]?'on':''}" style="background:${a[0]}" data-a="setac" data-v="${a[0]}"></button>`).join('')}<input type="color" value="${s.accent||'#8e8e93'}" data-c="accc" aria-label="Couleur personnalisée"></div></div>
    <div class="f" style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--fg2)">Couleurs du fond animé (fond, plis, reflet)<div class="row" style="gap:10px;flex-wrap:wrap">${[['bg','Fond','#1c1c1e'],['ink','Plis','#e5e5ea'],['ac','Reflet','#8e8e93']].map(([k,l,v])=>`<label class="row" style="gap:6px">${l}<input type="color" value="${(s.fx||{})[k]||v}" data-c="fxcol" data-k="${k}" aria-label="Fond 3D : ${l}"></label>`).join('')}<button type="button" class="btn sm" data-a="fxreset">Revenir au thème</button></div><label class="row" style="gap:8px;margin-top:6px;font-size:14px;color:var(--fg)"><input type="checkbox" ${s.fxAnim===false?'':'checked'} data-c="fxanim" style="width:20px;height:20px">Animer le fond</label></div>
-   ${fld('Chapitres par jour (objectif)',inp('perDay',s.perDay,'number','min="0" max="9" data-c="set" data-k="perDay"'))}
+   ${fld('Rythme des chapitres',sel('chapRhythm',[['jour','Un peu tous les jours'],['semaine','Quelques jours par semaine'],['examen','Surtout avant un examen']],s.chapRhythm||'jour','data-c="set" data-k="chapRhythm"'))}
+   ${s.chapRhythm==='semaine'?fld('Chapitres par semaine (objectif)',inp('perWeek',s.perWeek||5,'number','min="1" max="40" data-c="set" data-k="perWeek"')):''}
+   ${s.chapRhythm==='examen'?fld('Commencer à avancer (jours avant l’examen)',inp('examLead',s.examLead||14,'number','min="1" max="120" data-c="set" data-k="examLead"')):''}
+   ${fld(s.chapRhythm==='semaine'?'Chapitres par jour travaillé (pour les répartitions)':s.chapRhythm==='examen'?'Chapitres par jour pendant les révisions':'Chapitres par jour (objectif)',inp('perDay',s.perDay,'number','min="0" max="9" data-c="set" data-k="perDay"'))}
    ${fld('Durée moyenne d’un chapitre (min)',inp('chapMin',s.chapMin,'number','min="10" step="5" data-c="set" data-k="chapMin"'))}
    ${fld('Début de la grille horaire',inp('startHour',s.startHour,'number','min="0" max="12" data-c="set" data-k="startHour"'))}
    ${fld('Méthode de révision par défaut',sel('method',s.methods.map(m=>[m.id,m.name]),s.method,'data-c="set" data-k="method"'))}</div></div></div>
@@ -1884,5 +1894,5 @@ reduce.addEventListener?.('change',()=>{draw(performance.now());start()});
 fxApply();let n=0;const w=setInterval(()=>{n++;try{if(typeof S!=='undefined'&&S){clearInterval(w);fxApply()}}catch(e){}if(n>40)clearInterval(w)},250)}
 </script>
 
-<script src="lib/three.min.js"></script><script src="js/brain.js?v=20261216070107"></script><script src="js/avis.js?v=20261216070107"></script><script src="js/tour.js?v=20261216070107"></script><script src="js/glue.js?v=20261216070107"></script><script src="js/gcal.js?v=20261216070107"></script>
+<script src="lib/three.min.js"></script><script src="js/brain.js?v=20261216125234"></script><script src="js/avis.js?v=20261216125234"></script><script src="js/tour.js?v=20261216125234"></script><script src="js/glue.js?v=20261216125234"></script><script src="js/gcal.js?v=20261216125234"></script>
 </body></html>

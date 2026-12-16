@@ -1623,7 +1623,7 @@ window.__lkNew=function(kind,gid,done){
 };
 })();
 
-/* ---------- fiches de révision : tâche la veille de chaque cours planifié, rédaction possible avec l'IA ---------- */
+/* ---------- fiches de révision : tâche la veille, le soir même ou le lendemain du cours, ou rappel chaque soir ; rédaction possible avec l'IA ---------- */
 (function(){
 const src=id=>{const d=(S.docs||[]).filter(x=>x.ch===id).flatMap(x=>(x.pages||[]).filter(p=>p&&p.md).map(p=>p.md)).join('\n\n');const n=((S.cs||{})[id]||{}).n||'';return (d+(n?'\n\nNotes : '+n:'')).trim()};
 window.ficheRow=function(id){const has=S.ficheTex&&S.ficheTex[id],lab=esc(chCode(id)+' '+chTitle(id));
@@ -1645,10 +1645,24 @@ ACT.fichesee=function(el){const id=el.dataset.id,f=(S.ficheTex||{})[id];if(!f)re
   d.querySelectorAll('.tabs .tab').forEach(b=>b.onclick=()=>{d.querySelectorAll('.tabs .tab').forEach(x=>x.classList.toggle('on',x===b));v.hidden=b.dataset.v!=='v';c.hidden=b.dataset.v!=='s'});
   d.querySelector('#fcp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(f.tex).then(()=>toast('Code copié'),()=>toast('Copie impossible'))};
   d.querySelector('#fdl').onclick=async()=>{try{const dl=await window.appSvc.use('downloads');await dl.save({filename:'fiche-'+chTitle(id).replace(/[^\wÀ-ÿ-]+/g,'-')+'.tex',data:'\\documentclass[11pt]{article}\n\\usepackage[utf8]{inputenc}\n\\usepackage[T1]{fontenc}\n\\usepackage[french]{babel}\n\\usepackage{amsmath,amssymb}\n\\begin{document}\n'+f.tex+'\n\\end{document}\n'})}catch(e){toast('Téléchargement impossible')}}};
+/* rappel du soir (option « chaque soir ») : une ligne à cocher par jour, avec ce que la personne a choisi */
+const TODO={fc:'faire tes flashcards',ia:'générer tes fiches avec l’IA',ecrire:'écrire tes fiches'};
+const todoOf=()=>{const a=(S.set.fichesTodo||[]).filter(k=>TODO[k]&&(k!=='ia'||aiVisible()));return a.length?a:['ecrire']};
+window.ficheSoirRow=function(d){const a=todoOf(),txt=a.map(k=>TODO[k]),lab='Ce soir : '+(txt.length>1?txt.slice(0,-1).join(', ')+' et '+txt[txt.length-1]:txt[0]);
+  return `<div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><div class="grow" style="min-width:0">${line(S.ficheSoir?.[d],`ficheSoirTick('${esc(d)}',this.checked)`,esc(lab))}</div>${a.includes('fc')?`<button type="button" class="btn sm" data-a="fichefc">Ouvrir les flashcards</button>`:''}</div>`};
+window.ficheSoirTick=(d,on)=>mut(()=>{(S.ficheSoir??={})[d]=on},'Fiches du soir');
+ACT.fichefc=()=>__setView('anki');
 /* réglage dans Paramètres */
-const sv=VIEWS.set;VIEWS.set=function(){const h=sv.apply(this,arguments);const card=`<div class="card"><h2>Fiches de révision</h2><label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" data-a="fichesopt" ${S.set.fiches?'checked':''} style="width:20px;height:20px;flex:none;margin-top:2px"><span>Ajouter une tâche « préparer la fiche » la veille de chaque cours planifié<br><span class="tiny mut">Elle apparaît dans « À faire aujourd’hui », le Planning et le Calendrier. Tu peux la cocher, la déplacer à un autre jour, et, si l’IA est connectée, faire rédiger une fiche en LaTeX à partir du cours converti du chapitre.</span></span></label></div>`;
+const WHEN=[['veille','La veille du cours'],['soir','Le soir même du cours'],['lendemain','Le lendemain du cours'],['jour','Un rappel chaque soir']];
+const sv=VIEWS.set;VIEWS.set=function(){const h=sv.apply(this,arguments),w=S.set.fichesWhen||'veille',td=S.set.fichesTodo||['ecrire'];
+  const opts=[['fc','Faire mes flashcards'],...(aiVisible()?[['ia','Générer mes fiches avec l’IA']]:[]),['ecrire','Écrire mes fiches moi-même']];
+  const card=`<div class="card"><h2>Fiches de révision</h2><label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" data-a="fichesopt" ${S.set.fiches?'checked':''} style="width:20px;height:20px;flex:none;margin-top:2px"><span>Ajouter une tâche pour préparer mes fiches<br><span class="tiny mut">Elle apparaît dans « À faire aujourd’hui », le Planning et le Calendrier. Tu peux la cocher, la déplacer à un autre jour, et, si l’IA est connectée, faire rédiger une fiche en LaTeX à partir du cours converti du chapitre.</span></span></label>
+  ${S.set.fiches?`<div class="grid" style="gap:12px;margin-top:12px">${fld('Quand préparer tes fiches ?',sel('fichesWhen',WHEN,w,'data-c="fichewhen" aria-label="Quand préparer tes fiches"'))}
+  ${w==='jour'?`<div class="f" style="display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--fg2)">Chaque soir, me rappeler de :${opts.map(([k,l])=>`<label style="display:flex;gap:10px;align-items:center;font-size:14px;color:var(--fg)"><input type="checkbox" data-c="fichetodo" data-k="${k}" ${td.includes(k)?'checked':''} style="width:20px;height:20px">${l}</label>`).join('')}<span class="tiny mut">Le rappel apparaît tous les soirs, avec les cours du jour s’il y en a.</span></div>`:''}</div>`:''}</div>`;
   const i=h.lastIndexOf('<div class="card"><h2>Questionnaire et effacement</h2>');return i>0?h.slice(0,i)+card+h.slice(i):h+card};
 ACT.fichesopt=el=>{mut(()=>{S.set.fiches=el.checked},el.checked?'Fiches activées':'Fiches désactivées');render()};
+CHG.fichewhen=el=>mut(()=>{S.set.fichesWhen=el.value},'Moment des fiches');
+CHG.fichetodo=el=>{const k=el.dataset.k;let a=(S.set.fichesTodo||['ecrire']).filter(x=>x!==k);if(el.checked)a.push(k);if(!a.length){toast('Garde au moins un rappel');el.checked=true;return}mut(()=>{S.set.fichesTodo=a},'Rappel des fiches')};
 })();
 
 
