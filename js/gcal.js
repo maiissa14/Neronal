@@ -10,6 +10,11 @@ const SC_W='https://www.googleapis.com/auth/calendar.app.created',SC_R='https://
 const API='https://www.googleapis.com/calendar/v3/',K='espace_gcal',KE='espace_gcal_ev',BACK=7,AHEAD=60,RB=31,RA=120,GCOL='#4285f4';
 const KIND={task:'Tâche',ch:'Révision',ses:'Séance',slot:'Révision',fc:'Flashcards',rt:'Routine'};
 let token=null,tokenExp=0,busy=false,timer=null,pending=false,status='';
+const KT='espace_gtok';
+/* le jeton (valable 1 h) est gardé pour l'onglet en cours : un rechargement ou une mise à jour du site ne remet pas la synchro en pause */
+function keep(r){token=r.access_token;tokenExp=Date.now()+((+r.expires_in||3600)-60)*1000;try{sessionStorage.setItem(KT,JSON.stringify({t:token,x:tokenExp,s:r.scope||''}))}catch(e){}}
+function forget(){token=null;try{sessionStorage.removeItem(KT)}catch(e){}}
+const DENIED='Tu as choisi « Revenir en lieu sûr ». Recommence, puis appuie sur « Paramètres avancés » et sur « Accéder à … (non sécurisé) ».';
 const meta=()=>{try{return Object.assign({on:false,push:true,read:true},JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){return{on:false,push:true,read:true}}};
 const setMeta=m=>localStorage.setItem(K,JSON.stringify(m));
 const cid=()=>(window.APP_CONFIG||{}).googleClientId||'';
@@ -30,7 +35,7 @@ window.gcalSetOn=v=>{const m=meta();m.on=!!v;setMeta(m)};
 window.gcalExtraScopes=()=>meta().on?SC_W+' '+SC_R:'';
 function granted(r,...s){try{return google.accounts.oauth2.hasGrantedAllScopes(r,...s)}catch(e){const g=' '+(r.scope||'')+' ';return s.every(x=>g.includes(' '+x+' '))}}
 /* jeton obtenu par la connexion Drive : on le reprend s'il couvre l'agenda */
-window.gcalAdopt=function(r){if(!r||!r.access_token||!meta().on)return;if(granted(r,SC_W,SC_R)){token=r.access_token;tokenExp=Date.now()+((+r.expires_in||3600)-60)*1000;setTimeout(()=>{syncAll().catch(()=>{})},50)}};
+window.gcalAdopt=function(r){if(!r||!r.access_token||!meta().on)return;if(granted(r,SC_W,SC_R)){keep(r);const m=meta();m.granted=true;setMeta(m);setTimeout(()=>{syncAll().catch(()=>{})},50)}};
 function loadGsi(){return new Promise((ok,ko)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return ok();
   const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=ok;s.onerror=()=>ko(new Error('Impossible de charger Google (réseau ou bloqueur de publicités).'));document.head.append(s)})}
 window.gcalWarm=()=>{try{loadGsi().catch(()=>{})}catch(e){}};
@@ -38,9 +43,9 @@ window.gcalSignIn=function(){
   const go=()=>new Promise((ok,ko)=>{
     const sc=SC_W+' '+SC_R+((window.driveLinked&&driveLinked())?' '+SC_D:'');
     const c=google.accounts.oauth2.initTokenClient({client_id:cid(),scope:sc,
-      callback:r=>{if(r.error)return ko(new Error(r.error_description||r.error));
+      callback:r=>{if(r.error)return ko(new Error(r.error==='access_denied'?DENIED:(r.error_description||r.error)));
         if(!granted(r,SC_W)||!granted(r,SC_R))return ko(new Error('Coche les deux accès à Google Agenda dans la fenêtre Google, puis réessaie.'));
-        token=r.access_token;tokenExp=Date.now()+((+r.expires_in||3600)-60)*1000;
+        keep(r);const m=meta();m.granted=true;setMeta(m);
         try{window.driveAdopt&&driveAdopt(r)}catch(e){}ok(token)},
       error_callback:e=>ko(new Error(e&&e.type==='popup_closed'?'Fenêtre fermée avant la fin.':'Connexion Google impossible ('+((e&&e.type)||'erreur')+').'))});
     c.requestAccessToken({prompt:meta().granted?'':'consent'})});
@@ -51,7 +56,7 @@ async function api(path,opt,tries){
   if(!gcalReady())throw new Error('Google Agenda : reconnexion nécessaire.');
   const o=Object.assign({},opt||{});o.headers=Object.assign({authorization:'Bearer '+token},o.body?{'content-type':'application/json'}:{},o.headers||{});
   const r=await window.__gcalFetch(API+path,o);
-  if(r.status===401){token=null;throw new Error('Google Agenda : reconnexion nécessaire.')}
+  if(r.status===401){forget();throw new Error('Google Agenda : reconnexion nécessaire.')}
   if((r.status===429||r.status===403||r.status>=500)&&(tries||0)<5){let why='';try{why=JSON.stringify(await r.clone().json())}catch(e){}
     if(r.status!==403||/rateLimit|quota/i.test(why)){await sleep(800*2**(tries||0)+Math.random()*300);return api(path,opt,(tries||0)+1)}}
   return r}
@@ -119,6 +124,10 @@ function index(){if(idx)return idx;idx={};let c={};try{c=JSON.parse(localStorage
         if(fin>st||d===ymd(s))(idx[d]=idx[d]||[]).push({k:'gc',id,t:e.t,col:GCOL,all:false,st,en:Math.max(fin,st+15),done:false,sub:'Google Agenda'});d=plus(d,1)}}});
   return idx}
 window.gcalEvent=n=>{try{return(JSON.parse(localStorage.getItem(KE)||'{}').ev||[])[n]}catch(e){return null}};
+/* reprise du jeton gardé pour cet onglet (aussi pour la sauvegarde Drive s'il la couvre) */
+try{const o=JSON.parse(sessionStorage.getItem(KT)||'null');if(o&&o.t&&o.x>Date.now()+60000&&meta().on){token=o.t;tokenExp=o.x;
+  const r={access_token:o.t,expires_in:Math.round((o.x-Date.now())/1000)+60,scope:o.s};
+  setTimeout(()=>{try{window.driveAdopt&&driveAdopt(r)}catch(e){}syncAll().catch(()=>{})},1500)}}catch(e){}
 const di=window.dayItems;
 window.dayItems=function(date){const L=di.apply(this,arguments);const m=meta();if(!window.__inCal||!m.on||m.read===false)return L;
   const g=index()[date];return g?L.concat(g.map(x=>Object.assign({},x))):L};
@@ -152,7 +161,7 @@ ACT.rtday=function(el){const id=String(el.dataset.id||'');if(!id.startsWith('gc_
 const vc=VIEWS.cal;
 VIEWS.cal=function(){const h=vc.apply(this,arguments),m=meta();if(!m.on||!gcalEnabled())return h;
   const ready=gcalReady();if(ready&&!busy&&Date.now()-(m.last||0)>600000)setTimeout(syncAll,0);
-  if(!ready)return`<div class="banner">Synchronisation Google Agenda en pause. <button class="btn sm" data-a="gcnow">Reprendre</button></div>`+h;
+  if(!ready)return`<div class="banner">Synchronisation Google Agenda en pause (l’accès Google dure 1 heure). <button class="btn sm" data-a="gcnow">Reprendre</button><div class="tiny mut" style="margin-top:4px">Si Google affiche « Google n’a pas validé cette application », appuie sur « Paramètres avancés » puis « Accéder à … (non sécurisé) », pas sur « Revenir en lieu sûr ».</div></div>`+h;
   if(m.read===false)return h;
   const lg=`<div style="margin-top:6px"><span class="gclg"><i></i>Hachuré : événements de ton Google Agenda</span></div>`,r=/(<h1>Calendrier<\/h1><div class="sub">[^<]*<\/div>)/;
   return r.test(h)?h.replace(r,'$1'+lg):lg+h};
@@ -176,7 +185,7 @@ ACT.gcnow=async function(){try{if(!gcalReady())await gcalSignIn();await syncAll(
 ACT.gcoff=async function(){
   const m=meta();const del=m.calId&&gcalReady()?await confirmDlg('Supprimer aussi l’agenda « Planner » de Google ?','La synchronisation s’arrête dans tous les cas. Si tu supprimes l’agenda, ses événements disparaissent de Google Agenda ; sinon ils restent tels quels. Tes données dans l’appli ne changent pas.','Supprimer l’agenda'):false;
   if(del){try{await okJson(await api('calendars/'+encodeURIComponent(m.calId),{method:'DELETE'}));m.calId='';try{S.set.gcalId='';persist()}catch(e){}}catch(e){toast(e.message)}}
-  m.on=false;m.last=0;setMeta(m);localStorage.removeItem(KE);idx=null;clearTimeout(timer);
+  m.on=false;m.last=0;m.granted=false;setMeta(m);forget();localStorage.removeItem(KE);idx=null;clearTimeout(timer);
   toast(del?'Synchronisation arrêtée et agenda supprimé':'Synchronisation arrêtée');render()};
 /* « Mon compte » : services Google connectés, avec leur interrupteur */
 const va=VIEWS.acct;
