@@ -135,7 +135,11 @@ window.PERSONALIZE=function(S,profile){
   S.events=[];
   const nextDate=wd=>{let d=today;for(let i=0;i<8&&dow(d)!==wd;i++)d=addD(d,1);return d};
   const addWeekly=(t,wdIdx,start,end,cat)=>S.events.push({id:uid(),t,type:'event',date:nextDate(wdIdx),start:start||'',end:end||'',cat:cat||'Études',notes:'',rec:{f:'weekly',every:1,end:'',days:[wdIdx]}});
-  for(const c of(A['4.4']||[]))if(c.title&&c.day!=null&&c.day!=='')addWeekly(c.title,+c.day,c.start,c.end,'Études');
+  const EV={'Une semaine sur deux':2,'Une semaine sur trois':3,'Une semaine sur quatre':4};
+  for(const c of(A['4.4']||[]))if(c.title&&c.day!=null&&c.day!==''){
+    let d=c.from&&/^\d{4}-\d\d-\d\d$/.test(c.from)?c.from:today;for(let i=0;i<8&&dow(d)!==+c.day;i++)d=addD(d,1);
+    const sj=c.subj?S.subjects.find(x=>x.name===c.subj):null;
+    S.events.push({id:uid(),t:c.title,type:'event',date:d,start:c.start||'',end:c.end||'',cat:'Études',notes:'',sk:sj?sj.k:'',sjn:c.subj||'',rec:{f:'weekly',every:EV[c.every]||1,end:c.to||'',days:[+c.day]}})}
   for(const c of(A['6.2']||[]))if(c.title&&c.day!=null&&c.day!=='')addWeekly(c.title,+c.day,c.start,c.end,'Vie personnelle');
   for(const b of blocked)S.events.push({id:uid(),t:b.label||'Pas de travail',type:'pause',date:b.from,start:'',end:'',cat:'Vie personnelle',notes:'',rec:null});
   /* tâches : documents, objectifs perso */

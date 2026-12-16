@@ -218,14 +218,14 @@ h1,h2{letter-spacing:-.022em;font-weight:700}
 @media(max-width:640px){.side{margin:6px;height:auto;border-radius:24px}}
 @media(prefers-reduced-transparency:reduce){.side,.card,.modal,.pj,.cont,.stat,.tabs{background:var(--bg2)!important}}
 </style>
-<script src="js/icones.js?v=20261216125447"></script>
-<script src="js/shim.js?v=20261216125447"></script>
-<script src="js/programmes.js?v=20261216125447"></script>
-<script src="js/domaines.js?v=20261216125447"></script>
-<script src="js/generate.js?v=20261216125447"></script>
-<script src="js/onboarding.js?v=20261216125447"></script>
-<script src="js/config.js?v=20261216125447"></script>
-<script src="js/gdrive.js?v=20261216125447"></script>
+<script src="js/icones.js?v=20261216125650"></script>
+<script src="js/shim.js?v=20261216125650"></script>
+<script src="js/programmes.js?v=20261216125650"></script>
+<script src="js/domaines.js?v=20261216125650"></script>
+<script src="js/generate.js?v=20261216125650"></script>
+<script src="js/onboarding.js?v=20261216125650"></script>
+<script src="js/config.js?v=20261216125650"></script>
+<script src="js/gdrive.js?v=20261216125650"></script>
 <script>
 'use strict';
 /* ===== Utils ===== */
@@ -270,7 +270,7 @@ const CHK=ic('chk');
 
 /* ===== Constants ===== */
 const STAGES=[['c','Cours appris'],['e','Exercices effectués'],['v','Révisions réalisées'],['a','Annales traitées'],['m','Chapitre maîtrisé']];
-const SESS=[['learn','Apprentissage du cours'],['exo','Exercices'],['mem','Mémorisation'],['rev','Révision'],['ann','Annales'],['err','Correction et erreurs']];
+const SESS=[['learn','Découverte (première lecture)'],['class','Cours (emploi du temps)'],['exo','Exercices'],['mem','Mémorisation'],['rev','Révision'],['ann','Annales'],['err','Correction et erreurs']];
 const RST=[['','À faire'],['started','Commencé'],['done','Terminé'],['corrected','Corrigé'],['redo','À refaire']];
 const MODS=[['dash','Tableau de bord','home'],['cal','Calendrier','cal'],['study','Planning','book'],['js','Mes révisions','book'],['conv','Convertisseur','pen'],['anki','Flashcards','book'],['stage','Stages','cal'],['ex','Exercices','pen'],['res','Ressources','book'],['goals',(window.goalsLabel?goalsLabel():'Objectifs'),'flag'],['tasks','Tâches et projets','list'],['rout','Routines et habitudes','loop'],['stats','Suivi et statistiques','chart'],['ai','Assistant','cloud'],['set','Paramètres','gear']];
 const DEFAULT_SET={theme:'dark',accent:'#8e8e93',perDay:3,chapRhythm:'jour',perWeek:5,examLead:14,fichesWhen:'veille',fichesTodo:['ecrire'],chapMin:60,dayMax:480,startHour:7,
@@ -447,8 +447,8 @@ function occurs(it,date){
 function dayItems(date){
   const o=[];
   for(const id of allIds()){if(planned(id)===date)o.push({k:'ch',id,t:chTitle(id),col:chCol(id),done:isDone(id),all:1})}
-  for(const s of S.sessions)if(s.date===date){const st=tmin(s.start);o.push({k:'ses',id:s.id,t:(s.cid&&CHS[s.cid]?chTitle(s.cid):'Séance'),sub:(SESS.find(x=>x[0]===s.type)||[0,'Séance'])[1],col:s.cid&&CHS[s.cid]?chCol(s.cid):colOf('perso'),st,en:st!=null?st+(s.dur||60):null,all:st==null,done:s.done})}
-  for(const e of S.events)if(occurs(e,date))o.push({k:'ev',id:e.id,t:e.t,col:catCol(e.cat),st:tmin(e.start),en:e.end?tmin(e.end):(tmin(e.start)!=null?tmin(e.start)+60:null),all:!e.start,sub:e.type==='rdv'?'Rendez-vous':e.type==='pause'?'Pause':'Événement'});
+  for(const s of S.sessions)if(s.date===date){const st=tmin(s.start);o.push({k:'ses',id:s.id,t:(({learn:'Découverte',class:'Cours',rev:'Révision',mem:'Flashcards',exo:'Exercices',ann:'Annales',err:'Erreurs'})[s.type]||'Séance')+' · '+(s.cid&&CHS[s.cid]?chTitle(s.cid):(s.note||'')),sub:(SESS.find(x=>x[0]===s.type)||[0,'Séance'])[1],col:s.cid&&CHS[s.cid]?chCol(s.cid):colOf('perso'),st,en:st!=null?st+(s.dur||60):null,all:st==null,done:s.done})}
+  for(const e of S.events)if(occurs(e,date))o.push({k:'ev',id:e.id,t:e.t,col:e.sk&&S.set.colors[e.sk]?S.set.colors[e.sk]:catCol(e.cat),st:tmin(e.start),en:e.end?tmin(e.end):(tmin(e.start)!=null?tmin(e.start)+60:null),all:!e.start,sub:e.type==='rdv'?'Rendez-vous':e.type==='pause'?'Pause':'Événement'});
   for(const t of S.tasks)if(t.date&&occurs(t,date)){const dn=t.rec&&t.rec.f?(t.rd&&t.rd[date]):t.status==='done';o.push({k:'task',id:t.id,t:t.t,col:catCol(t.cat),done:!!dn,st:tmin(t.time),en:tmin(t.time)!=null?tmin(t.time)+(t.est||30):null,all:!t.time,sub:'Tâche'})}
   for(const f of(S.fcLog||[]))if(f.date===date&&CHS[f.cid]){const st=tmin(f.start);o.push({k:'fc',id:f.cid,t:'Flashcards · '+chTitle(f.cid),sub:'Flashcards',col:chCol(f.cid),st,en:st+Math.max(15,f.dur||0),done:false})}
   for(const d of S.deadlines)if(d.date===date)o.push({k:'dl',id:d.id,t:d.t,col:'#e5484d',all:1,sub:'Échéance',st:tmin(d.time),en:d.end?tmin(d.end):null,done:d.done||date<TODAY(),rel:d.rel,ol:1});
@@ -640,7 +640,7 @@ document.addEventListener('pointerdown',e=>{const m=e.target.closest('[data-slot
 function vCal(){
   const c=tab.cal||(tab.cal={mode:'week',date:TODAY()});const t=TODAY();
   const nav=`<div class="row"><button class="btn ico" data-a="calnav" data-v="-1">‹</button><button class="btn" data-a="caltoday">Aujourd’hui</button><button class="btn ico" data-a="calnav" data-v="1">›</button><button class="btn pri" data-a="caladd" data-date="${(c.mode==='day'||c.mode==='week'||c.mode==='month')?c.date:t}">+ Ajouter</button></div>`;
-  const modes=[['day','Jour'],['week','Semaine'],['month','Mois'],['year','Année'],['dl','Échéances']];
+  const modes=[['day','Jour'],['week','Semaine'],['month','Mois'],['year','Année'],['dl','Échéances'],['edt','Emploi du temps']];
   let title='',body='';
   const d=c.date;
   if(c.mode==='day'){title=fmtY(d);body=slotDay(d)}
@@ -661,6 +661,7 @@ function vCal(){
     const y=P(d).getFullYear();title=String(y);
     body=`<div class="grid g3">${Array.from({length:12},(_,m)=>{const f=new Date(y,m,1);const n=new Date(y,m+1,0).getDate();const off=(f.getDay()+6)%7;
      return`<div class="card flat"><b>${MONL[m]}</b><div class="heat ymonth" style="margin-top:8px">${Array.from({length:off},()=>'<span></span>').join('')}${Array.from({length:n},(_,i)=>{const x=iso(new Date(y,m,i+1));const k=dayItems(x).length;const o=Math.min(1,k/5);return`<i data-a="goday" data-date="${x}" title="${fmt(x)} : ${k}" style="cursor:pointer;${k?`background:color-mix(in srgb,var(--ink) ${Math.round(15+o*70)}%,var(--bg3))`:''};${x===t?'outline:2px solid var(--fg)':''}"></i>`}).join('')}</div></div>`}).join('')}</div>`;
+  }else if(c.mode==='edt'&&window.edtView){title='Emploi du temps';body=edtView();
   }else{
     title='Échéances et concours';
     const L=S.deadlines.slice().sort((a,b)=>(a.date||'9999')<(b.date||'9999')?-1:1);
@@ -668,7 +669,7 @@ function vCal(){
   }
   return`<div class="top"><div><h1>Calendrier</h1><div class="sub">${esc(title)}</div></div><div class="row">${nav}</div></div>
   <div class="tabs">${modes.map(m=>`<button class="tab ${c.mode===m[0]?'on':''}" data-a="calmode" data-v="${m[0]}">${m[1]}</button>`).join('')}</div>${body}
-  <div class="tiny" style="margin-top:8px">Glisse un chapitre ou une tâche sur un autre jour pour le déplacer. Pour ajouter des cours ou des tâches, passe par Planning : tout s’affiche ici automatiquement.</div>`}
+  <div class="tiny" style="margin-top:8px">Glisse un chapitre ou une tâche sur un autre jour pour le déplacer. Pour ajouter un cours, une révision ou une tâche, touche une case vide ou « + Ajouter ». Tes cours fixes se règlent dans l’onglet Emploi du temps.</div>`}
 function nowLine(hp){hp=hp||48;const n=new Date();const m=n.getHours()*60+n.getMinutes();const top=(m-S.set.startHour*60)*hp/60;return top>0&&top<hp*16?`<span style="position:absolute;left:0;right:0;top:${top}px;border-top:2px solid var(--bad)"></span>`:''}
 
 /* ===== Études ===== */
@@ -1894,5 +1895,5 @@ reduce.addEventListener?.('change',()=>{draw(performance.now());start()});
 fxApply();let n=0;const w=setInterval(()=>{n++;try{if(typeof S!=='undefined'&&S){clearInterval(w);fxApply()}}catch(e){}if(n>40)clearInterval(w)},250)}
 </script>
 
-<script src="lib/three.min.js"></script><script src="js/brain.js?v=20261216125447"></script><script src="js/avis.js?v=20261216125447"></script><script src="js/tour.js?v=20261216125447"></script><script src="js/glue.js?v=20261216125447"></script><script src="js/gcal.js?v=20261216125447"></script>
+<script src="lib/three.min.js"></script><script src="js/brain.js?v=20261216125650"></script><script src="js/avis.js?v=20261216125650"></script><script src="js/tour.js?v=20261216125650"></script><script src="js/glue.js?v=20261216125650"></script><script src="js/gcal.js?v=20261216125650"></script>
 </body></html>

@@ -1463,8 +1463,8 @@ function step1(){return head('Ajouter le '+esc(when()))
 function revChoice(){return head('Quelle révision ?',1)
   +btn('wzrev','Revoir des flashcards','choisis le paquet de cartes','data-k="fc"')
   +btn('wzrev','Séance de révision','revoir un chapitre déjà vu','data-k="rev"')
-  +btn('wzrev','Apprentissage','apprendre un cours pour la première fois','data-k="learn"')}
-function subjStep(){const L=SB();const T={learn:'Cours : quelle matière ?',rev:'Révision : quelle matière ?',exo:'Exercices : quelle matière ?'}[W.type]||'Quelle matière ?';
+  +btn('wzrev','Découverte','lire un cours pour la première fois','data-k="learn"')}
+function subjStep(){const L=SB();const T={class:'Cours de l’emploi du temps : quelle matière ?',learn:'Découverte : quelle matière ?',rev:'Révision : quelle matière ?',exo:'Exercices : quelle matière ?'}[W.type]||'Quelle matière ?';
   return head(T,1)+(L.length?L.map(s=>{const n=chOf(s.k).length;return btn('wzsub',esc(s.name),n+' chapitre'+(n>1?'s':''),`data-k="${esc(s.k)}"`)}).join(''):'<p class="mut">Tu n’as pas encore de matière.</p>')
   +btn('wznewsub','＋ Nouvelle matière','tu la crées avec son premier chapitre')}
 function chStep(){const sk=W.sk,L=chOf(sk);
@@ -1477,18 +1477,24 @@ function fcStep(){const L=allIds().filter(id=>nCards(id)>0);
 function fileStep(){return head('Un fichier d’exercices ?',1)+`<p class="mut" style="margin-top:0">Tu peux joindre l’énoncé (PDF, photo…). Il sera rangé dans le chapitre « ${esc(chTitle(W.cid))} ».</p>`
   +`<label class="btn" style="width:100%;justify-content:center;margin:4px 0;cursor:pointer">Choisir un fichier<input type="file" id="wzf" hidden accept=".pdf,image/*,.doc,.docx,.txt,.md"></label><div id="wzfn" class="tiny" style="margin:4px 0"></div>`
   +btn('wznofile','Continuer sans fichier','')}
-function lastStep(){const n={learn:'Apprentissage du cours',rev:'Révision',mem:'Flashcards',exo:'Exercices'}[W.stype]||'Séance';
+function lastStep(){const n={class:'Cours de l’emploi du temps',learn:'Découverte (première lecture)',rev:'Révision',mem:'Flashcards',exo:'Exercices'}[W.stype]||'Séance';
   const dm=W.stype==='mem'?20:(S.set.chapMin||60);
   return head(n,1)+`<p style="margin:0 0 10px"><b>${esc(chTitle(W.cid))}</b> <span class="mut">· ${esc(SUBJ[chSubjKey(W.cid)]||'')}</span>${W.file?`<br><span class="tiny">Fichier : ${esc(W.file.name)}</span>`:''}</p>`
   +`<div class="grid g2"><label class="mut">Date<input id="wzd" type="date" value="${esc(W.date)}" style="width:100%;padding:10px;margin-top:4px"></label><label class="mut">Heure (facultatif)<input id="wzt" type="time" value="${esc(W.time||'')}" style="width:100%;padding:10px;margin-top:4px"></label></div>`
   +`<label class="mut" style="display:block;margin-top:8px">Durée (min)<input id="wzm" type="number" min="5" step="5" value="${dm}" style="width:100%;padding:10px;margin-top:4px"></label>`
+  +(W.stype==='class'?`<label class="mut" style="display:block;margin-top:8px">Heure de fin<input id="wze" type="time" value="" style="width:100%;padding:10px;margin-top:4px"></label><label class="sw" style="display:flex;gap:8px;margin-top:10px"><input type="checkbox" id="wzw" checked> Chaque semaine, ce jour-là (comme les cours fixes)</label>`:'')
   +'<div class="row" style="margin-top:12px"><button class="btn pri" data-a="wzok">Ajouter</button></div>'}
 function afterCh(id){W.cid=id;if(W.type==='exo'){W.stype='exo';show(fileStep())}else{W.stype=W.type==='fc'?'mem':W.type;show(lastStep())}}
 window.__calAddMenu=function(date,time){W.date=date||TODAY();W.time=time||'';W.hist=[];W.cur='';W.file=null;
   W.d=dlg('<div id="wz"></div>');show(step1(),false);return W.d};
 ACT.wzclose=()=>{W.d&&W.d.close()};
 ACT.wzback=()=>{const h=W.hist.pop();if(h){W.cur='';show(h,false)}};
-ACT.wzk=el=>{W.type=el.dataset.k;show(W.type==='rev'?revChoice():subjStep())};
+function learnChoice(){return head('Quel type de cours ?',1)
+  +btn('wzlt','Découverte, première lecture','tu découvres le cours pour la première fois','data-k="learn"')
+  +btn('wzlt','Cours de l’emploi du temps','un cours en classe ou en amphi, à heure fixe, une fois ou chaque semaine','data-k="class"')
+  +btn('wzlt','Séance de révision','revoir un cours déjà vu','data-k="rev"')}
+ACT.wzlt=el=>{W.type=el.dataset.k;show(subjStep())};
+ACT.wzk=el=>{W.type=el.dataset.k;show(W.type==='rev'?revChoice():W.type==='learn'?learnChoice():subjStep())};
 ACT.wzrev=el=>{W.type=el.dataset.k;show(W.type==='fc'?fcStep():subjStep())};
 ACT.wzsub=el=>{W.sk=el.dataset.k;show(chStep())};
 ACT.wzch=el=>afterCh(el.dataset.id);
@@ -1501,11 +1507,17 @@ ACT.wznofile=()=>{W.file=null;show(lastStep())};
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='wzf'&&e.target.files[0]){W.file=e.target.files[0];show(lastStep())}});
 ACT.wzgofc=()=>{W.d.close();try{__setView('anki')}catch(e){view='anki';render()}};
 ACT.wzok=()=>{const q=id=>document.getElementById(id);const date=q('wzd').value||W.date,start=q('wzt').value||'',dur=+q('wzm').value||60;const cid=W.cid,f=W.file,ty=W.stype;
+  if(ty==='class'){const wk=q('wzw')&&q('wzw').checked;let end=q('wze')&&q('wze').value||'';
+    if(start&&!end){const m=(+start.slice(0,2))*60+(+start.slice(3))+dur;end=String(Math.floor(Math.min(1439,m)/60)).padStart(2,'0')+':'+String(Math.min(1439,m)%60).padStart(2,'0')}
+    if(wk){if(!start){toast('Indique l’heure du cours pour le répéter chaque semaine');return}
+      W.d.close();const sj=SUBJ[chSubjKey(cid)]||'',wd=new Date(date+'T12:00').getDay();
+      mut(()=>{S.events.push({id:uid(),t:'Cours de '+sj+(cid?' · '+chTitle(cid):''),type:'event',date,start,end,cat:'Études',notes:'',cid,rec:{f:'weekly',every:1,end:'',days:[wd]}})},'Cours ajouté à l’emploi du temps');
+      toast('Cours ajouté chaque '+['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'][wd]);return}}
   W.d.close();
   mut(()=>{S.sessions.push({id:uid(),type:ty,cid,date,start,dur,real:0,done:false,note:ty==='mem'?'Flashcards':''});
     if(ty==='learn'&&!cst(cid).d)cst(cid).d=date},'Séance ajoutée');
   if(f)fileAdd(cid,f);
-  toast(({learn:'Cours',rev:'Révision',mem:'Flashcards',exo:'Exercices'}[ty]||'Séance')+' ajouté'+(ty==='rev'?'e':'')+(ty==='mem'||ty==='exo'?'s':'')+' le '+(window.fmt?fmt(date):date))};
+  toast(({class:'Cours',learn:'Découverte',rev:'Révision',mem:'Flashcards',exo:'Exercices'}[ty]||'Séance')+' ajouté'+(ty==='rev'||ty==='learn'?'e':'')+(ty==='mem'||ty==='exo'?'s':'')+' le '+(window.fmt?fmt(date):date))};
 })();
 
 /* ---------- générateur de flashcards : consigne pour toute matière, niveau et contenu au choix ---------- */
@@ -1704,10 +1716,10 @@ window.__applyProfileEdit=async function(oldP,newP){
     const rNames=new Set((T0.routines||[]).map(x=>low(x.name)));
     for(const r of (T1.routines||[]))if(!rNames.has(low(r.name))&&!S.routines.some(x=>low(x.name)===low(r.name))){S.routines.push(Object.assign(clone(r),{id:uid(),log:{}}));log.push('routine')}
     /* cours fixes et activités de la semaine : ajoutés, retirés ou modifiés */
-    const ek=e=>low(e.t)+'|'+((e.rec&&e.rec.days)||[]).join(',')+'|'+(e.start||'')+'|'+(e.end||'');
+    const ek=e=>[low(e.t),((e.rec&&e.rec.days)||[]).join(','),e.start||'',e.end||'',(e.rec&&e.rec.every)||1,(e.rec&&e.rec.end)||'',low(e.sjn||'')].join('|');
     const E0=new Set((T0.events||[]).filter(e=>e.rec).map(ek)),E1=new Set((T1.events||[]).filter(e=>e.rec).map(ek));
     const gone=[...E0].filter(k=>!E1.has(k));if(gone.length){const n=S.events.length;S.events=S.events.filter(e=>!(e.rec&&gone.includes(ek(e))));if(S.events.length<n)log.push('cours retiré')}
-    for(const e of (T1.events||[]))if(e.rec&&!E0.has(ek(e))&&!S.events.some(x=>ek(x)===ek(e))){S.events.push(Object.assign(clone(e),{id:uid()}));log.push('cours fixe')}
+    for(const e of (T1.events||[]))if(e.rec&&!E0.has(ek(e))&&!S.events.some(x=>ek(x)===ek(e))){const sj=e.sjn?S.subjects.find(x=>low(x.name)===low(e.sjn)):null;S.events.push(Object.assign(clone(e),{id:uid(),sk:sj?sj.k:''}));log.push('cours fixe')}
   },'Réponses modifiées');
   window.setProfile(newP);applyTheme();render();
   toast(log.length?'Changements appliqués, rien n’a été effacé'+(delOk?' (sauf les matières retirées)':''):'Aucun changement à appliquer')};
@@ -1782,4 +1794,36 @@ window.dlRow=function(d,o){o=o||{};const t=TODAY(),past=!!(d.date&&d.date<t);
 ACT.dltog=el=>{const d=S.deadlines.find(x=>x.id===el.dataset.id);if(!d)return;const v=!d.done;mut(()=>{d.done=v},(v?'Échéance terminée : ':'Échéance rouverte : ')+d.t);toast(v?'Échéance cochée':'Échéance décochée',true)};
 document.addEventListener('change',e=>{const i=e.target.closest&&e.target.closest('.dldate');if(!i)return;const d=S.deadlines.find(x=>x.id===i.dataset.dlid);if(!d||d.date===i.value)return;
   const v=i.value;mut(()=>{d.date=v},'Date changée : '+d.t);toast(v?'Nouvelle date : '+fmtY(v):'Date retirée',true)},true);
+})();
+
+/* ---------- Calendrier > Emploi du temps : les cours fixes, modifiables comme dans le questionnaire ---------- */
+(function(){
+const JR=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'],ORD=[1,2,3,4,5,6,0];
+const RY=[[1,'Chaque semaine'],[2,'Une semaine sur deux'],[3,'Une semaine sur trois'],[4,'Une semaine sur quatre']];
+const isEdt=e=>e&&e.rec&&e.rec.f==='weekly'&&(e.cat==='Études'||e.sk||e.edt);
+const L=()=>S.events.filter(isEdt).sort((a,b)=>(ORD.indexOf((a.rec.days||[0])[0])-ORD.indexOf((b.rec.days||[0])[0]))||((a.start||'')<(b.start||'')?-1:1));
+const opt=(v,t,cur)=>`<option value="${esc(String(v))}" ${String(v)===String(cur)?'selected':''}>${esc(t)}</option>`;
+window.edtView=function(){const rows=L(),SB=(S.subjects||[]).filter(x=>x&&x.k&&x.name);
+  const row=e=>`<div class="edtr" data-eid="${e.id}">
+   <input type="text" data-f="t" value="${esc(e.t||'')}" placeholder="Intitulé" aria-label="Intitulé" style="flex:2;min-width:140px">
+   <select data-f="sk" aria-label="Matière"><option value="">Matière (facultatif)</option>${SB.map(x=>opt(x.k,x.name,e.sk)).join('')}</select>
+   <select data-f="day" aria-label="Jour">${ORD.map(i=>opt(i,JR[i],(e.rec.days||[])[0])).join('')}</select>
+   <label class="mu">De <input type="time" data-f="start" value="${esc(e.start||'')}"></label><label class="mu">à <input type="time" data-f="end" value="${esc(e.end||'')}"></label>
+   <select data-f="every" aria-label="Rythme">${RY.map(r=>opt(r[0],r[1],e.rec.every||1)).join('')}</select>
+   <label class="mu">Du <input type="date" data-f="from" value="${esc(e.date||'')}"></label><label class="mu">au <input type="date" data-f="to" value="${esc(e.rec.end||'')}"></label>
+   <button type="button" class="btn sm ghost bad" data-a="edtdel" data-id="${e.id}" aria-label="Retirer ce cours">Retirer</button></div>`;
+  return`<div class="card"><p class="mut" style="margin-top:0">Tes cours fixes, répétés chaque semaine (ou une semaine sur deux). « Du » et « au » servent par exemple à séparer le premier et le deuxième semestre : ajoute les cours du deuxième semestre avec leurs propres dates. Les changements apparaissent tout de suite dans le calendrier.</p>
+   ${rows.map(row).join('')||'<p class="mut">Aucun cours fixe pour l’instant.</p>'}
+   <div class="row" style="margin-top:10px"><button class="btn pri" data-a="edtadd">+ Ajouter un cours</button></div></div>`};
+const st=document.createElement('style');st.textContent='.edtr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--fg) 10%,transparent)}.edtr:last-of-type{border-bottom:0}.edtr label{display:inline-flex;align-items:center;gap:6px;font-size:13px}.edtr input,.edtr select{min-height:36px}';document.head.appendChild(st);
+const first=(from,wd)=>{let d=from||TODAY();for(let i=0;i<8&&new Date(d+'T12:00').getDay()!==wd;i++)d=addD(d,1);return d};
+ACT.edtadd=()=>{const wd=1;mut(()=>{S.events.push({id:uid(),t:'Nouveau cours',type:'event',date:first(TODAY(),wd),start:'08:00',end:'10:00',cat:'Études',notes:'',sk:'',edt:1,rec:{f:'weekly',every:1,end:'',days:[wd]}})},'Cours ajouté à l’emploi du temps');
+  setTimeout(()=>{const r=document.querySelector('.edtr[data-eid="'+S.events[S.events.length-1].id+'"]');const i=r&&r.querySelector('[data-f=t]');if(i){i.focus();i.select()}},60)};
+ACT.edtdel=el=>{const e=S.events.find(x=>x.id===el.dataset.id);if(!e)return;mut(()=>{S.events=S.events.filter(x=>x!==e)},'Cours retiré : '+e.t);toast('Cours retiré',true)};
+document.addEventListener('change',ev=>{const f=ev.target.closest&&ev.target.closest('.edtr [data-f]');if(!f)return;const r=f.closest('.edtr'),e=S.events.find(x=>x.id===r.dataset.eid);if(!e)return;
+  const k=f.dataset.f,v=f.value;
+  mut(()=>{if(k==='t')e.t=v||'Cours';else if(k==='sk'){e.sk=v;const sj=S.subjects.find(x=>x.k===v);e.sjn=sj?sj.name:''}
+    else if(k==='day'){e.rec.days=[+v];e.date=first(e.date<TODAY()?e.date:TODAY(),+v)}
+    else if(k==='start')e.start=v;else if(k==='end')e.end=v;else if(k==='every')e.rec.every=+v||1;
+    else if(k==='from')e.date=first(v||TODAY(),(e.rec.days||[1])[0]);else if(k==='to')e.rec.end=v},'Emploi du temps modifié')},true);
 })();
