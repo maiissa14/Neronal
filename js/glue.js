@@ -1514,7 +1514,7 @@ ACT.wzok=()=>{const q=id=>document.getElementById(id);const date=q('wzd').value|
     if(start&&!end){const m=(+start.slice(0,2))*60+(+start.slice(3))+dur;end=String(Math.floor(Math.min(1439,m)/60)).padStart(2,'0')+':'+String(Math.min(1439,m)%60).padStart(2,'0')}
     if(wk){if(!start){toast('Indique l’heure du cours pour le répéter chaque semaine');return}
       W.d.close();const sj=SUBJ[chSubjKey(cid)]||'',wd=new Date(date+'T12:00').getDay();
-      mut(()=>{S.events.push({id:uid(),t:'Cours de '+sj+(cid?' · '+chTitle(cid):''),type:'event',date,start,end,cat:'Études',notes:'',cid,rec:{f:'weekly',every:1,end:'',days:[wd]}})},'Cours ajouté à l’emploi du temps');
+      mut(()=>{const ev={id:uid(),t:'Cours de '+sj+(cid?' · '+chTitle(cid):''),type:'event',date,start,end,cat:'Études',notes:'',cid,sk:chSubjKey(cid)||'',sjn:sj,rec:{f:'weekly',every:1,end:'',days:[wd]}};S.events.push(ev);window.edtAbsorb&&edtAbsorb(ev)},'Cours ajouté à l’emploi du temps');
       toast('Cours ajouté chaque '+['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'][wd]);return}}
   W.d.close();
   mut(()=>{S.sessions.push({id:uid(),type:ty,cid,date,start,dur,real:0,done:false,note:ty==='mem'?'Flashcards':''});
@@ -1799,34 +1799,3 @@ document.addEventListener('change',e=>{const i=e.target.closest&&e.target.closes
   const v=i.value;mut(()=>{d.date=v},'Date changée : '+d.t);toast(v?'Nouvelle date : '+fmtY(v):'Date retirée',true)},true);
 })();
 
-/* ---------- Calendrier > Emploi du temps : les cours fixes, modifiables comme dans le questionnaire ---------- */
-(function(){
-const JR=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'],ORD=[1,2,3,4,5,6,0];
-const RY=[[1,'Chaque semaine'],[2,'Une semaine sur deux'],[3,'Une semaine sur trois'],[4,'Une semaine sur quatre']];
-const isEdt=e=>e&&e.rec&&e.rec.f==='weekly'&&(e.cat==='Études'||e.sk||e.edt);
-const L=()=>S.events.filter(isEdt).sort((a,b)=>(ORD.indexOf((a.rec.days||[0])[0])-ORD.indexOf((b.rec.days||[0])[0]))||((a.start||'')<(b.start||'')?-1:1));
-const opt=(v,t,cur)=>`<option value="${esc(String(v))}" ${String(v)===String(cur)?'selected':''}>${esc(t)}</option>`;
-window.edtView=function(){const rows=L(),SB=(S.subjects||[]).filter(x=>x&&x.k&&x.name);
-  const row=e=>`<div class="edtr" data-eid="${e.id}">
-   <input type="text" data-f="t" value="${esc(e.t||'')}" placeholder="Intitulé" aria-label="Intitulé" style="flex:2;min-width:140px">
-   <select data-f="sk" aria-label="Matière"><option value="">Matière (facultatif)</option>${SB.map(x=>opt(x.k,x.name,e.sk)).join('')}</select>
-   <select data-f="day" aria-label="Jour">${ORD.map(i=>opt(i,JR[i],(e.rec.days||[])[0])).join('')}</select>
-   <label class="mu">De <input type="time" data-f="start" value="${esc(e.start||'')}"></label><label class="mu">à <input type="time" data-f="end" value="${esc(e.end||'')}"></label>
-   <select data-f="every" aria-label="Rythme">${RY.map(r=>opt(r[0],r[1],e.rec.every||1)).join('')}</select>
-   <label class="mu">Du <input type="date" data-f="from" value="${esc(e.date||'')}"></label><label class="mu">au <input type="date" data-f="to" value="${esc(e.rec.end||'')}"></label>
-   <button type="button" class="btn sm ghost bad" data-a="edtdel" data-id="${e.id}" aria-label="Retirer ce cours">Retirer</button></div>`;
-  return`<div class="card"><p class="mut" style="margin-top:0">Tes cours fixes, répétés chaque semaine (ou une semaine sur deux). « Du » et « au » servent par exemple à séparer le premier et le deuxième semestre : ajoute les cours du deuxième semestre avec leurs propres dates. Les changements apparaissent tout de suite dans le calendrier.</p>
-   ${rows.map(row).join('')||'<p class="mut">Aucun cours fixe pour l’instant.</p>'}
-   <div class="row" style="margin-top:10px"><button class="btn pri" data-a="edtadd">+ Ajouter un cours</button></div></div>`};
-const st=document.createElement('style');st.textContent='.edtr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--fg) 10%,transparent)}.edtr:last-of-type{border-bottom:0}.edtr label{display:inline-flex;align-items:center;gap:6px;font-size:13px}.edtr input,.edtr select{min-height:36px}';document.head.appendChild(st);
-const first=(from,wd)=>{let d=from||TODAY();for(let i=0;i<8&&new Date(d+'T12:00').getDay()!==wd;i++)d=addD(d,1);return d};
-ACT.edtadd=()=>{const wd=1;mut(()=>{S.events.push({id:uid(),t:'Nouveau cours',type:'event',date:first(TODAY(),wd),start:'08:00',end:'10:00',cat:'Études',notes:'',sk:'',edt:1,rec:{f:'weekly',every:1,end:'',days:[wd]}})},'Cours ajouté à l’emploi du temps');
-  setTimeout(()=>{const r=document.querySelector('.edtr[data-eid="'+S.events[S.events.length-1].id+'"]');const i=r&&r.querySelector('[data-f=t]');if(i){i.focus();i.select()}},60)};
-ACT.edtdel=el=>{const e=S.events.find(x=>x.id===el.dataset.id);if(!e)return;mut(()=>{S.events=S.events.filter(x=>x!==e)},'Cours retiré : '+e.t);toast('Cours retiré',true)};
-document.addEventListener('change',ev=>{const f=ev.target.closest&&ev.target.closest('.edtr [data-f]');if(!f)return;const r=f.closest('.edtr'),e=S.events.find(x=>x.id===r.dataset.eid);if(!e)return;
-  const k=f.dataset.f,v=f.value;
-  mut(()=>{if(k==='t')e.t=v||'Cours';else if(k==='sk'){e.sk=v;const sj=S.subjects.find(x=>x.k===v);e.sjn=sj?sj.name:''}
-    else if(k==='day'){e.rec.days=[+v];e.date=first(e.date<TODAY()?e.date:TODAY(),+v)}
-    else if(k==='start')e.start=v;else if(k==='end')e.end=v;else if(k==='every')e.rec.every=+v||1;
-    else if(k==='from')e.date=first(v||TODAY(),(e.rec.days||[1])[0]);else if(k==='to')e.rec.end=v},'Emploi du temps modifié')},true);
-})();

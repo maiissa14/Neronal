@@ -59,7 +59,7 @@ const Q=[
 {id:'4.1',s:1,t:'Combien d’heures peux-tu travailler par jour ?',type:'num2',fields:[['wd','En semaine (0 à 10 h)',3],['we','Le week-end (0 à 10 h)',3]],hint:'Sans cette contrainte, on prévoit trop et on est en retard dès la première semaine.'},
 {id:'4.2',s:1,t:'À quel moment es-tu le plus efficace ?',type:'single',opts:['Le matin','L’après-midi','Le soir','Ça dépend']},
 {id:'4.3',t:'À quelle heure te lèves-tu et te couches-tu ?',type:'time2',fields:[['wake','Lever','07:00'],['sleep','Coucher','23:00']]},
-{id:'4.4',t:'Quels sont tes cours fixes de la semaine ?',type:'list',max:30,fields:[['title','Intitulé',{ph:'Ex. Cours de maths'}],['subj','Matière',{subj:true}],['day','Jour',{days:true}],['start','Début',{type:'time'}],['end','Fin',{type:'time'}],['every','Rythme',{sel:['Chaque semaine','Une semaine sur deux','Une semaine sur trois','Une semaine sur quatre']}],['from','Du',{type:'date',lbl:1}],['to','Au',{type:'date',lbl:1}]],hint:'Aucune séance ne sera placée sur ces créneaux. « Du » et « Au » sont facultatifs : par exemple, mets les dates du premier semestre, puis ajoute les cours du deuxième semestre avec leurs propres dates. Pour « une semaine sur deux », la première semaine est celle de la date « Du » (ou cette semaine).'},
+{id:'4.4',t:'Quels sont tes cours fixes de la semaine ?',type:'edt',hint:'Crée ton emploi du temps et sa période (par exemple du 1er septembre au 20 janvier), puis place tes cours : choisis la matière, puis le type (cours, TD, TP, révision…). Tu peux aussi ajouter des tâches perso ou pro. Pour « une semaine sur deux », touche le bloc pour choisir la semaine où ça commence. Un deuxième emploi du temps (Semestre 2…) peut se faire en copiant le premier. Aucune séance de révision ne sera placée sur ces créneaux.'},
 {id:'4.5',t:'Quels jours te reposes-tu ?',type:'multi',opts:[...DAYS_ORDER,'Aucun'],exclusive:'Aucun'},
 {id:'4.6',t:'Combien de temps dure une séance de travail ?',type:'single',opts:['25 min','45 min','60 min','90 min'],def:'60 min'},
 {id:'4.7',t:'As-tu des périodes où tu ne travailles pas (vacances, voyage, stage) ?',type:'list',max:12,fields:[['label','Intitulé',{ph:'Ex. vacances de Noël'}],['from','Du',{type:'date'}],['to','Au',{type:'date'}]]},
@@ -199,6 +199,7 @@ function build(q,redraw){
         line.append(el)}
       line.append($h('button',{class:'btn',type:'button',onclick:()=>{rows.splice(i,1);save();redraw()},'aria-label':'Retirer'},'×'));out.push(line)});
     if(rows.length<(q.max||10))out.push($h('button',{class:'btn',type:'button',onclick:()=>{rows.push({});save();redraw()}},'+ Ajouter'));return out}
+  if(q.type==='edt'){if(window.EDT_Q)return window.EDT_Q({A,id,P,save});out.push($h('p',{class:'mu'},'Tu pourras créer ton emploi du temps dans Calendrier, Emploi du temps.'));return out}
   if(q.type==='remind'){const v=A[id]||(A[id]={on:true,time:'09:00',before:3});
     out.push($h('div',{class:'opts'},chip('Oui',v.on,()=>{v.on=true;save();redraw()}),chip('Non',!v.on,()=>{v.on=false;save();redraw()})));
     if(v.on)out.push($h('div',{class:'row'},$h('label',{},'Heure ',$h('input',{type:'time',value:v.time,onchange:e=>{v.time=e.target.value;save()}})),$h('label',{},'Jours avant une échéance ',$h('input',{type:'number',min:0,max:30,value:v.before,style:'width:70px',onchange:e=>{v.before=e.target.value;save()}}))),

@@ -136,7 +136,7 @@ window.PERSONALIZE=function(S,profile){
   const nextDate=wd=>{let d=today;for(let i=0;i<8&&dow(d)!==wd;i++)d=addD(d,1);return d};
   const addWeekly=(t,wdIdx,start,end,cat)=>S.events.push({id:uid(),t,type:'event',date:nextDate(wdIdx),start:start||'',end:end||'',cat:cat||'Études',notes:'',rec:{f:'weekly',every:1,end:'',days:[wdIdx]}});
   const EV={'Une semaine sur deux':2,'Une semaine sur trois':3,'Une semaine sur quatre':4};
-  for(const c of(A['4.4']||[]))if(c.title&&c.day!=null&&c.day!==''){
+  for(const c of(Array.isArray(A['4.4'])?A['4.4']:[]))if(c.title&&c.day!=null&&c.day!==''){
     let d=c.from&&/^\d{4}-\d\d-\d\d$/.test(c.from)?c.from:today;for(let i=0;i<8&&dow(d)!==+c.day;i++)d=addD(d,1);
     const sj=c.subj?S.subjects.find(x=>x.name===c.subj):null;
     S.events.push({id:uid(),t:c.title,type:'event',date:d,start:c.start||'',end:c.end||'',cat:'Études',notes:'',sk:sj?sj.k:'',sjn:c.subj||'',rec:{f:'weekly',every:EV[c.every]||1,end:c.to||'',days:[+c.day]}})}
@@ -147,6 +147,8 @@ window.PERSONALIZE=function(S,profile){
   for(const d of(A['3.5']||[]))if(d)S.tasks.push({id:uid(),t:'Préparer : '+d,desc:'',cat:'Administration',prio:2,date:'',time:'',est:30,due:examDate?addD(examDate,-14):'',status:'todo',goal:gid,mand:false,rec:null,rem:null,subs:[],notes:'',rd:{},rep:0});
   if(A['6.3'])S.tasks.push({id:uid(),t:A['6.3'],desc:'',cat:'Vie personnelle',prio:2,date:'',time:'',est:30,due:'',status:'todo',goal:'',mand:false,rec:null,rem:null,subs:[],notes:'',rd:{},rep:0});
   if(A['7.2']&&(A['7.2']+'').trim())S.tasks.push({id:uid(),t:'Préparer CV et documents pour : '+A['7.2'],desc:'',cat:'Professionnel',prio:2,date:'',time:'',est:60,due:'',status:'todo',goal:'',mand:false,rec:null,rem:null,subs:[],notes:'',rd:{},rep:0});
+  /* emplois du temps créés dans le questionnaire (js/edt.js) : appliqués tout de suite */
+  if(window.EDT&&A['4.4']&&!Array.isArray(A['4.4']))window.EDT.fromAnswers(S,A['4.4']);
   S.moodle=[];S.eco=[];S.objectives=[];
   S.set.showOnline=(A['2.9']||[]).includes('Cours en ligne (Moodle, vidéos)');
   S.set.dyslexiaFree=true;
