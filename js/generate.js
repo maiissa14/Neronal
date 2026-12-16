@@ -82,7 +82,7 @@ window.PERSONALIZE=function(S,profile){
    const cw=String(A['2.10c']||'').match(/^(\d+) par semaine/);if(cw){S.set.perWeek=+cw[1];S.set.perDay=Math.max(1,Math.round(+cw[1]/Math.max(1,7-restSel.length)))}}
   const wake=(A['4.3']||{}).wake,sleep=(A['4.3']||{}).sleep;
   S.set.startHour=wake?Math.max(0,Math.min(12,+wake.split(':')[0])):({'Le matin':7,'L’après-midi':9,'Le soir':9}[A['4.2']]||7);
-  S.set.theme={'Sombre':'dark','Clair':'light','Suivre l’appareil':'auto'}[A['8.1']]||'dark';S.set.themeAuto=!!A['8.1auto'];
+  S.set.theme={'Sombre':'dark','Clair':'light','Suivre l’appareil':'auto'}[A['8.1']]||'dark';S.set.themeAuto=!!A['8.1auto'];S.set.fiches=A['2.10g']==='Oui';
   const acc=A['8.1b']||'blanc';S.set.accent=hexOk(acc)?acc:(ACCENTS[acc]||'#f5f5f7');S.set.acv2=1;const bgc=A['8.1c']||(S.set.theme==='dark'?'Noir':'');S.set.bg=hexOk(bgc)?bgc:(BGS[bgc]?bgc:'');
   {const f=A['8.1fx'];if(f&&typeof f==='object'){const u=Object.assign({},S.set.fxu||{bg:'#000000',ink:'#111111',ac:'#222222'});['bg','ink','ac'].forEach(k=>{if(hexOk(f[k]))u[k]=f[k]});S.set.fxu=u;S.set.fx=Object.assign({},u)}}
   if(bgc==='Noir'&&!S.set.fxu){S.set.fxu={bg:'#000000',ink:'#111111',ac:'#222222'};S.set.fx=Object.assign({},S.set.fxu)}

@@ -1622,3 +1622,31 @@ window.__lkNew=function(kind,gid,done){
       mk({name:n,time:d.querySelector('#lrt').value,freq:f,days,steps:d.querySelector('#lrs').value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>({id:uid(),t:x}))})};return}
 };
 })();
+
+/* ---------- fiches de révision : tâche la veille de chaque cours planifié, rédaction possible avec l'IA ---------- */
+(function(){
+const src=id=>{const d=(S.docs||[]).filter(x=>x.ch===id).flatMap(x=>(x.pages||[]).filter(p=>p&&p.md).map(p=>p.md)).join('\n\n');const n=((S.cs||{})[id]||{}).n||'';return (d+(n?'\n\nNotes : '+n:'')).trim()};
+window.ficheRow=function(id){const has=S.ficheTex&&S.ficheTex[id],lab=esc(chCode(id)+' '+chTitle(id));
+  return `<div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><div class="grow" style="min-width:0">${line(S.fiche?.[id],`ficheTick('${esc(id)}',this.checked)`,lab)}</div>${has?`<button type="button" class="btn sm" data-a="fichesee" data-id="${esc(id)}">Voir la fiche</button>`:''}${aiVisible()?`<button type="button" class="btn sm" data-a="fichegen" data-id="${esc(id)}">${has?'Refaire':'Rédiger avec l’IA'}</button>`:''}</div>`};
+ACT.fichegen=async function(el){const id=el.dataset.id;
+  if(!(window.aiAvailable&&aiAvailable())){if(await confirmDlg('Connecter l’IA ?','Pour rédiger une fiche, l’IA a besoin d’une clé Gemini gratuite. Tu peux la coller dans Paramètres.','Aller dans Paramètres'))__setView('set');return}
+  const t=src(id);
+  if(!t&&!await confirmDlg('Aucun cours pour ce chapitre','Il n’y a ni cours converti ni notes pour « '+chTitle(id)+' ». L’IA rédigera une fiche à partir du titre seulement : vérifie-la bien.','Continuer'))return;
+  el.disabled=true;el.textContent='Rédaction…';
+  try{const smp=await window.appSvc.use('sample');
+    const P='Rédige une fiche de révision en LaTeX (contenu du document seulement, sans préambule) pour le chapitre « '+chTitle(id)+' » de la matière « '+(SUBJ[chSubjKey(id)]||'')+' ». Adapte-toi à la matière : définitions, notions clés, formules ou règles s’il y en a, méthodes, exemples courts, pièges fréquents. Utilise \\section, \\subsection, itemize et les maths en $…$ ou \\[…\\]. Reste concis : une à deux pages. '+(t?'Appuie-toi uniquement sur ce cours, sans rien inventer :\n\n'+t.slice(0,24000):'Il n’y a pas de cours fourni : reste sur l’essentiel et classique, sans détail douteux.');
+    const r=await smp(P,{});const tex=String(r.text||'').replace(/^```(?:latex|tex)?\s*|\s*```$/g,'').trim();
+    mut(()=>{(S.ficheTex??={})[id]={tex,at:Date.now(),src:!!t}},'Fiche rédigée');toast('Fiche rédigée : « Voir la fiche »');render()}
+  catch(e){el.disabled=false;el.textContent='Rédiger avec l’IA';toast('Rédaction impossible : '+(e.message||e))}};
+const toMd=tex=>tex.replace(/\\section\*?\{([^}]*)\}/g,'\n## $1\n').replace(/\\subsection\*?\{([^}]*)\}/g,'\n### $1\n').replace(/\\begin\{(itemize|enumerate)\}|\\end\{(itemize|enumerate)\}/g,'').replace(/^\s*\\item\s*/gm,'- ').replace(/\\textbf\{([^}]*)\}/g,'**$1**').replace(/\\emph\{([^}]*)\}|\\textit\{([^}]*)\}/g,'*$1$2*');
+ACT.fichesee=function(el){const id=el.dataset.id,f=(S.ficheTex||{})[id];if(!f)return;
+  const d=dlg('<h2 style="margin-top:0">Fiche : '+esc(chTitle(id))+'</h2>'+(f.src?'':'<p class="tiny mut">Rédigée à partir du titre seulement : à vérifier.</p>')+'<div class="tabs" style="margin-bottom:8px"><button class="tab on" data-v="v">Aperçu</button><button class="tab" data-v="s">Code LaTeX</button></div><div id="fsv" class="rich" style="max-height:60vh;overflow:auto"></div><pre id="fss" hidden style="max-height:60vh;overflow:auto;white-space:pre-wrap;font-size:12px"></pre><div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="fdl">Télécharger le .tex</button><button class="btn" id="fcp">Copier</button></div>');
+  d.style.width='min(760px,96vw)';const v=d.querySelector('#fsv'),c=d.querySelector('#fss');c.textContent=f.tex;try{rich(v,toMd(f.tex))}catch(e){v.textContent=f.tex}
+  d.querySelectorAll('.tabs .tab').forEach(b=>b.onclick=()=>{d.querySelectorAll('.tabs .tab').forEach(x=>x.classList.toggle('on',x===b));v.hidden=b.dataset.v!=='v';c.hidden=b.dataset.v!=='s'});
+  d.querySelector('#fcp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(f.tex).then(()=>toast('Code copié'),()=>toast('Copie impossible'))};
+  d.querySelector('#fdl').onclick=async()=>{try{const dl=await window.appSvc.use('downloads');await dl.save({filename:'fiche-'+chTitle(id).replace(/[^\wÀ-ÿ-]+/g,'-')+'.tex',data:'\\documentclass[11pt]{article}\n\\usepackage[utf8]{inputenc}\n\\usepackage[T1]{fontenc}\n\\usepackage[french]{babel}\n\\usepackage{amsmath,amssymb}\n\\begin{document}\n'+f.tex+'\n\\end{document}\n'})}catch(e){toast('Téléchargement impossible')}}};
+/* réglage dans Paramètres */
+const sv=VIEWS.set;VIEWS.set=function(){const h=sv.apply(this,arguments);const card=`<div class="card"><h2>Fiches de révision</h2><label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" data-a="fichesopt" ${S.set.fiches?'checked':''} style="width:20px;height:20px;flex:none;margin-top:2px"><span>Ajouter une tâche « préparer la fiche » la veille de chaque cours planifié<br><span class="tiny mut">Elle apparaît dans « À faire aujourd’hui », le Planning et le Calendrier. Tu peux la cocher, la déplacer à un autre jour, et, si l’IA est connectée, faire rédiger une fiche en LaTeX à partir du cours converti du chapitre.</span></span></label></div>`;
+  const i=h.lastIndexOf('<div class="card"><h2>Questionnaire et effacement</h2>');return i>0?h.slice(0,i)+card+h.slice(i):h+card};
+ACT.fichesopt=el=>{mut(()=>{S.set.fiches=el.checked},el.checked?'Fiches activées':'Fiches désactivées');render()};
+})();
