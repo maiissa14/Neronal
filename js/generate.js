@@ -75,7 +75,7 @@ window.PERSONALIZE=function(S,profile){
   S.set.chapMin=chapMin;
   S.set.perDay=Math.max(1,Math.round(hWd*60/chapMin));
   S.set.dayMax=Math.max(60,Math.round(Math.max(hWd,hWe,1)*60));
-  {const exoN={'1 jour':1,'2 jours':2,'3 jours':3,'4 jours':4,'5 jours':5,'Tous les jours':7}[A['2.10b']]||({Parfois:2,Souvent:4}[A['2.10']]||0);
+  {const exoN=0;   /* les exercices ne sont plus posés sur des jours au hasard : la personne les place elle-même */
    const PRE={1:[6],2:[2,6],3:[1,3,5],4:[1,2,4,5],5:[1,2,3,4,5],7:[0,1,2,3,4,5,6]};
    const WDI={Lundi:1,Mardi:2,Mercredi:3,Jeudi:4,Vendredi:5,Samedi:6,Dimanche:0};
    const restSel=(Array.isArray(A['2.10e'])?A['2.10e']:[]).map(n=>WDI[n]).filter(x=>x!==undefined);
@@ -89,7 +89,7 @@ window.PERSONALIZE=function(S,profile){
    const cw=String((S.set.chapRhythm==='semaine'?A['2.10cw']:'')||A['2.10c']||'').match(/^(\d+) par semaine/);if(cw){if(!A['2.10r'])S.set.chapRhythm='semaine';S.set.perWeek=+cw[1];S.set.perDay=Math.max(1,Math.round(+cw[1]/Math.max(1,7-restSel.length)))}}
   const wake=(A['4.3']||{}).wake,sleep=(A['4.3']||{}).sleep;
   S.set.startHour=wake?Math.max(0,Math.min(12,+wake.split(':')[0])):({'Le matin':7,'L’après-midi':9,'Le soir':9}[A['4.2']]||7);
-  S.set.theme={'Sombre':'dark','Clair':'light','Suivre l’appareil':'auto'}[A['8.1']]||'dark';S.set.themeAuto=A['8.1auto']!==false;{const fw={'Oui':'veille','La veille du cours':'veille','Le soir même du cours':'soir','Le lendemain du cours':'lendemain','Un rappel chaque soir':'jour'}[A['2.10g']];S.set.fiches=!!fw;S.set.fichesWhen=fw||'veille';
+  S.set.theme={'Sombre':'dark','Clair':'light','Suivre l’appareil':'auto'}[A['8.1']]||'dark';S.set.themeAuto=A['8.1auto']!==false;{const fw={'Oui':'veille','La veille du cours':'veille','Le soir même du cours':'soir','Le lendemain du cours':'lendemain','Un rappel chaque soir':'jour','Le soir de chaque cours de mon emploi du temps':'soir'}[A['2.10g']];S.set.fiches=!!fw;S.set.fichesWhen=fw||'veille';
    const ft=(Array.isArray(A['2.10h'])?A['2.10h']:[]).map(x=>({'Faire mes flashcards':'fc','Générer mes fiches avec l’IA':'ia','Écrire mes fiches moi-même':'ecrire'})[x]).filter(Boolean);S.set.fichesTodo=ft.length?ft:['ecrire']}
   const acc=A['8.1b']||'blanc';S.set.accent=hexOk(acc)?acc:(ACCENTS[acc]||'#f5f5f7');S.set.acv2=1;const bgc=A['8.1c']||(S.set.theme==='dark'?'Noir':'');S.set.bg=hexOk(bgc)?bgc:(BGS[bgc]?bgc:'');
   {const f=A['8.1fx'];if(f&&typeof f==='object'){const u=Object.assign({},S.set.fxu||{bg:'#000000',ink:'#111111',ac:'#222222'});['bg','ink','ac'].forEach(k=>{if(hexOk(f[k]))u[k]=f[k]});S.set.fxu=u;S.set.fx=Object.assign({},u)}}
@@ -108,7 +108,7 @@ window.PERSONALIZE=function(S,profile){
   let method={'Méthode des J (J1, J3, J5, J7, J10, J14, J30, J60, J90)':'J','Espacement classique (J1, J3, J7, J14, J30)':'S','Aucune révision automatique':'N'}[m];
   const daysToExam=examDate?Math.round((new Date(examDate)-new Date(today))/864e5):999;
   if(!method)method=daysToExam<90?'S':'J';
-  S.set.method=method;
+  S.set.method=method;S.set.jExo=A['5.1c']!=='Non';S.set.jStart=({'De ma première lecture du cours (J0)':'lecture','Du cours en présentiel':'cours'})[A['5.1b']]||'premier';
   if(method!=='J')S.set.hide.push('js');
   S.set.aiOn=!!(window.isAdult&&window.isAdult());
   const rem=A['5.5'];
