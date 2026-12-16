@@ -30,8 +30,10 @@ const Q=[
 {id:'2.1',s:1,t:'Quel est ton niveau ou ta classe ?',type:'level',show:()=>zone('Études')},
 {id:'2.2',s:1,t:'Quelle est ta filière ou tes spécialités ?',type:'filiere',show:()=>zone('Études')},
 {id:'2.3',s:1,t:'Quelles matières suis-tu ?',type:'subjects',show:()=>zone('Études'),hint:'C’est la liste centrale : presque tout dans l’appli en dépend. Tu peux en ajouter ou en retirer.'},
+{id:'2.3b',t:'Comment organises-tu tes études ?',type:'single',opts:['Par grandes disciplines (ex. Mathématiques, avec Analyse et Algèbre comme chapitres)','Par matières précises (ex. Analyse, Algèbre, Algorithmique), que je peux regrouper par discipline'],show:()=>zone('Études')&&P.subjects.length>0,hint:'Les deux se valent : pour certains, Analyse est une matière, pour d’autres un chapitre de Mathématiques. C’est toi qui choisis.'},
+{id:'2.3c',t:'Pour chaque nom de ta liste : matière ou chapitre ?',type:'subjrole',show:()=>zone('Études')&&P.subjects.length>1,hint:'Une matière a ses propres chapitres. Un chapitre est rangé dans une matière. Tu peux aussi donner une discipline à une matière (ex. Analyse et Algèbre dans Mathématiques) : c’est facultatif.'},
 {id:'2.4',t:'De quel type est chaque matière ?',type:'subjtypes',show:()=>zone('Études')&&P.subjects.length>0,hint:'Les flashcards ne se fabriquent pas pareil pour des maths et pour du vocabulaire.'},
-{id:'2.5',t:'Quelles matières te posent le plus de difficultés ? (0 à 3)',type:'multi',optsFn:()=>P.subjects.map(s=>s.name),max:3,show:()=>zone('Études')&&P.subjects.length>0},
+{id:'2.5',t:'Quelles matières te posent le plus de difficultés ? (0 à 3)',type:'multi',optsFn:()=>P.subjects.filter(s=>!s.parent).map(s=>s.name),max:3,show:()=>zone('Études')&&P.subjects.length>0},
 {id:'2.6',t:'Dans quelle langue sont tes cours ?',type:'single',opts:['Français','Anglais','Les deux'],show:()=>zone('Études')},
 {id:'2.7',s:1,t:'Comment remplit-on ton programme (la liste de chapitres) ?',type:'program',show:()=>zone('Études')&&P.subjects.length>0},
 {id:'2.8',t:'Où en es-tu dans ton programme ?',type:'single',opts:['Je n’ai pas commencé','J’avance à peu près au bon rythme','J’ai du retard','J’ai de l’avance'],show:()=>zone('Études')&&A['2.7']&&A['2.7']!=='Commencer vide, j’ajoute moi-même'},
@@ -261,9 +263,17 @@ function build(q,redraw){
     if(P.subjects.some(s=>!s.chapters||!s.chapters.length))out.push($h('p',{class:'hint'},'Les matières sans chapitres sont des propositions génériques : renomme-les, retire-les ou ajoutes-en. Les chapitres viendront à l’étape « programme ».'));return out}
   if(q.type==='subjexo'){const v=A[id]||(A[id]={});const def=({'1 jour':1,'2 jours':2,'3 jours':3,'4 jours':4,'5 jours':5,'Tous les jours':7}[A['2.10b']])||2;
     const O=[[0,'Aucun'],[1,'1 jour'],[2,'2 jours'],[3,'3 jours'],[4,'4 jours'],[5,'5 jours'],[7,'Tous les jours']];
-    P.subjects.forEach(s=>{if(v[s.name]==null)v[s.name]=def;out.push($h('div',{class:'sub'},$h('b',{style:'min-width:140px'},s.name),
+    P.subjects.filter(s=>!s.parent).forEach(s=>{if(v[s.name]==null)v[s.name]=def;out.push($h('div',{class:'sub'},$h('b',{style:'min-width:140px'},s.name),
       $h('select',{'aria-label':'Exercices par semaine : '+s.name,onchange:e=>{v[s.name]=+e.target.value;save()}},O.map(o=>$h('option',{value:o[0],selected:+v[s.name]===o[0]},o[1])))))});save();return out}
-  if(q.type==='subjtypes'){P.subjects.forEach(s=>out.push($h('div',{class:'sub'},$h('b',{style:'min-width:140px'},s.name),
+  if(q.type==='subjrole'){const prec=/^Par matières précises/.test(A['2.3b']||'');
+    const DISC=['Mathématiques','Informatique','Physique','Chimie','Économie','Gestion','Droit','Langues','Lettres','Histoire-géographie','Biologie','Médecine','Philosophie','Arts'];
+    const dl=$h('datalist',{id:'obdisc'},DISC.map(d=>$h('option',{value:d})));out.push(dl);
+    P.subjects.forEach(s=>{const others=P.subjects.filter(o=>o!==s&&!o.parent);
+      const sel=$h('select',{style:'width:190px;flex:none','aria-label':'Rôle de '+s.name,onchange:e=>{s.parent=e.target.value||'';save();redraw()}},$h('option',{value:''},'Matière'),others.map(o=>$h('option',{value:o.name,selected:s.parent===o.name},'Chapitre de '+o.name)));
+      const row=$h('div',{class:'sub',style:'flex-wrap:wrap;gap:8px'},$h('b',{style:'min-width:140px'},s.name),sel);
+      if(!s.parent&&(prec||s.group))row.append($h('input',{type:'text',list:'obdisc',placeholder:'Discipline (facultatif)',value:s.group||'','aria-label':'Discipline de '+s.name,style:'flex:1;min-width:150px',oninput:e=>{s.group=e.target.value.trim().slice(0,40);save()}}));
+      out.push(row)});return out}
+  if(q.type==='subjtypes'){P.subjects.filter(s=>!s.parent).forEach(s=>out.push($h('div',{class:'sub'},$h('b',{style:'min-width:140px'},s.name),
       $h('select',{onchange:e=>{s.type=e.target.value;save()}},TYPES.map(t=>$h('option',{value:t[0],selected:s.type===t[0]},t[1]))))));return out}
   if(q.type==='program'){
     const hasCat=P.subjects.some(s=>s.chapters&&s.chapters.length);

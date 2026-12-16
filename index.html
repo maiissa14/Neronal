@@ -39,7 +39,7 @@
 .ytp{width:56px;height:56px;border-radius:50%;background:#e5484d;color:#fff;display:grid;place-items:center;font-size:20px;padding-left:3px}
 .fl{display:flex;flex-direction:column;gap:4px;padding:14px;min-height:90px;color:var(--fg);text-decoration:none;overflow-wrap:anywhere}
 </style></head><body>
-<script>window.APP_V='20261216020931';(function(){function chk1(){try{fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.APP_V&&!sessionStorage.getItem('app_reload_'+j.v)){sessionStorage.setItem('app_reload_'+j.v,'1');location.replace(location.pathname+'?v='+j.v)}}).catch(function(){})}catch(e){}};chk1();addEventListener('pageshow',function(e){if(e.persisted)chk1()});document.addEventListener('visibilitychange',function(){if(!document.hidden)chk1()})})()</script><title>Mon espace de révisions</title>
+<script>window.APP_V='20261216021254';(function(){function chk1(){try{fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.APP_V&&!sessionStorage.getItem('app_reload_'+j.v)){sessionStorage.setItem('app_reload_'+j.v,'1');location.replace(location.pathname+'?v='+j.v)}}).catch(function(){})}catch(e){}};chk1();addEventListener('pageshow',function(e){if(e.persisted)chk1()});document.addEventListener('visibilitychange',function(){if(!document.hidden)chk1()})})()</script><title>Mon espace de révisions</title>
 <meta name="description" content="Application gratuite d'organisation des révisions : calendrier, planning, flashcards, objectifs, routines. Les données restent dans ton navigateur, sans compte.">
 <style>
 /* Cahier de révisions: neutral surfaces, one accent (user setting), colour reserved for subjects */
@@ -218,13 +218,13 @@ h1,h2{letter-spacing:-.022em;font-weight:700}
 @media(max-width:640px){.side{margin:6px;height:auto;border-radius:24px}}
 @media(prefers-reduced-transparency:reduce){.side,.card,.modal,.pj,.cont,.stat,.tabs{background:var(--bg2)!important}}
 </style>
-<script src="js/shim.js?v=20261216020931"></script>
-<script src="js/programmes.js?v=20261216020931"></script>
-<script src="js/domaines.js?v=20261216020931"></script>
-<script src="js/generate.js?v=20261216020931"></script>
-<script src="js/onboarding.js?v=20261216020931"></script>
-<script src="js/config.js?v=20261216020931"></script>
-<script src="js/gdrive.js?v=20261216020931"></script>
+<script src="js/shim.js?v=20261216021254"></script>
+<script src="js/programmes.js?v=20261216021254"></script>
+<script src="js/domaines.js?v=20261216021254"></script>
+<script src="js/generate.js?v=20261216021254"></script>
+<script src="js/onboarding.js?v=20261216021254"></script>
+<script src="js/config.js?v=20261216021254"></script>
+<script src="js/gdrive.js?v=20261216021254"></script>
 <script>
 'use strict';
 /* ===== Utils ===== */
@@ -534,8 +534,8 @@ function zoneColors(){const b=brainBack();return Object.assign({etu:fitC('#4f9df
 const hhmm=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
 setInterval(()=>{const e=document.getElementById('clk');if(e&&e.textContent!==hhmm())e.textContent=hhmm()},5000);
 function heroBrain(t){return `<div class="hero hb"><div><h1>Bonjour${S.set.userName?' '+esc(S.set.userName):''}</h1><p class="hd">${DOW[P(t).getDay()].replace('.','')} ${P(t).getDate()} ${MONL[P(t).getMonth()]}</p><p class="tm" id="clk" aria-label="Heure">${hhmm()}</p></div><div id="brainslot" data-mode="zones" aria-label="Cerveau 3D : touche une zone pour l’ouvrir"></div><div class="zbtn">${ZONES.filter(z=>window.zoneOn(z[0])).map(z=>`<button class="btn" data-a="go" data-v="${z[0]}"><span class="dot" style="background:${zoneColors()[z[0]]}"></span>${z[1]}</button>`).join('')}</div></div>`}
-function subjCards(){const ids=allIds();return subjList().map(k=>{const l=ids.filter(id=>chSubjKey(id)===k),d=l.filter(isDone).length,p=l.length?Math.round(d/l.length*100):0;
-  return `<button class="pj" style="--c:${colOf(k)}" onclick="heroOpen('${k}')"><small>${SUBJ[k][0]}</small><b>${SUBJ[k]}</b><span class="ref">${d} sur ${l.length} chapitres</span><span class="pl">${l.length?'Progression':'À ajouter'}<em>${p}%</em></span><i><u style="width:${p}%"></u></i></button>`}).join('')}
+function subjCards(){const ids=allIds();const grpOf=k=>((S.subjects||[]).find(x=>x.k===k)||{}).group||'',anyG=subjList().some(grpOf),sl=anyG?subjList().slice().sort((a,b)=>{const x=grpOf(a),y=grpOf(b);if(!x!==!y)return x?-1:1;return x.localeCompare(y,'fr')}):subjList();let lastG=null;return sl.map(k=>{const g=grpOf(k),hd=anyG&&g!==lastG?`<div class="pjg" style="grid-column:1/-1;font-size:13px;color:var(--fg2);margin:6px 2px -4px">${esc(g||'Sans discipline')}</div>`:'';lastG=g;const l=ids.filter(id=>chSubjKey(id)===k),d=l.filter(isDone).length,p=l.length?Math.round(d/l.length*100):0;
+  return hd+`<button class="pj" style="--c:${colOf(k)}" onclick="heroOpen('${k}')"><small>${SUBJ[k][0]}</small><b>${SUBJ[k]}</b><span class="ref">${d} sur ${l.length} chapitres</span><span class="pl">${l.length?'Progression':'À ajouter'}<em>${p}%</em></span><i><u style="width:${p}%"></u></i></button>`}).join('')}
 function vEtu(){const t=TODAY(),T=tab.study||(tab.study={t:'plan',from:TODAY(),f:{s:'',g:'',st:'',q:'',o:''}});
   const late=allIds().filter(id=>planned(id)&&planned(id)<t&&!isDone(id)).sort((a,b)=>planned(a)<planned(b)?-1:1);
   const lateT=S.tasks.filter(x=>x.status!=='done'&&x.date&&x.date<t&&!(x.rec&&x.rec.f));
@@ -1870,5 +1870,5 @@ reduce.addEventListener?.('change',()=>{draw(performance.now());start()});
 fxApply();let n=0;const w=setInterval(()=>{n++;try{if(typeof S!=='undefined'&&S){clearInterval(w);fxApply()}}catch(e){}if(n>40)clearInterval(w)},250)}
 </script>
 
-<script src="lib/three.min.js"></script><script src="js/brain.js?v=20261216020931"></script><script src="js/avis.js?v=20261216020931"></script><script src="js/tour.js?v=20261216020931"></script><script src="js/glue.js?v=20261216020931"></script>
+<script src="lib/three.min.js"></script><script src="js/brain.js?v=20261216021254"></script><script src="js/avis.js?v=20261216021254"></script><script src="js/tour.js?v=20261216021254"></script><script src="js/glue.js?v=20261216021254"></script>
 </body></html>
