@@ -497,7 +497,7 @@ const inp=(n,v,t='text',x='')=>`<input type="${t}" name="${n}" value="${esc(v)}"
 const bar=(p,c)=>`<div class="bar"><i style="width:${Math.max(0,Math.min(100,p))}%;background:${c||'var(--ac)'}"></i></div>`;
 function ring(p,c){const r=40,L=2*Math.PI*r;return`<div class="ring"><svg viewBox="0 0 100 100" width="96" height="96"><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--bg3)" stroke-width="9"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="${c||'var(--ac)'}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(L*p/100).toFixed(1)} ${L}" transform="rotate(-90 50 50)"/></svg><b>${Math.round(p)}%</b></div>`}
 const pct=(a,b)=>b?a*100/b:0;
-const relPill=r=>r==='confirmed'?'<span class="pill" style="color:var(--good)">confirmée</span>':r==='estimated'?'<span class="pill" style="color:var(--warn)">estimée</span>':'<span class="pill" style="color:var(--fg2)">à vérifier</span>';
+const relPill=r=>''
 const cdown=d=>{const n=diff(TODAY(),d);return n===0?'aujourd’hui':n===1?'demain':n<0?'il y a '+(-n)+' j':'J-'+n};
 function chk(on,act,id,cls=''){return`<button class="chk ${on?'on':''} ${cls}" data-a="${act}" data-id="${esc(id)}" aria-label="cocher">${CHK}</button>`}
 function chRow(id,o={}){
@@ -655,9 +655,15 @@ document.addEventListener('pointerdown',e=>{if(e.button>0)return;const m=e.targe
   const st=Math.max(H0*60,Math.min(1425,q(s?s.st+D/HP*60:H0*60+(ly-r.top)/HP*60)));
   mut(()=>{((S.slots??={})[d]??={})[id]={st,dur:s?s.dur:60}},'Chapitre placé')};
  addEventListener('pointermove',move,{passive:false});addEventListener('pointerup',end);addEventListener('pointercancel',end)});
+function calLbl(c){const d=new Date((c.date||TODAY())+'T12:00:00');const f=(o)=>d.toLocaleDateString('fr-FR',o);
+  if(c.mode==='day')return f({weekday:'short',day:'numeric',month:'short'});
+  if(c.mode==='week'){const m=new Date(d);m.setDate(d.getDate()-((d.getDay()+6)%7));const e=new Date(m);e.setDate(m.getDate()+6);return m.getDate()+' – '+e.getDate()+' '+e.toLocaleDateString('fr-FR',{month:'short'})}
+  if(c.mode==='month')return f({month:'long',year:'numeric'});
+  if(c.mode==='year')return String(d.getFullYear());
+  return'Échéances'}
 function vCal(){
   const c=tab.cal||(tab.cal={mode:'week',date:TODAY()});const t=TODAY();
-  const nav=`<div class="row"><button class="btn ico" data-a="calnav" data-v="-1">‹</button><button class="btn" data-a="caltoday">Aujourd’hui</button><button class="btn ico" data-a="calnav" data-v="1">›</button><button class="btn pri" data-a="caladd" data-date="${(c.mode==='day'||c.mode==='week'||c.mode==='month')?c.date:t}">+ Ajouter</button></div>`;
+  const nav=`<div class="row"><button class="btn ico" data-a="calnav" data-v="-1">‹</button><b class="callbl" style="min-width:118px;text-align:center">${calLbl(c)}</b><button class="btn ico" data-a="calnav" data-v="1">›</button>${calLbl(c)!==calLbl({mode:c.mode,date:t})?'<button class="btn sm" data-a="caltoday">Aujourd’hui</button>':''}<button class="btn pri" data-a="caladd" data-date="${(c.mode==='day'||c.mode==='week'||c.mode==='month')?c.date:t}">+ Ajouter</button></div>`;
   const modes=[['day','Jour'],['week','Semaine'],['month','Mois'],['year','Année'],['dl','Échéances'],['edt','Emploi du temps']];
   let title='',body='';
   const d=c.date;
@@ -807,7 +813,7 @@ function fileDel(k,i){mut(()=>{S.files[k].splice(i,1)},'Fichier retiré')}
 function linkSet(k,v){mut(()=>{(S.links??={})[k]=v.trim()},'Lien')}
 const ecoForm=(d,pre)=>`<p style="margin:8px 0;display:flex;gap:6px;flex-wrap:wrap"><input placeholder="Nouveau chapitre" aria-label="Titre du chapitre" style="padding:9px;flex:1;min-width:140px"><select aria-label="Matière" style="padding:9px">${[...xSubj()].map(([k,n])=>`<option value="${k}" ${k===(pre||'maths')?'selected':''}>${n}</option>`).join('')}</select><button class="btn" onclick="addEco(this,'${d}')">+ Chapitre</button></p>`;
 function addEco(b,d){const sl=b.previousElementSibling,sk=sl.value,t=sl.previousElementSibling.value.trim();if(!t)return;const id='C'+uid();mut(()=>{const c={id,s:SK2G[sk],n:0,t,o:'',th:'',res:[],custom:1,ord:9999+S.custom.length};S.custom.push(c);CHS[id]=c;cst(id).s=sk;if(d)cst(id).d=d},'Nouveau chapitre')}
-function dirAdd(b){const n=b.previousElementSibling.value.trim();if(n)mut(()=>{((S.folders??={})[exSub]??=[]).push({id:'D:'+Date.now(),n})},'Nouveau dossier')}
+function dirAdd(b){const L=(S.folders&&S.folders[exSub])||[];const n=b.previousElementSibling.value.trim()||('Dossier '+(L.length+1));mut(()=>{((S.folders??={})[exSub]??=[]).push({id:'D:'+Date.now(),n})},'Nouveau dossier')}
 function cardDel(id,i){mut(()=>{S.cards[id].splice(i,1)},'Flashcard retirée')}
 const cardsBox=id=>{const l=S.cards?.[id]||[],k='c'+id;return `<details class="acc card" data-acc="${esc(k)}" ${accOpen.has(k)?'open':''}><summary>🃏 Flashcards (${l.length})</summary>${l.map((c,i)=>`<details style="padding:8px 0;border-bottom:1px solid #8884"><summary>${esc(c.q)}</summary><p>${esc(c.a)}</p><button class="btn sm" onclick="cardDel('${esc(id)}',${i})">Retirer</button></details>`).join('')||'<div class="mut">Aucune carte.</div>'}<p><button class="btn pri" onclick="review('${esc(id)}')">Réviser</button> <button class="btn" onclick="ankiGo('${esc(id)}')">Créer des flashcards</button></p></details>`};
 function exFold(){const ids=allIds();
@@ -944,7 +950,7 @@ function media(k){const l=S.files?.[k]||[];if(!l.length)return'';return `<div cl
   if(yt)return `<figure class="mi">${del}<a class="ytc" href="${esc(u)}" target="_blank" rel="noopener"><span class="ytp">▶</span><b>Vidéo YouTube</b></a><figcaption>S’ouvre dans YouTube · ${esc(f.n)}</figcaption></figure>`;
   return `<figure class="mi">${del}<a class="fl" href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(f.n)}</b><span class="tiny">${own?'Fichier':'Lien'}</span></a></figure>`}).join('')}</div>`}
 async function spFile(k,f){if(!f)return;if(f.size>32*1024*1024){toast('Fichier trop lourd : 32 Mo au maximum');return}try{const a=await window.appSvc.use('assets');if(!a)throw{message:'envoi indisponible ici'};const u=await a.upload(f);addFile(k,{n:f.name,u:u.url,ct:u.contentType||f.type})}catch(e){toast('Import impossible : '+(e.message||e.code))}}
-function spAddDir(kind){const i=document.getElementById('spdn'),n=(i&&i.value||'').trim();if(!n){toast('Donne un nom au dossier');return}mut(()=>{((S.spDirs??={})[kind]??=[]).push({id:uid(),n})},'Nouveau dossier')}
+function spAddDir(kind){const i=document.getElementById('spdn'),n=(i&&i.value||'').trim()||('Dossier '+((((S.spDirs||{})[kind])||[]).length+1));mut(()=>{((S.spDirs??={})[kind]??=[]).push({id:uid(),n})},'Nouveau dossier')}
 function spDir(kind,id){const st=tab['sp'+kind];st.dir=id;st.del='';render();const m=$('.main');if(m)m.scrollTop=0}
 function spRen(kind,id,v){v=v.trim();if(!v)return;mut(()=>{S.spDirs[kind].find(x=>x.id===id).n=v},'Dossier renommé')}
 function spDel(kind,id){const st=tab['sp'+kind];if(st.del!==id){st.del=id;render();return}mut(()=>{S.spDirs[kind]=S.spDirs[kind].filter(x=>x.id!==id)},'Dossier supprimé');st.dir='';st.del='';toast('Dossier supprimé','undo')}
@@ -1252,7 +1258,6 @@ function vSet(){
   return`<div class="top"><div><h1>Paramètres</h1><div class="sub">Tout se règle ici. Les données sont gardées dans ce navigateur. Exporte régulièrement une sauvegarde.</div></div></div>
   <div class="grid g2">
   <div class="card"><h2>Apparence et planning</h2><div class="grid" style="gap:12px">
-   ${fld('Thème',sel('theme',[['dark','Sombre'],['light','Clair'],['auto','Suivre l’appareil']],s.theme,'data-c="set" data-k="theme"'))}
    <div class="f" style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--fg2)">Couleur d’accent<div class="acs">${[['#8e8e93','Gris'],['#d9822b','Ambre'],['#3b7ddd','Bleu'],['#2e9d6b','Vert'],['#8e5bd8','Violet'],['#d6578f','Rose'],['#7d8590','Graphite']].map(a=>`<button type="button" title="${a[1]}" aria-label="${a[1]}" class="${(s.accent||'').toLowerCase()===a[0]?'on':''}" style="background:${a[0]}" data-a="setac" data-v="${a[0]}"></button>`).join('')}<input type="color" value="${s.accent||'#8e8e93'}" data-c="accc" aria-label="Couleur personnalisée"></div></div>
    <div class="f" style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--fg2)">Couleurs du fond animé (fond, plis, reflet)<div class="row" style="gap:10px;flex-wrap:wrap">${[['bg','Fond','#1c1c1e'],['ink','Plis','#e5e5ea'],['ac','Reflet','#8e8e93']].map(([k,l,v])=>`<label class="row" style="gap:6px">${l}<input type="color" value="${(s.fx||{})[k]||v}" data-c="fxcol" data-k="${k}" aria-label="Fond 3D : ${l}"></label>`).join('')}<button type="button" class="btn sm" data-a="fxreset">Revenir au thème</button></div><label class="row" style="gap:8px;margin-top:6px;font-size:14px;color:var(--fg)"><input type="checkbox" ${s.fxAnim===false?'':'checked'} data-c="fxanim" style="width:20px;height:20px">Animer le fond</label></div>
    ${fld('Rythme des chapitres',sel('chapRhythm',[['jour','Un peu tous les jours'],['semaine','Quelques jours par semaine'],['examen','Surtout avant un examen']],s.chapRhythm||'jour','data-c="set" data-k="chapRhythm"'))}
