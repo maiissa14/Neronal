@@ -87,4 +87,38 @@ window.driveLink=async function(){
 window.driveRestoreApply=function(o){
   if(o.profile)setProfile(o.profile);
   localStorage.setItem(LS_STATE,JSON.stringify(o.state));location.reload()};
+/* ---------- synchronisation entre appareils et entre l'appli de l'écran d'accueil et le site dans Safari ----------
+   Sur iPhone et iPad, l'appli ajoutée à l'écran d'accueil et Safari gardent chacun leurs données à part : Drive sert de point commun.
+   À l'ouverture et au retour sur l'appli, on regarde si Drive a une version plus récente que la dernière connue ici. */
+let checking=false,lastCheck=0;
+async function remoteState(){const files=await list();return files.find(f=>f.name==='state.json')||null}
+window.driveCheckRemote=async function(why){
+  if(checking||!driveLinked()||!driveReady())return'skip';checking=true;lastCheck=Date.now();
+  try{const st=await remoteState();if(!st)return'none';
+    const rt=Date.parse(st.modifiedTime||'')||0,m=meta(),known=m.last||0;
+    if(rt<=known+5000)return'same';
+    if(m.dirty){
+      const keep=await new Promise(ok=>{const d=window.dlg?dlg('<h2 style="margin-top:0">Deux versions différentes</h2><p>Ton espace a été modifié ailleurs (autre appareil, ou le site dans le navigateur) le '+new Date(rt).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+', et aussi ici depuis.</p><p class="mut">Choisis la version à garder. L’autre sera remplacée.</p><div class="row"><button class="btn pri" data-x="remote">Prendre la version de l’autre appareil</button><button class="btn" data-x="local">Garder celle-ci</button></div>'):null;
+        if(!d)return ok('local');d.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b){ok(b.dataset.x);try{d.close()}catch(_){}}})});
+      if(keep==='local'){const m2=meta();m2.last=rt;setMeta(m2);await drivePush();return'kept'}}
+    const o=await drivePull();if(!o||!o.state)return'none';
+    const m3=meta();m3.last=rt;m3.dirty=false;setMeta(m3);
+    try{toast('Mise à jour avec tes modifications faites ailleurs…')}catch(_){}
+    setTimeout(()=>{if(o.profile){const cur=getProfile()||{},np=Object.assign({},o.profile);['aiConsent','aiKeyOk','storage'].forEach(k=>{if(cur[k]!=null&&np[k]==null)np[k]=cur[k]});setProfile(np)}
+      localStorage.setItem(LS_STATE,JSON.stringify(o.state));location.reload()},700);
+    return'pulled'}
+  catch(e){setStatus(e.message);return'err'}finally{checking=false}};
+/* avant d'envoyer, on vérifie qu'on n'écrase pas une version plus récente faite ailleurs */
+const push0=window.drivePush;
+window.drivePush=async function(){if(driveReady()){try{const st=await remoteState(),rt=st&&Date.parse(st.modifiedTime||'')||0;if(rt>(meta().last||0)+5000){const r=await driveCheckRemote('push');if(r==='pulled'||r==='kept')return}}catch(e){}}return push0.apply(this,arguments)};
+const soon=()=>{if(Date.now()-lastCheck>20000)driveCheckRemote('show')};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(soon,300)});
+window.addEventListener('pageshow',()=>setTimeout(soon,1500));
+setTimeout(soon,2500);
+/* sans accès valide (nouvelle ouverture de l'appli), le premier appui renouvelle l'accès puis vérifie */
+document.addEventListener('pointerdown',()=>{try{
+  if(!driveLinked()||!driveEnabled()||checking||Date.now()-lastCheck<60000)return;
+  if(driveReady()){soon();return}
+  if(!(window.google&&google.accounts&&google.accounts.oauth2)){loadGsi().catch(()=>{});return}
+  lastCheck=Date.now();driveSignIn(false).then(()=>driveCheckRemote('tap')).catch(()=>{})}catch(e){}},true);
 })();
