@@ -56,7 +56,7 @@ const STEPS=[
  /* ---- Paramètres et sauvegarde ---- */
  {sec:'Paramètres et sauvegarde',v:'set',sel:{tx:'Apparence et planning'},t:'Apparence',x:'Clair ou sombre, couleur d’accent, couleur de fond, taille du texte, fond animé et cerveau 3D.'},
  {sec:'Paramètres et sauvegarde',v:'set',sel:{tx:'Couleurs des matières'},t:'Couleurs des matières',x:'Change la couleur de chaque matière : elle sert partout (calendrier, statistiques).'},
- {sec:'Paramètres et sauvegarde',v:'set',sel:'[data-a="newspace"]',t:'Mes espaces',x:'Crée tes propres espaces (Sport, Musique, Association…) : ils apparaissent dans le menu, le tableau de bord et le calendrier.'},
+ {sec:'Paramètres et sauvegarde',v:'set',sel:'[data-a="newspace"]',t:'Mes espaces',x:'Ajoute les espaces prêts à l’emploi Finances (budget du mois, dépenses) et Sport (séances, minutes par semaine), ou crée les tiens (Musique, Association…) : ils apparaissent dans le menu, le tableau de bord et le calendrier.'},
  {sec:'Paramètres et sauvegarde',v:'set',sel:'#approk',t:'Aperçu de l’apparence',x:'Les changements d’apparence s’affichent d’abord dans l’aperçu. Touche Appliquer pour les garder, Annuler pour les abandonner.'},
  {sec:'Paramètres et sauvegarde',v:'set',sel:{tx:'Catégories'},opt:1,t:'Catégories et priorités',x:'Tes catégories de tâches, tes priorités et tes rappels.'},
  {sec:'Paramètres et sauvegarde',v:'set',sel:{tx:'Sauvegarde'},t:'Exporter tes données',x:'Tes données restent dans ton navigateur. Exporte un fichier de temps en temps : c’est ta vraie sauvegarde. Tu peux le réimporter ici.'},
