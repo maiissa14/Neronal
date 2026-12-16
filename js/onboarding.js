@@ -406,7 +406,7 @@ function driveStep(next){
   const on=window.driveEnabled&&window.driveEnabled();if(on&&window.driveWarm)window.driveWarm();const msg=$h('div',{class:'mu',role:'status'});
   const cal=$h('input',{type:'checkbox',style:'width:20px;height:20px;flex:none'});
   const go=async()=>{msg.textContent='Connexion à Google…';
-    try{if(window.gcalSetOn)gcalSetOn(cal.checked);const r=await window.driveLink();
+    try{if(window.gcalSetOn)gcalSetOn(cal.checked);window.__gcalCombine=cal.checked;const r=await window.driveLink();
       if(cal.checked&&window.gcalReady&&!gcalReady())gcalSetOn(false);msg.textContent=r.remote?'Une sauvegarde existe déjà sur ce compte. Tu pourras la restaurer dans Paramètres.':'Connecté : ta sauvegarde est créée.';setTimeout(()=>{o.remove();next()},1300)}
     catch(e){msg.textContent='Ça n’a pas marché : '+(e.message||'connexion refusée')+'. Tu pourras réessayer dans Paramètres.'}};
   o.append($h('div',{class:'w'},$h('h1',{},'Connecter ton compte Google ?'),

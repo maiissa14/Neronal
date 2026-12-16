@@ -31,8 +31,9 @@ window.gcalOn=()=>!!meta().on;
 window.gcalReady=()=>!!token&&Date.now()<tokenExp;
 window.gcalMeta=meta;
 window.gcalSetOn=v=>{const m=meta();m.on=!!v;setMeta(m)};
-/* portée demandée en plus par la connexion Drive quand l'option Agenda est active (une seule fenêtre Google pour les deux) */
-window.gcalExtraScopes=()=>meta().on?SC_W+' '+SC_R:'';
+/* portée demandée en plus par la connexion Drive, seulement si la personne coche les deux d'un coup dans le questionnaire :
+   sinon la connexion Drive ne demande que drive.appdata, et Agenda ne peut jamais la bloquer */
+window.gcalExtraScopes=()=>window.__gcalCombine&&meta().on?SC_W+' '+SC_R:'';
 function granted(r,...s){try{return google.accounts.oauth2.hasGrantedAllScopes(r,...s)}catch(e){const g=' '+(r.scope||'')+' ';return s.every(x=>g.includes(' '+x+' '))}}
 /* jeton obtenu par la connexion Drive : on le reprend s'il couvre l'agenda */
 window.gcalAdopt=function(r){if(!r||!r.access_token||!meta().on)return;if(granted(r,SC_W,SC_R)){keep(r);const m=meta();m.granted=true;setMeta(m);setTimeout(()=>{syncAll().catch(()=>{})},50)}};
@@ -41,7 +42,7 @@ function loadGsi(){return new Promise((ok,ko)=>{if(window.google&&google.account
 window.gcalWarm=()=>{try{loadGsi().catch(()=>{})}catch(e){}};
 window.gcalSignIn=function(){
   const go=()=>new Promise((ok,ko)=>{
-    const sc=SC_W+' '+SC_R+((window.driveLinked&&driveLinked())?' '+SC_D:'');
+    const sc=SC_W+' '+SC_R;/* Drive n'est pas redemandé : Google rend aussi les accès déjà donnés (include_granted_scopes), repris par driveAdopt */
     const c=google.accounts.oauth2.initTokenClient({client_id:cid(),scope:sc,
       callback:r=>{if(r.error)return ko(new Error(r.error==='access_denied'?DENIED:(r.error_description||r.error)));
         if(!granted(r,SC_W)||!granted(r,SC_R))return ko(new Error('Coche les deux accès à Google Agenda dans la fenêtre Google, puis réessaie.'));
