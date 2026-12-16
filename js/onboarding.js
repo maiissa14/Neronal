@@ -197,18 +197,14 @@ function build(q,redraw){
     if(v.on)out.push($h('div',{class:'row'},$h('label',{},'Heure ',$h('input',{type:'time',value:v.time,onchange:e=>{v.time=e.target.value;save()}})),$h('label',{},'Jours avant une échéance ',$h('input',{type:'number',min:0,max:30,value:v.before,style:'width:70px',onchange:e=>{v.before=e.target.value;save()}}))),
       $h('p',{class:'hint'},'Un rappel ne s’affiche que si l’appli est ouverte : une page fermée ne peut pas envoyer de notification.'));return out}
   if(q.type==='theme'){if(!A['8.1'])A['8.1']='Sombre';const t=A['8.1'];
-    if(window.THEMES){const tw=$h('div',{class:'opts thm'});const curT=A['8.1theme']||'';
-      window.THEMES.forEach(([n,th,bg,ac,fx])=>tw.append($h('button',{class:'opt thc',type:'button','aria-pressed':String(curT===n),onclick:()=>{setA('8.1theme',n);setA('8.1',th==='dark'?'Sombre':'Clair');setA('8.1b',ac);setA('8.1c',bg);setA('8.1fx',Object.assign({},fx));redraw()}},[$h('span',{class:'thsw',style:'background:'+(bg==='Noir'?'#000':bg)+';box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)'},[$h('span',{style:'background:'+ac})]),n])));
-      out.push($h('p',{class:'hint'},'Thèmes prêts'),tw,$h('p',{class:'hint',style:'margin-top:12px'},'Ou règle toi-même')) }
+    if(window.THEMES){const curT=A['8.1theme']||'';
+      const G=window.THEME_GROUPS||[['','Thèmes']];const tws=[];G.forEach(([gk,gn])=>{const L=window.THEMES.filter(t=>!gk||t[5]===gk);if(!L.length)return;const tw=$h('div',{class:'opts thm'});L.forEach(([n,th,bg,ac,fx])=>tw.append($h('button',{class:'opt thc',type:'button','aria-pressed':String(curT===n),onclick:()=>{setA('8.1theme',n);setA('8.1',th==='dark'?'Sombre':'Clair');setA('8.1b',ac);setA('8.1c',bg);setA('8.1fx',Object.assign({},fx));redraw()}},[$h('span',{class:'thsw',style:'background:'+(bg==='Noir'?'#000':bg)+';box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)'},[$h('span',{style:'background:'+ac})]),n])));tws.push($h('p',{class:'hint',style:'margin:10px 0 4px;font-size:12px'},gn),tw)});
+      tws.push($h('div',{class:'opts',style:'margin-top:8px'},[chip('Suivre le mode clair ou sombre de l’appareil',!!A['8.1auto'],()=>{setA('8.1auto',!A['8.1auto']);redraw()})]),$h('p',{class:'hint',style:'font-size:12px;margin-top:4px'},'Chaque thème a son jumeau (Noir et Blanc, Nuit rose et Rose…). Avec cette option, l’appli passe de l’un à l’autre selon ton appareil.'));out.push($h('p',{class:'hint'},'Thèmes prêts'),...tws,$h('p',{class:'hint',style:'margin-top:12px'},'Ou règle toi-même')) }
     out.push($h('div',{class:'opts'},['Sombre','Clair','Suivre l’appareil'].map(o=>chip(o,t===o,()=>{setA('8.1',o);redraw()}))));
     const wrap=$h('div',{class:'opts'});
     for(const[n,c]of Object.entries(window.ACCENTS))wrap.append($h('button',{class:'sw',type:'button',style:'background:'+c,title:n,'aria-label':n,'aria-pressed':String((A['8.1b']||'blanc')===n),onclick:()=>{setA('8.1b',n);redraw()}}));
     wrap.append($h('input',{type:'color',value:/^#/.test(A['8.1b']||'')?A['8.1b']:'#f5f5f7',onchange:e=>{setA('8.1b',e.target.value);redraw()},title:'Couleur libre'}));
     out.push($h('p',{class:'hint',style:'margin-top:12px'},'Couleur d’accent'),wrap);
-    const bw=$h('div',{class:'opts'}),cur=A['8.1c']||((A['8.1']||'Sombre')==='Sombre'?'Noir':'');
-    for(const[n,c]of Object.entries(window.BGS))bw.append($h('button',{class:'sw',type:'button',style:'background:'+c[0]+';border:1.5px solid var(--ln)','aria-label':n,title:n,'aria-pressed':String(cur===n),onclick:()=>{setA('8.1c',n);redraw()}}));
-    bw.append($h('input',{type:'color',value:/^#/.test(cur)?cur:'#101012',onchange:e=>{setA('8.1c',e.target.value);redraw()},title:'Fond libre'}));
-    out.push($h('p',{class:'hint',style:'margin-top:12px'},'Couleur de fond'+(cur?' : '+(/^#/.test(cur)?'personnalisée':cur):' : par défaut')),bw);
     const fxd=Object.assign({bg:'',ink:'',ac:''},A['8.1fx']||{}),fxw=$h('div',{class:'opts'});
     [['bg','Fond'],['ink','Plis'],['ac','Reflet']].forEach(([k,l])=>{const base=(window.__fxBase&&window.__fxBase()||{})[k]||{bg:'#000000',ink:'#111111',ac:'#222222'}[k];
       fxw.append($h('label',{class:'fxl'},[l,$h('input',{type:'color',value:fxd[k]||base,'aria-label':l+' du fond animé',onchange:e=>{const v=Object.assign({},A['8.1fx']||{});v[k]=e.target.value;setA('8.1fx',v);redraw()}})]))});
@@ -407,8 +403,10 @@ function driveStep(next){
   if(P.storage==='local'){next();return}
   const o=$h('div',{id:'ob'});document.body.append(o);root=o;
   const on=window.driveEnabled&&window.driveEnabled();if(on&&window.driveWarm)window.driveWarm();const msg=$h('div',{class:'mu',role:'status'});
+  const cal=$h('input',{type:'checkbox',style:'width:20px;height:20px;flex:none'});
   const go=async()=>{msg.textContent='Connexion à Google…';
-    try{const r=await window.driveLink();msg.textContent=r.remote?'Une sauvegarde existe déjà sur ce compte. Tu pourras la restaurer dans Paramètres.':'Connecté : ta sauvegarde est créée.';setTimeout(()=>{o.remove();next()},1300)}
+    try{if(window.gcalSetOn)gcalSetOn(cal.checked);const r=await window.driveLink();
+      if(cal.checked&&window.gcalReady&&!gcalReady())gcalSetOn(false);msg.textContent=r.remote?'Une sauvegarde existe déjà sur ce compte. Tu pourras la restaurer dans Paramètres.':'Connecté : ta sauvegarde est créée.';setTimeout(()=>{o.remove();next()},1300)}
     catch(e){msg.textContent='Ça n’a pas marché : '+(e.message||'connexion refusée')+'. Tu pourras réessayer dans Paramètres.'}};
   o.append($h('div',{class:'w'},$h('h1',{},'Connecter ton compte Google ?'),
    $h('p',{},'Tu as choisi la version avec sauvegarde. Tu peux te connecter maintenant ou passer : l’espace fonctionne dans les deux cas, et tu pourras te connecter plus tard dans « Mon compte ».'),
@@ -417,6 +415,7 @@ function driveStep(next){
      $h('li',{},'Sur un autre appareil ou après avoir vidé ton navigateur, tu te reconnectes et tu retrouves tout.'),
      $h('li',{},'L’appli ne lit aucun autre fichier de ton Drive, et nous ne recevons rien : il n’y a pas de serveur.'),
      $h('li',{},'Tu peux te déconnecter à tout moment dans Paramètres.'))),
+   on&&window.gcalSetOn?$h('div',{class:'q'},$h('label',{style:'display:flex;gap:10px;align-items:flex-start;cursor:pointer'},cal,$h('span',{},$h('b',{},'Synchroniser aussi avec Google Agenda'),$h('br'),'Tes tâches, révisions et routines vont dans un agenda « Planner » de ton compte Google, et tes événements Google s’affichent dans ton calendrier. Facultatif : tu peux l’activer ou l’arrêter plus tard dans « Mon compte » ou Paramètres.'))):null,
    on?null:$h('div',{class:'warn'},'La connexion Google n’est pas encore activée sur ce site : bientôt disponible. En attendant, utilise la sauvegarde par fichier (Paramètres).'),
    msg,
    $h('div',{class:'nav'},$h('button',{class:'btn',onclick:()=>{o.remove();next()}},on?'Passer, plus tard':'Continuer'),on?$h('button',{class:'btn pri',onclick:go},'Se connecter avec Google'):null)))}

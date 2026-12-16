@@ -25,6 +25,7 @@ window.gcalEnabled=()=>!!(window.driveEnabled&&driveEnabled());
 window.gcalOn=()=>!!meta().on;
 window.gcalReady=()=>!!token&&Date.now()<tokenExp;
 window.gcalMeta=meta;
+window.gcalSetOn=v=>{const m=meta();m.on=!!v;setMeta(m)};
 /* portée demandée en plus par la connexion Drive quand l'option Agenda est active (une seule fenêtre Google pour les deux) */
 window.gcalExtraScopes=()=>meta().on?SC_W+' '+SC_R:'';
 function granted(r,...s){try{return google.accounts.oauth2.hasGrantedAllScopes(r,...s)}catch(e){const g=' '+(r.scope||'')+' ';return s.every(x=>g.includes(' '+x+' '))}}
@@ -177,6 +178,18 @@ ACT.gcoff=async function(){
   if(del){try{await okJson(await api('calendars/'+encodeURIComponent(m.calId),{method:'DELETE'}));m.calId='';try{S.set.gcalId='';persist()}catch(e){}}catch(e){toast(e.message)}}
   m.on=false;m.last=0;setMeta(m);localStorage.removeItem(KE);idx=null;clearTimeout(timer);
   toast(del?'Synchronisation arrêtée et agenda supprimé':'Synchronisation arrêtée');render()};
+/* « Mon compte » : services Google connectés, avec leur interrupteur */
+const va=VIEWS.acct;
+if(va)VIEWS.acct=function(){const h=va.apply(this,arguments);if(!gcalEnabled())return h;
+  const dl=window.driveLinked&&driveLinked(),dr=window.driveReady&&driveReady(),m=meta(),gr=gcalReady();
+  const svc=[dl&&'Drive',m.on&&'Agenda'].filter(Boolean);
+  const line=(n,state,btns)=>`<div class="row" style="gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px"><b style="min-width:130px">${n}</b><span class="mut sm grow">${state}</span>${btns}</div>`;
+  const card=`<div class="card" id="acsvc"><h2 style="margin-top:0">Services Google</h2><p class="sm" style="margin:0">${svc.length?'Connecté à Google : '+svc.join(', '):'Aucun service Google activé'}</p>
+   ${line('Google Drive',dl?(dr?'Sauvegarde automatique active':'Activé, en pause'):'Non activé',dl?'':'<button class="btn sm" data-a="acctlink">Activer</button>')}
+   ${line('Google Agenda',m.on?(gr?'Synchronisé'+(m.last?' · '+esc(new Date(m.last).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})):''):'Activé, en pause'):'Non activé',
+     m.on?(gr?'':'<button class="btn sm" data-a="gcnow">Reprendre</button>')+'<button class="btn sm" data-a="gcoff">Désactiver</button>':'<button class="btn sm pri" data-a="gcon">Activer</button>')}
+   <p class="tiny mut" style="margin:10px 0 0">Google Agenda : tes tâches, révisions et routines vont dans un agenda « Planner » de ton compte, et tes événements Google s’affichent dans le Calendrier. Réglages détaillés dans Paramètres.</p></div>`;
+  return (m.on&&!dl?h.replace('Aucun compte Google n’est connecté.','La sauvegarde Google Drive n’est pas activée.'):h)+card};
 document.addEventListener('change',e=>{const el=e.target;if(!el.dataset||el.dataset.c!=='gcopt')return;const m=meta();m[el.dataset.k]=el.checked;setMeta(m);
   if(el.dataset.k==='read'&&!el.checked){localStorage.removeItem(KE);idx=null}
   if(gcalReady())syncAll();else render()});
