@@ -31,6 +31,7 @@ Planner est un espace pour organiser tes études, ta vie perso et pro, qui se pe
 **Organiser**
 - **Tableau de bord** : un cerveau 3D qui donne accès à tes zones (Études, Perso, Pro), puis une page avec ta semaine et ce qu'il y a à faire aujourd'hui. Les pages se font défiler d'un glissement.
 - **Calendrier** : vues jour, semaine, mois, année et échéances, éléments déplaçables par glisser-déposer.
+- **Vacances** : choisis ta zone (A, B, C, Corse) et où tu étudies (lycée, prépa, université…). L'appli propose tes dates de vacances, tu les vérifies et tu les modifies. Elles s'affichent dans le calendrier, sans nouveaux chapitres ni cours fixes pendant ces jours-là.
 - **Objectifs et tâches** : des objectifs reliés à tes matières, chapitres, fichiers et projets.
 - **Routines et sommeil** : routines avec étapes et suivi de régularité, suivi de la durée et de la qualité de sommeil.
 - **Finances** (facultatif) : budget du mois, dépenses et revenus en quelques touches, prélèvements qui reviennent chaque mois, reste à dépenser et courbe du mois.
