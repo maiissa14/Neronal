@@ -1097,7 +1097,7 @@ ACT.folok=function(el){const i=document.getElementById('folin'),n=(i&&i.value||'
   const st=document.createElement('style');st.textContent='[data-folover]{outline:2px dashed var(--ac,currentColor);outline-offset:3px}[data-fol]{-webkit-touch-callout:none}';document.head.append(st)})();
 /* ---- ouverture ---- */
 function target(t){if(!t||!t.closest)return null;const n=t.closest('.side .nav[data-v]');if(n&&!['set','newspace','undo','acct'].includes(n.dataset.v)&&n.dataset.a!=='newspace')return {k:'nav',el:n};
-  const f=t.closest('[data-fol]');if(f)return {k:'fol',el:f};const r=t.closest('[data-ctxrow]');if(r&&!t.closest('input,textarea,select,[contenteditable],dialog,#modal'))return {k:'row',el:r};return null}
+  if(t.closest('[data-chid],[data-sjk]'))return null;  const f=t.closest('[data-fol]');if(f)return {k:'fol',el:f};const r=t.closest('[data-ctxrow]');if(r&&!t.closest('input,textarea,select,[contenteditable],dialog,#modal'))return {k:'row',el:r};return null}
 function itemsFor(T){if(T.k==='nav')return navItems(T.el);if(T.k==='fol')return folItems(T.el);return rowItems(T.el)}
 function titleFor(T){if(T.k==='nav')return (T.el.querySelector('span')||T.el).textContent.trim();return ''}
 document.addEventListener('contextmenu',e=>{const T=target(e.target);if(!T)return;const it=itemsFor(T);if(!it.length)return;e.preventDefault();ctxOpen(e.clientX,e.clientY,it,titleFor(T))});
@@ -1427,3 +1427,101 @@ const _cm=closeModal;closeModal=window.closeModal=function(){const b=document.ge
 
 /* ---------- astuce unique : appui long pour modifier ---------- */
 (function(){const K='espace_tip_lp';const _r=render;render=function(){const x=_r.apply(this,arguments);try{if(localStorage.getItem(K))return x;const m=document.querySelector('.main');if(!m||!m.querySelector('[data-chid],[data-sjk]'))return x;localStorage.setItem(K,'1');setTimeout(()=>toast(matchMedia('(pointer:coarse)').matches?'Astuce : appuie longtemps sur une matière ou un chapitre pour le renommer ou le supprimer':'Astuce : clic droit ou « ⋯ » sur une matière ou un chapitre pour le renommer ou le supprimer'),600)}catch(e){}return x}})();
+
+/* ---------- ajout guidé : cours, révision, exercices, avec matière et chapitre ---------- */
+(function(){
+const SB=()=>((S&&S.subjects)||[]).filter(x=>x&&x.k&&x.name);
+const chOf=sk=>allIds().filter(id=>{try{return chSubjKey(id)===sk}catch(e){return false}});
+const nCards=id=>((S.cards&&S.cards[id])||[]).length;
+const W={};
+const btn=(a,t,s,extra)=>`<button class="btn wzb" style="justify-content:flex-start;text-align:left;width:100%;margin:3px 0;display:flex;flex-direction:column;align-items:flex-start;gap:2px" data-a="${a}" ${extra||''}><b>${t}</b>${s?`<span class="mut" style="font-size:12px">${s}</span>`:''}</button>`;
+const head=(t,back)=>`<div class="row" style="align-items:center;gap:8px;margin-bottom:6px">${back?`<button class="btn sm" data-a="wzback" aria-label="Retour">‹ Retour</button>`:''}<h2 style="margin:0;font-size:19px">${t}</h2></div>`;
+function show(html,push){const box=W.d&&W.d.querySelector('#wz');if(!box)return;if(push!==false&&W.cur)W.hist.push(W.cur);W.cur=html;box.innerHTML=html;
+  if(box.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)box.animate([{opacity:0,transform:'translateX(10px)'},{opacity:1,transform:'none'}],{duration:180,easing:'cubic-bezier(.2,.8,.2,1)'})}
+const when=()=>{const d=W.date;let s=d;try{s=fmtY(d)}catch(e){}return s+(W.time?' à '+W.time:'')};
+function step1(){return head('Ajouter le '+esc(when()))
+  +'<p class="mut" style="margin:4px 0 6px;font-size:13px">Études</p>'
+  +btn('wzk','Cours','apprendre un cours d’un chapitre','data-k="learn"')
+  +btn('wzk','Révision','flashcards ou séance de révision','data-k="rev"')
+  +btn('wzk','Exercices','sur un chapitre, avec un fichier si tu veux','data-k="exo"')
+  +'<p class="mut" style="margin:12px 0 6px;font-size:13px">Autre</p>'
+  +[['task','Tâche','à faire ce jour'],['ev','Événement ou rendez-vous','avec heure de début et de fin'],['ch','Chapitre','nouveau chapitre dans une matière'],['dl','Échéance','devoir, examen, rendu'],['goal','Objectif','lié à tes matières et chapitres'],['rout','Routine','répétée chaque semaine']]
+     .map(x=>btn('cadd',x[1],x[2],`data-k="${x[0]}" data-date="${W.date}" data-time="${W.time||''}"`)).join('')
+}
+function revChoice(){return head('Quelle révision ?',1)
+  +btn('wzrev','Revoir des flashcards','choisis le paquet de cartes','data-k="fc"')
+  +btn('wzrev','Séance de révision','revoir un chapitre déjà vu','data-k="rev"')
+  +btn('wzrev','Apprentissage','apprendre un cours pour la première fois','data-k="learn"')}
+function subjStep(){const L=SB();const T={learn:'Cours : quelle matière ?',rev:'Révision : quelle matière ?',exo:'Exercices : quelle matière ?'}[W.type]||'Quelle matière ?';
+  return head(T,1)+(L.length?L.map(s=>{const n=chOf(s.k).length;return btn('wzsub',esc(s.name),n+' chapitre'+(n>1?'s':''),`data-k="${esc(s.k)}"`)}).join(''):'<p class="mut">Tu n’as pas encore de matière.</p>')
+  +btn('wznewsub','＋ Nouvelle matière','tu la crées avec son premier chapitre')}
+function chStep(){const sk=W.sk,L=chOf(sk);
+  return head('Quel chapitre de '+esc(SUBJ[sk]||'')+' ?',1)+(L.length?L.map(id=>btn('wzch',esc(chTitle(id)),'',`data-id="${esc(id)}"`)).join(''):'<p class="mut">Aucun chapitre dans cette matière pour l’instant.</p>')
+  +btn('wznewch','＋ Nouveau chapitre','créé tout de suite dans '+esc(SUBJ[sk]||'cette matière'))}
+function fcStep(){const L=allIds().filter(id=>nCards(id)>0);
+  if(!L.length)return head('Revoir des flashcards',1)+'<p class="mut">Tu n’as encore aucune carte. Crée-en dans Flashcards, puis reviens ici.</p><div class="row"><button class="btn pri" data-a="wzgofc">Aller dans Flashcards</button></div>';
+  const by={};L.forEach(id=>{const k=chSubjKey(id);(by[k]=by[k]||[]).push(id)});
+  return head('Quel paquet revoir ?',1)+Object.keys(by).map(k=>`<p class="mut" style="margin:10px 0 4px;font-size:13px">${esc(SUBJ[k]||'Sans matière')}</p>`+by[k].map(id=>btn('wzch',esc(chTitle(id)),nCards(id)+' carte'+(nCards(id)>1?'s':''),`data-id="${esc(id)}"`)).join('')).join('')}
+function fileStep(){return head('Un fichier d’exercices ?',1)+`<p class="mut" style="margin-top:0">Tu peux joindre l’énoncé (PDF, photo…). Il sera rangé dans le chapitre « ${esc(chTitle(W.cid))} ».</p>`
+  +`<label class="btn" style="width:100%;justify-content:center;margin:4px 0;cursor:pointer">Choisir un fichier<input type="file" id="wzf" hidden accept=".pdf,image/*,.doc,.docx,.txt,.md"></label><div id="wzfn" class="tiny" style="margin:4px 0"></div>`
+  +btn('wznofile','Continuer sans fichier','')}
+function lastStep(){const n={learn:'Apprentissage du cours',rev:'Révision',mem:'Flashcards',exo:'Exercices'}[W.stype]||'Séance';
+  const dm=W.stype==='mem'?20:(S.set.chapMin||60);
+  return head(n,1)+`<p style="margin:0 0 10px"><b>${esc(chTitle(W.cid))}</b> <span class="mut">· ${esc(SUBJ[chSubjKey(W.cid)]||'')}</span>${W.file?`<br><span class="tiny">Fichier : ${esc(W.file.name)}</span>`:''}</p>`
+  +`<div class="grid g2"><label class="mut">Date<input id="wzd" type="date" value="${esc(W.date)}" style="width:100%;padding:10px;margin-top:4px"></label><label class="mut">Heure (facultatif)<input id="wzt" type="time" value="${esc(W.time||'')}" style="width:100%;padding:10px;margin-top:4px"></label></div>`
+  +`<label class="mut" style="display:block;margin-top:8px">Durée (min)<input id="wzm" type="number" min="5" step="5" value="${dm}" style="width:100%;padding:10px;margin-top:4px"></label>`
+  +'<div class="row" style="margin-top:12px"><button class="btn pri" data-a="wzok">Ajouter</button></div>'}
+function afterCh(id){W.cid=id;if(W.type==='exo'){W.stype='exo';show(fileStep())}else{W.stype=W.type==='fc'?'mem':W.type;show(lastStep())}}
+window.__calAddMenu=function(date,time){W.date=date||TODAY();W.time=time||'';W.hist=[];W.cur='';W.file=null;
+  W.d=dlg('<div id="wz"></div>');show(step1(),false);return W.d};
+ACT.wzclose=()=>{W.d&&W.d.close()};
+ACT.wzback=()=>{const h=W.hist.pop();if(h){W.cur='';show(h,false)}};
+ACT.wzk=el=>{W.type=el.dataset.k;show(W.type==='rev'?revChoice():subjStep())};
+ACT.wzrev=el=>{W.type=el.dataset.k;show(W.type==='fc'?fcStep():subjStep())};
+ACT.wzsub=el=>{W.sk=el.dataset.k;show(chStep())};
+ACT.wzch=el=>afterCh(el.dataset.id);
+function reopen(){if(!W.d||!W.d.open){const cur=W.cur,h=W.hist;W.d=dlg('<div id="wz"></div>');W.hist=h;W.cur='';show(cur,false)}}
+ACT.wznewch=()=>{const keep=W.cur;W.d.close();ncOpen2({sk:W.sk,date:W.date},keep)};
+ACT.wznewsub=()=>{const keep=W.cur;W.d.close();ncOpen2({date:W.date,newSub:1},keep)};
+function ncOpen2(o,keep){window.__ncOpen({sk:o.sk,date:undefined,after:id=>{W.sk=chSubjKey(id);W.d=dlg('<div id="wz"></div>');W.cur='';show(keep,false);afterCh(id)}});
+  if(o.newSub)setTimeout(()=>{const s=document.getElementById('ncs');if(s){s.value='__new';s.dispatchEvent(new Event('change'))}const n=document.getElementById('ncn');n&&n.focus()},80)}
+ACT.wznofile=()=>{W.file=null;show(lastStep())};
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='wzf'&&e.target.files[0]){W.file=e.target.files[0];show(lastStep())}});
+ACT.wzgofc=()=>{W.d.close();try{__setView('anki')}catch(e){view='anki';render()}};
+ACT.wzok=()=>{const q=id=>document.getElementById(id);const date=q('wzd').value||W.date,start=q('wzt').value||'',dur=+q('wzm').value||60;const cid=W.cid,f=W.file,ty=W.stype;
+  W.d.close();
+  mut(()=>{S.sessions.push({id:uid(),type:ty,cid,date,start,dur,real:0,done:false,note:ty==='mem'?'Flashcards':''});
+    if(ty==='learn'&&!cst(cid).d)cst(cid).d=date},'Séance ajoutée');
+  if(f)fileAdd(cid,f);
+  toast(({learn:'Cours',rev:'Révision',mem:'Flashcards',exo:'Exercices'}[ty]||'Séance')+' ajouté'+(ty==='rev'?'e':'')+(ty==='mem'||ty==='exo'?'s':'')+' le '+(window.fmt?fmt(date):date))};
+})();
+
+/* ---------- générateur de flashcards : consigne pour toute matière, niveau et contenu au choix ---------- */
+(function(){
+const INC=[['def','Définitions et notions clés'],['form','Formules, lois et relations'],['thm','Théorèmes, propriétés et règles'],['dem','Démonstrations et raisonnements'],['meth','Méthodes et étapes'],['ex','Exemples'],['fait','Dates, personnes, œuvres et faits'],['voc','Vocabulaire (dans les deux sens)'],['exo','Exercices types'],['syn','Résumés et liens entre notions']];
+const PH={def:'chaque définition et notion clé',form:'chaque formule, loi ou relation, avec la signification de chaque symbole, ses unités et ses conditions de validité',thm:'chaque théorème, propriété ou règle, énoncé en entier avec toutes ses conditions',dem:'chaque démonstration ou raisonnement, étape par étape (une carte par démonstration)',meth:'chaque méthode ou procédure, avec ses étapes dans l’ordre et quand l’utiliser',ex:'les exemples importants, ce qu’ils illustrent et leur résultat',fait:'chaque date, personne, œuvre, lieu, événement ou chiffre important, avec son contexte',voc:'le vocabulaire et les expressions, dans les deux sens, avec un exemple en contexte',exo:'les exercices types : comment reconnaître le type d’exercice et la méthode pour le résoudre',syn:'des cartes de synthèse : comparer des notions proches, relier causes et conséquences, résumer une partie'};
+const LV=[['simple','Simple'],['moyen','Moyen'],['tres','Très détaillé']];
+const LP={simple:'Niveau simple : seulement les notions essentielles. Recto court, verso en une ou deux phrases, sans détail secondaire.',moyen:'Niveau moyen : une carte par notion présente dans le texte. Verso complet mais sans digression ; pour une démonstration ou une méthode, les étapes clés.',tres:'Niveau très détaillé : sois exhaustif, il n’y a aucun nombre maximal de cartes. Énoncés complets avec toutes leurs conditions, démonstrations et méthodes étape par étape. Mieux vaut trop de cartes qu’une notion oubliée.'};
+const KEY='espace_genopt';
+const get=()=>{let o={};try{o=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}return{lvl:o.lvl||'moyen',inc:Array.isArray(o.inc)?o.inc:['def','form','thm','dem','meth']}};
+const put=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
+try{RULE.det='';RULE.court=''}catch(e){}
+window.defScript=defScript=function(mat,mode){const o=get();mode=mode||'cours';
+  const sub=mat?('Matière : '+mat+'. Adapte le vocabulaire et le type de questions à cette matière.'):'Matière : déduis-la du texte. Elle peut être de n’importe quel domaine (sciences, lettres, langues, droit, histoire, arts, sport, santé, gestion, technique…), théorique ou pratique. Adapte le vocabulaire et le type de questions à ce domaine, sans supposer qu’il y a des formules, des démonstrations ou du code s’il n’y en a pas.';
+  const what=mode==='cours'?('Crée des cartes pour ces contenus, seulement s’ils sont présents dans le texte : '+(o.inc.length?o.inc:['def']).map(k=>PH[k]).filter(Boolean).join(' ; ')+'. Ne crée pas de carte pour les autres types de contenu. Si un type demandé n’existe pas dans ce texte, passe-le sans rien inventer. Range chaque carte dans le champ "set" : "Théorie" (définitions, formules, règles, faits, vocabulaire, synthèses), "Démonstrations", "Méthodes" (méthodes et exercices types) ou "Exemples".'):MODES[mode];
+  return 'Tu crées des flashcards de révision à partir du texte d’un cours donné ci-dessous. N’invente rien : chaque carte vient uniquement du texte. '+sub+(HINT[mat]?' '+HINT[mat]:'')+' '+what+' '+LP[o.lvl]
+   +' Règles des cartes : une seule idée par carte ; le recto est une question précise qui se comprend seule (rappelle le contexte si besoin) ; le verso donne la réponse exacte. Le champ "cat" indique la partie du cours d’où vient la carte. Écris dans la langue du cours, sauf pour les cartes de langue qui vont dans les deux sens. Formules en LaTeX entre $…$ ou $$…$$, code dans des blocs de code, le reste en Markdown simple.'};
+window.genOptsUI=function(mode){const o=get();
+  return '<div class="gopt" style="margin:2px 0 10px"><div class="mut sm" style="margin-bottom:4px">Niveau de détail</div><div class="seg" role="radiogroup" style="display:flex;gap:6px;flex-wrap:wrap">'
+   +LV.map(([k,n])=>`<button type="button" class="btn sm${o.lvl===k?' pri':''}" role="radio" aria-checked="${o.lvl===k}" data-a="goptl" data-k="${k}">${n}</button>`).join('')+'</div>'
+   +(mode==='cours'?'<div class="mut sm" style="margin:10px 0 4px">Ce que tu veux dans les cartes</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2px 12px">'
+     +INC.map(([k,n])=>`<label style="display:flex;gap:8px;align-items:center;padding:4px 0"><input type="checkbox" data-goi="${k}" ${o.inc.includes(k)?'checked':''}> ${n}</label>`).join('')+'</div>':'')
+   +'<p class="mut sm" style="margin:6px 0 0">Tes choix sont gardés pour la prochaine fois et changent la consigne envoyée à l’IA.</p></div>'};
+const refresh=()=>{const t=document.getElementById('gscript');try{if(t&&!(S.scripts&&S.scripts[scrKey()]))t.value=defScript(effMat(),ankiMode)}catch(e){}};
+ACT.goptl=el=>{const o=get();o.lvl=el.dataset.k;put(o);ankiDet=o.lvl;document.querySelectorAll('[data-a=goptl]').forEach(b=>{const on=b===el;b.classList.toggle('pri',on);b.setAttribute('aria-checked',on)});refresh()};
+document.addEventListener('change',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.goi;if(!k)return;const o=get();o.inc=o.inc.filter(x=>x!==k);if(e.target.checked)o.inc.push(k);put(o);refresh()});
+ankiDet=get().lvl;
+})();
+
+/* iPhone : rien ne doit dépasser la largeur de l'écran pendant un glissement (sinon Safari dézoome puis rezoome) */
+(function(){const st=document.createElement('style');st.textContent='html,body{overflow-x:hidden;max-width:100%}@supports(overflow:clip){html,body,.app{overflow-x:clip}}.app{max-width:100vw}';document.head.appendChild(st)})();
