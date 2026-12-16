@@ -6,6 +6,22 @@ Planner est un espace de planning et de révisions qui se personnalise à la pre
 
 **Utiliser l'application : https://maiissa14.github.io/Planner/**
 
+<p align="center">
+  <a href="https://maiissa14.github.io/Planner/"><img src="apercu/ordinateur-tableau-de-bord.jpg" alt="Tableau de bord de Planner avec le cerveau 3D" width="860"></a>
+</p>
+
+## Aperçu
+
+| Études | Calendrier |
+|---|---|
+| ![Page Études : matières et cerveau coloré](apercu/ordinateur-etudes.jpg) | ![Calendrier en vue semaine](apercu/ordinateur-calendrier.jpg) |
+
+| Sur iPad | Sur iPhone |
+|---|---|
+| <img src="apercu/ipad.jpg" alt="Planner sur iPad" width="380"> | <img src="apercu/iphone.jpg" alt="Planner sur iPhone" width="260"> |
+
+*Captures prises avec des données d'exemple.*
+
 ## Ce que tu peux faire
 
 - **Tableau de bord** : un grand cerveau 3D qui donne accès à tes zones (Études, Perso, Pro), puis un second écran avec ta semaine et ce qu'il y a à faire aujourd'hui.
