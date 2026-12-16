@@ -218,14 +218,14 @@ h1,h2{letter-spacing:-.022em;font-weight:700}
 @media(max-width:640px){.side{margin:6px;height:auto;border-radius:24px}}
 @media(prefers-reduced-transparency:reduce){.side,.card,.modal,.pj,.cont,.stat,.tabs{background:var(--bg2)!important}}
 </style>
-<script src="js/icones.js?v=20261216131138"></script>
-<script src="js/shim.js?v=20261216131138"></script>
-<script src="js/programmes.js?v=20261216131138"></script>
-<script src="js/domaines.js?v=20261216131138"></script>
-<script src="js/generate.js?v=20261216131138"></script>
-<script src="js/onboarding.js?v=20261216131138"></script>
-<script src="js/config.js?v=20261216131138"></script>
-<script src="js/gdrive.js?v=20261216131138"></script>
+<script src="js/icones.js?v=20261216131827"></script>
+<script src="js/shim.js?v=20261216131827"></script>
+<script src="js/programmes.js?v=20261216131827"></script>
+<script src="js/domaines.js?v=20261216131827"></script>
+<script src="js/generate.js?v=20261216131827"></script>
+<script src="js/onboarding.js?v=20261216131827"></script>
+<script src="js/config.js?v=20261216131827"></script>
+<script src="js/gdrive.js?v=20261216131827"></script>
 <script>
 'use strict';
 /* ===== Utils ===== */
@@ -1076,7 +1076,7 @@ function taskModal(x){
   ${fld('Priorité',sel('prio',S.set.prios.map((p,i)=>[i,p]),x.prio))}${fld('Objectif lié',sel('goal',[['','Aucun']].concat(S.goals.map(g=>[g.id,g.name])),x.goal))}
   ${fld('Date prévue',inp('date',x.date,'date'))}${fld('Heure',inp('time',x.time,'time'))}
   ${fld('Durée estimée (min)',inp('est',x.est,'number','min="0" step="5"'))}${fld('Échéance limite',inp('due',x.due,'date'))}
-  ${fld('Répétition',sel('rf',[['','Aucune'],['daily','Chaque jour'],['weekly','Chaque semaine'],['monthly','Chaque mois']],r.f||''))}${fld('Rythme',sel('rev',[[1,'Chaque fois'],[2,'Une fois sur deux (une semaine sur deux…)'],[3,'Une fois sur trois'],[4,'Une fois sur quatre']],String(r.every||1)))}${fld('Une fois sur deux : commence la semaine du',inp('rwf',(r.from||mondayOf(x.date||TODAY())),'date'))}
+  ${fld('Répétition',sel('rf',[['','Aucune'],['daily','Chaque jour'],['weekly','Chaque semaine'],['monthly','Chaque mois']],r.f||''))}${fld('Rythme',sel('rev',[[1,'Chaque semaine'],[2,'Une semaine sur deux'],[3,'Une semaine sur trois'],[4,'Une semaine sur quatre']],String(r.every||1)))}${fld('Si une semaine sur deux (ou plus) : commence la semaine du',inp('rwf',(r.from||mondayOf(x.date||TODAY())),'date'))}
   ${fld('Jours (semaine)',`<div class="row">${[1,2,3,4,5,6,0].map(d=>`<label class="sw"><input type="checkbox" name="rd${d}" ${(r.days||[]).includes(d)?'checked':''}>${DOW[d].replace('.','')}</label>`).join('')}</div>`)}${fld('Fin de répétition',inp('rend',r.end||'','date'))}
   ${fld('Rappel : jours avant',inp('remo',rem.o,'number','min="0"'))}${fld('Rappel : heure',inp('remt',rem.t,'time'))}</div>
   <label class="sw" style="margin:8px 0"><input type="checkbox" name="mand" ${x.mand?'checked':''}> Tâche obligatoire</label>
@@ -1103,7 +1103,7 @@ function routChart(){const PAL=[100,80,62,48,90,70,55,40].map(n=>'color-mix(in s
  return `<div class="card" style="margin-bottom:12px"><h2>Suivi des 30 derniers jours</h2><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;color:var(--fg)" role="img" aria-label="Part des étapes faites chaque jour, par routine">${gr}${xl}${lines}</svg><div class="row" style="gap:16px;margin-top:10px;flex-wrap:wrap">${S.routines.map((r,k)=>`<span class="row sm" style="gap:6px"><span class="dot" style="background:${PAL[k%PAL.length]}"></span>${esc(r.name)} · ${rate(r)} % en moyenne</span>`).join('')}</div></div>`}
 function routModal(r){
   const n=!r.id;r=Object.assign({name:'',time:'',freq:'daily',days:[],steps:[],start:TODAY()},r);
-  return`<h2>${n?'Nouvelle routine':'Modifier la routine'}</h2><div class="grid g2">${fld('Nom',inp('name',r.name))}${fld('Heure habituelle',inp('time',r.time,'time'))}${fld('Fréquence',sel('freq',[['daily','Chaque jour'],['weekly','Certains jours']],r.freq))}${fld('À partir du',inp('start',r.start,'date'))}${fld('Rythme',sel('rev',[[1,'Chaque fois'],[2,'Une fois sur deux (une semaine sur deux…)'],[3,'Une fois sur trois'],[4,'Une fois sur quatre']],String(r.every||1)))}${fld('Une fois sur deux : commence la semaine du',inp('rwf',(r.wfrom||mondayOf(r.start||TODAY())),'date'))}</div><div class="tiny" style="margin:-4px 0 8px">« Une fois sur deux » compte à partir de la semaine indiquée.</div>
+  return`<h2>${n?'Nouvelle routine':'Modifier la routine'}</h2><div class="grid g2">${fld('Nom',inp('name',r.name))}${fld('Heure habituelle',inp('time',r.time,'time'))}${fld('Fréquence',sel('freq',[['daily','Chaque jour'],['weekly','Certains jours']],r.freq))}${fld('À partir du',inp('start',r.start,'date'))}${fld('Rythme',sel('rev',[[1,'Chaque semaine'],[2,'Une semaine sur deux'],[3,'Une semaine sur trois'],[4,'Une semaine sur quatre']],String(r.every||1)))}${fld('Si une semaine sur deux (ou plus) : commence la semaine du',inp('rwf',(r.wfrom||mondayOf(r.start||TODAY())),'date'))}</div><div class="tiny" style="margin:-4px 0 8px">Une semaine sur deux compte à partir de la semaine indiquée.</div>
   ${fld('Jours',`<div class="row">${[1,2,3,4,5,6,0].map(d=>`<label class="sw"><input type="checkbox" name="rd${d}" ${(r.days||[]).includes(d)?'checked':''}>${DOW[d].replace('.','')}</label>`).join('')}</div>`)}
   ${fld('Étapes (une par ligne)',`<textarea name="steps">${esc(r.steps.map(s=>s.t).join('\n'))}</textarea>`)}
   <div class="row" style="margin-top:12px"><button class="btn pri" data-a="saverout" data-id="${r.id||''}">Enregistrer</button>${!n?`<button class="btn bad" data-a="delrout" data-id="${r.id}">Supprimer</button>`:''}<button class="btn" data-a="close">Fermer</button></div>`}
@@ -1309,7 +1309,7 @@ function sesModal(s){
   <div class="row" style="margin-top:12px"><button class="btn pri" data-a="saveses" data-id="${s.id||''}">Enregistrer</button>${!n?`<button class="btn bad" data-a="delses" data-id="${s.id}">Supprimer</button>`:''}<button class="btn" data-a="close">Fermer</button></div>`}
 function evModal(e){
   const n=!e.id;e=Object.assign({t:'',type:'event',date:TODAY(),start:'',end:'',cat:'Études',notes:'',rec:null},e);const r=e.rec||{};
-  return`<h2>${n?'Nouvel événement':'Modifier l’événement'}</h2><div class="grid g2">${fld('Titre',inp('t',e.t))}${fld('Type',sel('type',[['event','Événement'],['rdv','Rendez-vous'],['task','Tâche']],e.type))}${fld('Date',inp('date',e.date,'date'))}${fld('Catégorie',sel('cat',S.set.cats.map(c=>c[0]),e.cat))}${fld('Début',inp('start',e.start,'time'))}${fld('Fin',inp('end',e.end,'time'))}${fld('Répétition',sel('rf',[['','Aucune'],['daily','Chaque jour'],['weekly','Chaque semaine'],['monthly','Chaque mois']],r.f||''))}${fld('Rythme',sel('rev',[[1,'Chaque fois'],[2,'Une fois sur deux (une semaine sur deux…)'],[3,'Une fois sur trois'],[4,'Une fois sur quatre']],String(r.every||1)))}${fld('Une fois sur deux : commence la semaine du',inp('rwf',(r.from||mondayOf(e.date||TODAY())),'date'))}${fld('Fin de répétition',inp('rend',r.end||'','date'))}</div><div class="tiny" style="margin:-4px 0 8px">« Chaque semaine » + « Une fois sur deux » = une semaine sur deux, à partir de la semaine indiquée.</div>${fld('Notes',`<textarea name="notes">${esc(e.notes)}</textarea>`)}
+  return`<h2>${n?'Nouvel événement':'Modifier l’événement'}</h2><div class="grid g2">${fld('Titre',inp('t',e.t))}${fld('Type',sel('type',[['event','Événement'],['rdv','Rendez-vous'],['task','Tâche']],e.type))}${fld('Date',inp('date',e.date,'date'))}${fld('Catégorie',sel('cat',S.set.cats.map(c=>c[0]),e.cat))}${fld('Début',inp('start',e.start,'time'))}${fld('Fin',inp('end',e.end,'time'))}${fld('Répétition',sel('rf',[['','Aucune'],['daily','Chaque jour'],['weekly','Chaque semaine'],['monthly','Chaque mois']],r.f||''))}${fld('Rythme',sel('rev',[[1,'Chaque semaine'],[2,'Une semaine sur deux'],[3,'Une semaine sur trois'],[4,'Une semaine sur quatre']],String(r.every||1)))}${fld('Si une semaine sur deux (ou plus) : commence la semaine du',inp('rwf',(r.from||mondayOf(e.date||TODAY())),'date'))}${fld('Fin de répétition',inp('rend',r.end||'','date'))}</div><div class="tiny" style="margin:-4px 0 8px">Une semaine sur deux compte à partir de la semaine indiquée. Avec « Chaque jour » ou « Chaque mois », le même réglage donne un jour sur deux ou un mois sur deux.</div>${fld('Notes',`<textarea name="notes">${esc(e.notes)}</textarea>`)}
   <div class="row" style="margin-top:12px"><button class="btn pri" data-a="saveev" data-id="${e.id||''}">Enregistrer</button>${!n?`<button class="btn bad" data-a="delev" data-id="${e.id}">Supprimer</button>`:''}<button class="btn" data-a="close">Fermer</button></div>`}
 function dlModal(d){
   const n=!d.id;d=Object.assign({t:'',date:'',time:'',end:'',rel:'unknown',goal:'',notes:'',done:false},d);
@@ -1913,5 +1913,5 @@ reduce.addEventListener?.('change',()=>{draw(performance.now());start()});
 fxApply();let n=0;const w=setInterval(()=>{n++;try{if(typeof S!=='undefined'&&S){clearInterval(w);fxApply()}}catch(e){}if(n>40)clearInterval(w)},250)}
 </script>
 
-<script src="lib/three.min.js"></script><script src="js/brain.js?v=20261216131138"></script><script src="js/avis.js?v=20261216131138"></script><script src="js/tour.js?v=20261216131138"></script><script src="js/glue.js?v=20261216131138"></script><script src="js/gcal.js?v=20261216131138"></script>
+<script src="lib/three.min.js"></script><script src="js/brain.js?v=20261216131827"></script><script src="js/avis.js?v=20261216131827"></script><script src="js/tour.js?v=20261216131827"></script><script src="js/glue.js?v=20261216131827"></script><script src="js/gcal.js?v=20261216131827"></script>
 </body></html>
