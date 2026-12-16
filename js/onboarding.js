@@ -120,7 +120,7 @@ const CSS=`
 #ob .warn{background:var(--warnbg);color:var(--fg);border-left:3px solid var(--warn)}
 #ob .ok{background:var(--s1);border:.5px solid var(--ln)}
 #ob .fxl{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mut,inherit);margin-right:10px}#ob .fxl input{width:44px;height:36px;padding:0;border:0;background:none}
-#ob .ibrain{height:min(52vh,420px);margin:8px 0;border-radius:24px;cursor:pointer;position:relative;display:grid;place-items:center;touch-action:manipulation}#ob .ibrain canvas{touch-action:manipulation}#ob .ihead{text-align:center}#ob .ihint{text-align:center;font-size:13px;margin-top:0;opacity:.8}
+#ob .ibrain{height:min(52vh,420px);margin:8px 0;border-radius:24px;background:#000;cursor:pointer;position:relative;display:grid;place-items:center;touch-action:manipulation}#ob .ibrain canvas{touch-action:manipulation}#ob .ihead{text-align:center;margin-bottom:16px}#ob .ihint{text-align:center;font-size:13px;margin-top:0;opacity:.8}
 #ob .sw{width:36px;height:36px;border-radius:50%;border:2px solid var(--bg);box-shadow:0 0 0 .5px var(--ln);cursor:pointer;padding:0;min-height:0}#ob .sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
 #ob ol{padding-left:22px;margin:8px 0}#ob li{margin:8px 0}#ob a{color:var(--fg);text-underline-offset:3px}#ob code{background:var(--s2);padding:1px 6px;border-radius:6px}
 #ob .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
@@ -301,7 +301,7 @@ function intro(){
     $h('p',{class:'mu',style:'text-align:center'},$h('a',{href:'confidentialite.html',target:'_blank'},'Confidentialité')));
   const t0=Date.now(),w=setInterval(()=>{
     if(window.BrainViz&&window.THREE){clearInterval(w);if(!host.isConnected)return;
-      Promise.resolve(BrainViz.mountBrain(host,{dataUrl:'lib/points.bin',theme:dark?'dark':'light',fit:true,autoRotate:true,highlightOnClick:false})).then(b=>{if(!host.isConnected){try{b.destroy()}catch(e){}return}introBrain=b}).catch(()=>{host.append($h('span',{class:'mu'},'Touche ici pour commencer'))})}
+      Promise.resolve(BrainViz.mountBrain(host,{dataUrl:'lib/points.bin',theme:'dark',colors:{etudes:'#f5f5f7',perso:'#c7c7cc',pro:'#8e8e93',centre:'#636366',hypophyse:'#f5f5f7'},fit:true,autoRotate:true,highlightOnClick:false})).then(b=>{if(!host.isConnected){try{b.destroy()}catch(e){}return}introBrain=b}).catch(()=>{host.append($h('span',{class:'mu'},'Touche ici pour commencer'))})}
     else if(Date.now()-t0>6000){clearInterval(w);host.append($h('span',{class:'mu'},'Touche ici pour commencer'))}},60)}
 function storageChoice(){
   const pick=v=>{P.storage=v;try{localStorage.setItem('espace_storage',v)}catch(e){}save();aiChoice()};
