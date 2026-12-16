@@ -58,8 +58,10 @@ const downloads={async save({filename,data}){
 
 /* ---------- Gemini ---------- */
 const API='https://generativelanguage.googleapis.com/v1beta/';
-const PREFERRED=['gemini-3.5-flash','gemini-3.1-flash-lite','gemini-2.5-flash','gemini-2.5-flash-lite','gemini-3.8-flash'];
-window.geminiModel=()=>localStorage.getItem(MODEL_KEY)||PREFERRED[0];
+/* modèles de l'offre gratuite, du plus rapide et fiable au plus ancien */
+const PREFERRED=['gemini-3.5-flash-lite','gemini-3.6-flash','gemini-3.8-flash','gemini-3.1-flash-lite','gemini-3-flash-preview','gemini-2.5-flash-lite'];
+const PAIDONLY=/^gemini-(4-(carbon|neon)|3\.1-pro|3\.5-flash$|2\.5-flash$|2\.5-pro)/;
+window.geminiModel=()=>{const m=localStorage.getItem(MODEL_KEY);return m&&!PAIDONLY.test(m)?m:PREFERRED[0]};
 window.geminiSetModel=m=>localStorage.setItem(MODEL_KEY,m);
 window.geminiSetKey=k=>{k?localStorage.setItem(KEY_KEY,k):localStorage.removeItem(KEY_KEY)};
 function gerr(code,message,status){const e=new Error(message);e.code=code;e.status=status;return e}
@@ -76,7 +78,7 @@ function thinkCfg(model,opt){
 function abortErr(e,ac){
   const w=ac&&ac.__why;
   if(w==='cancel')return gerr('cancel','Demande annulée.');
-  if(w==='first')return gerr('timeout','Gemini ne répond pas après 60 secondes. Il est peut-être surchargé, ou ta connexion est lente. Réessaie.');
+  if(w==='first')return gerr('timeout','Google n’a rien renvoyé en '+Math.round((ac.__ms||25000)/1000)+' secondes avec le modèle '+(ac.__model||'')+'. Ce modèle est sans doute surchargé en ce moment.');
   if(w==='stall')return gerr('timeout','Gemini s’est arrêté en cours de réponse (rien reçu pendant 30 secondes). Réessaie.');
   if(e&&e.code)return e;
   return gerr('net','Connexion à Gemini impossible : vérifie ta connexion internet.')}
@@ -85,20 +87,20 @@ async function call(parts,opt,key,model){
   const body={contents:[{role:'user',parts}],generationConfig:{temperature:opt.json?.2:.6}};
   if(opt.json)body.generationConfig.responseMimeType='application/json';
   const tc=thinkCfg(model,opt);if(tc)body.generationConfig.thinkingConfig=tc;
-  const ac=new AbortController();
+  const ac=new AbortController();ac.__model=model;ac.__ms=opt.firstMs||25000;
   const ctl=opt.ctl||{};ctl.abort=()=>{ac.__why='cancel';ac.abort()};if(P)P.ctl=ctl;
-  let tm=setTimeout(()=>{ac.__why='first';ac.abort()},60000);
+  let tm=setTimeout(()=>{ac.__why='first';ac.abort()},opt.firstMs||25000);
   const t0=performance.now();P&&P.step(1);
   let r;
   try{r=await _fetch(API+'models/'+model+':streamGenerateContent?alt=sse',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify(body),signal:ac.signal})}
   catch(e){clearTimeout(tm);throw abortErr(e,ac)}
   if(!r.ok){clearTimeout(tm);let m='';try{m=(await r.json()).error.message}catch(e){}
    if(r.status===400&&tc&&/think/i.test(m)){NOTHINK[model]=1;try{localStorage.setItem('espace_nothink',JSON.stringify(NOTHINK))}catch(e){}return call(parts,opt,key,model)}
-   if(r.status===429)throw gerr('quota','Limite gratuite de Gemini atteinte. Réessaie dans quelques minutes (ou demain).',429);
+   if(r.status===429){const z=/limit: ?0\b|free_tier/i.test(m)&&/limit: ?0\b/.test(m);throw gerr(z?'model':'quota',z?'Le modèle '+model+' n’est pas inclus dans l’offre gratuite de ta clé.':'Limite gratuite de Gemini atteinte pour le modèle '+model+'. Réessaie dans quelques minutes (ou demain). Message de Google : '+m.slice(0,140),429)}
    if(r.status===400&&/API key/i.test(m))throw gerr('key','Clé Gemini refusée : vérifie-la dans Paramètres.',400);
    if(r.status===403||r.status===401)throw gerr('key','Clé Gemini refusée ou non autorisée : vérifie-la dans Paramètres.',r.status);
-   if(r.status===404)throw gerr('model','Modèle Gemini introuvable : change de modèle dans Paramètres.',404);
-   if(r.status>=500)throw gerr('api','Gemini est surchargé pour l’instant ('+r.status+'). Réessaie dans un moment.',r.status);
+   if(r.status===404)throw gerr('model','Le modèle '+model+' n’existe plus chez Google.',404);
+   if(r.status>=500)throw gerr('busy','Le modèle '+model+' est surchargé chez Google ('+r.status+'). Réessaie dans un moment.',r.status);
    throw gerr('api','Erreur Gemini ('+r.status+') '+m.slice(0,160),r.status)}
   P&&P.step(2);
   let text='',fin='',buf='',first=0,apiErr=null;
@@ -125,11 +127,23 @@ async function call(parts,opt,key,model){
   window.__aiLast={model,thinking:tc,firstMs:Math.round((first||performance.now())-t0),totalMs:Math.round(performance.now()-t0),chars:text.length};
   return{text,truncated:fin==='MAX_TOKENS'}}
 async function sampleOnce(input,opt){
+  opt=opt||{};
   if(!aiAvailable())throw gerr('noai','L’IA n’est pas connectée. Va dans Paramètres > IA.');
   let text=typeof input==='string'?input:input.map(m=>m.content).join('\n');
   const parts=[{text}];
   for(const im of(opt.images||[]))parts.push({inline_data:{mime_type:im.type||'image/jpeg',data:await b64(im)}});
-  return call(parts,opt,aiKey())}
+  const key=aiKey(),m0=geminiModel();
+  try{return await call(parts,opt,key,m0)}
+  catch(e){
+    if(!['timeout','busy','model'].includes(e.code))throw e;
+    /* plan B : un autre modèle gratuit, le plus léger disponible */
+    let alt=null;
+    try{const r=await _fetch(API+'models?pageSize=200',{headers:{'x-goog-api-key':key}});const names=((await r.json()).models||[]).map(x=>x.name.replace('models/',''));
+      alt=PREFERRED.find(x=>x!==m0&&names.includes(x)&&/lite/.test(x))||PREFERRED.find(x=>x!==m0&&names.includes(x))}catch(_){}
+    if(!alt)throw e;
+    opt.prog&&opt.prog.note&&opt.prog.note('Le modèle '+m0+' ne répond pas : essai avec '+alt+'…');
+    try{const r=await call(parts,Object.assign({},opt,{firstMs:40000}),key,alt);if(e.code==='model')geminiSetModel(alt);window.__aiFallback=[m0,alt];return r}
+    catch(e2){if(e2.code==='cancel')throw e2;throw gerr(e2.code,e.message+' Essai avec '+alt+' : '+e2.message,e2.status)}}}
 const sample=function(input,opt){
   opt=Object.assign({},opt||{});
   return new Promise((ok,ko)=>{
@@ -156,15 +170,19 @@ window.geminiTest=async function(key,onStep){
   const names=((await r.json()).models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/',''));
   const pick=PREFERRED.find(p=>names.includes(p))||names.find(n=>/flash/.test(n)&&!/(preview|live|tts|image|audio|thinking)/.test(n))||names[0];
   if(!pick)throw gerr('model','Aucun modèle utilisable avec cette clé.');
-  /* essai de génération sur le modèle le plus rapide disponible, avec une réponse de quelques mots */
-  const lite=names.find(n=>/flash-lite/.test(n)&&!/(preview|live|tts|image|audio)/.test(n))||pick;
+  /* essai de génération sur le modèle qui servira vraiment ; s'il ne répond pas, on passe au suivant */
   step(2,'Connexion à Gemini…');
-  const g=await timed(API+'models/'+lite+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts:[{text:'Réponds seulement : ok'}]}],generationConfig:{maxOutputTokens:16,temperature:0}})},'premier message');
-  if(!g.ok){if(g.status===429)throw gerr('quota','La clé marche, mais la limite gratuite de Gemini est atteinte pour l’instant. Réessaie dans quelques minutes.',429);
-    if(g.status===401||g.status===403)throw gerr('key','Clé refusée par Google : vérifie-la.',g.status);
-    let m='';try{m=(await g.json()).error.message}catch(e){}throw gerr('api','Erreur Gemini ('+g.status+') '+m.slice(0,160),g.status)}
-  step(3,'Réponse reçue');
-  return pick};
+  const cands=[pick].concat(PREFERRED.filter(x=>x!==pick&&names.includes(x))).slice(0,3);let last=null;
+  for(const m of cands){
+    try{const g=await timed(API+'models/'+m+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts:[{text:'Réponds seulement : ok'}]}],generationConfig:Object.assign({maxOutputTokens:16,temperature:0},thinkCfg(m,{})?{thinkingConfig:thinkCfg(m,{})}:{})})},'premier message');
+      if(g.ok){step(3,'Réponse reçue');return m}
+      let msg='';try{msg=(await g.json()).error.message}catch(e){}
+      if(g.status===401||g.status===403)throw gerr('key','Clé refusée par Google : vérifie-la.',g.status);
+      last=gerr(g.status===429?'quota':'api',g.status===429?'La clé marche, mais la limite gratuite de Gemini est atteinte pour l’instant ('+m+'). Réessaie dans quelques minutes.':'Erreur Gemini ('+g.status+') '+msg.slice(0,160),g.status)}
+    catch(e){if(e.code==='key')throw e;last=e}
+    step(2,'Le modèle '+m+' ne répond pas, essai d’un autre…')}
+  throw last||gerr('api','Aucun modèle Gemini ne répond pour l’instant.')};
+
 
 window.appSvc={async use(n){
   if(n==='assets')return assets;

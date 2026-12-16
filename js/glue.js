@@ -1747,6 +1747,7 @@ window.__aiProg=function(label){
       bar.style.width=[0,10,30,62,100][n]+'%';el.classList.toggle('think',n<3);
       if(n===2&&!label)el.querySelector('.ttl').textContent='L’IA réfléchit…';if(n===3&&!label)el.querySelector('.ttl').textContent='L’IA écrit…'},
     text(t){const pv=el.querySelector('.prev');pv.textContent=t.replace(/\s+/g,' ').slice(-180);bar.style.width=Math.min(95,62+Math.log10(1+t.length)*9)+'%'},
+    note(t){const pv=el.querySelector('.prev');if(pv)pv.textContent=t;cur=1;P.step(1)},
     done(){clearInterval(iv);P.close()},
     close(){if(gone)return;gone=true;clearInterval(iv);el.classList.add('out');setTimeout(()=>el.remove(),200)},
     fail(msg,retry,giveUp){clearInterval(iv);el.classList.remove('think');el.classList.add('bad');el.querySelector('.ttl').textContent='L’IA n’a pas pu répondre';
