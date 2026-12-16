@@ -14,7 +14,7 @@ var THREE=window.THREE,t0=performance.now(),gone=false,raf=0,renderer=null;
 var bg='#000',fg='#fff';
 try{var st=JSON.parse(localStorage.getItem('espace_v1')||'{}').set||{};if(/^#[0-9a-f]{6}$/i.test(st.bg||'')){bg=st.bg;var n=parseInt(bg.slice(1),16),L=(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255;fg=L>.55?'#1a1a1a':'#f2f2f2'}else if(st.theme==='light'){bg='#f6f5f1';fg='#1a1a1a'}}catch(e){}
 var ov=document.createElement('div');ov.id='brainintro';ov.setAttribute('role','presentation');
-ov.style.cssText='position:fixed;inset:0;z-index:3000;background:'+bg+';display:grid;place-items:center;transition:opacity .45s ease;cursor:pointer';
+ov.style.cssText='position:fixed;inset:0;z-index:10050;background:'+bg+';display:grid;place-items:center;transition:opacity .45s ease;cursor:pointer';
 ov.innerHTML='<div style="position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font:13px system-ui,sans-serif;color:'+fg+';opacity:.45">Touche pour passer</div>';
 document.body.appendChild(ov);
 function end(){if(gone)return;gone=true;ov.style.opacity='0';setTimeout(function(){cancelAnimationFrame(raf);try{renderer&&renderer.dispose();renderer&&renderer.forceContextLoss()}catch(e){}ov.remove()},460)}
