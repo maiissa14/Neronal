@@ -25,7 +25,6 @@ const Q=[
 {id:'1.3',s:1,t:'Quelle est ta situation principale ?',type:'single',opts:SIT},
 {id:'1.4',s:1,t:'Quelles parties veux-tu utiliser ?',type:'multi',opts:['Études','Perso','Pro'],min:1,def:['Études'],hint:'Tu pourras en ajouter plus tard.'},
 {id:'1.5',t:'Dans quel pays étudies-tu ?',type:'single',opts:['France','Belgique','Suisse','Québec','Maghreb','Autre']},
-{id:'1.6',t:'Dans quelle zone de vacances es-tu ?',type:'single',opts:['A','B','C','Corse','Outre-mer','Je ne sais pas'],show:()=>A['1.5']==='France',hint:'Tu pourras saisir tes vacances à la main (question 4.7).'},
 {id:'1.7',t:'Prépares-tu un concours ?',type:'single',opts:['Non','Oui'],def:'Non',show:()=>zone('Études'),hint:'Si oui, la page Objectifs affiche aussi la partie concours. Tu pourras le changer dans Paramètres.'},
 {id:'2.1',s:1,t:'Quel est ton niveau ou ta classe ?',type:'level',show:()=>zone('Études')},
 {id:'2.2',s:1,t:'Quelle est ta filière ou tes spécialités ?',type:'filiere',show:()=>zone('Études')},
@@ -62,7 +61,7 @@ const Q=[
 {id:'4.4',t:'Quels sont tes cours fixes de la semaine ?',type:'edt',hint:'Crée ton emploi du temps et sa période (par exemple du 1er septembre au 20 janvier), puis place tes cours : choisis la matière, puis le type (cours, TD, TP, révision…). Tu peux aussi ajouter des tâches perso ou pro. Pour « une semaine sur deux », touche le bloc pour choisir la semaine où ça commence. Un deuxième emploi du temps (Semestre 2…) peut se faire en copiant le premier. Aucune séance de révision ne sera placée sur ces créneaux.'},
 {id:'4.5',t:'Quels jours te reposes-tu ?',type:'multi',opts:[...DAYS_ORDER,'Aucun'],exclusive:'Aucun'},
 {id:'4.6',t:'Combien de temps dure une séance de travail ?',type:'single',opts:['25 min','45 min','60 min','90 min'],def:'60 min'},
-{id:'4.7',t:'As-tu des périodes où tu ne travailles pas (vacances, voyage, stage) ?',type:'list',max:12,fields:[['label','Intitulé',{ph:'Ex. vacances de Noël'}],['from','Du',{type:'date'}],['to','Au',{type:'date'}]]},
+{id:'4.7',s:1,t:'Quelles sont tes vacances ?',type:'vac',show:()=>zone('Études'),hint:'On te propose les dates de ta zone, tu vérifies et tu modifies. Ajoute aussi un voyage ou un stage : rien n’est prévu ces jours-là. Tu pourras tout changer dans Paramètres.'},
 {id:'5.1',s:1,t:'Quelle méthode de révision veux-tu ?',type:'single',opts:['Méthode des J (J1, J3, J5, J7, J10, J14, J30, J60, J90)','Espacement classique (J1, J3, J7, J14, J30)','Aucune révision automatique','Choisis pour moi'],def:'Choisis pour moi'},
 {id:'5.2',s:1,t:'Veux-tu utiliser des flashcards ?',type:'single',opts:['Oui','Non','Plus tard'],def:'Oui'},
 {id:'5.3',t:'Fais-tu des fiches de synthèse ?',type:'single',opts:['Oui, en texte ou Markdown','Oui, à la main','Non'],show:()=>P.subjects.some(s=>s.type==='calc')},
@@ -201,6 +200,8 @@ function build(q,redraw){
       line.append($h('button',{class:'btn',type:'button',onclick:()=>{rows.splice(i,1);save();redraw()},'aria-label':'Retirer'},'×'));out.push(line)});
     if(rows.length<(q.max||10))out.push($h('button',{class:'btn',type:'button',onclick:()=>{rows.push({});save();redraw()}},'+ Ajouter'));return out}
   if(q.type==='edt'){if(window.EDT_Q)return window.EDT_Q({A,id,P,save});out.push($h('p',{class:'mu'},'Tu pourras créer ton emploi du temps dans Calendrier, Emploi du temps.'));return out}
+  if(q.type==='vac'){if(!window.VAC)return out;if(!A['4.7v']||typeof A['4.7v']!=='object')A['4.7v']=window.VAC.fromAnswers(A);
+    out.push(window.VAC.editor(A['4.7v'],v=>{A['4.7']=window.VAC.toList(v);save()}));return out}
   if(q.type==='remind'){const v=A[id]||(A[id]={on:true,time:'09:00',before:3});
     out.push($h('div',{class:'opts'},chip('Oui',v.on,()=>{v.on=true;save();redraw()}),chip('Non',!v.on,()=>{v.on=false;save();redraw()})));
     if(v.on)out.push($h('div',{class:'row'},$h('label',{},'Heure ',$h('input',{type:'time',value:v.time,onchange:e=>{v.time=e.target.value;save()}})),$h('label',{},'Jours avant une échéance ',$h('input',{type:'number',min:0,max:30,value:v.before,style:'width:70px',onchange:e=>{v.before=e.target.value;save()}}))),
