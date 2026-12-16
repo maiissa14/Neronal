@@ -1007,7 +1007,7 @@ function scan(){const main=document.querySelector('.main');if(!main)return;
   const all=[...main.querySelectorAll(DEL)].filter(b=>!b.closest('dialog,#modal,#tour'));const cnt={};all.forEach(b=>cnt[b.dataset.a]=(cnt[b.dataset.a]||0)+1);
   const groups=new Map();all.filter(b=>cnt[b.dataset.a]>=2).forEach(b=>{const p=b.parentElement;if(!groups.has(p))groups.set(p,[]);groups.get(p).push(b)});
   groups.forEach((btns,p)=>{const row=findRow(p);btns.forEach(b=>b.classList.add('ctxhid'));
-    const d=document.createElement('button');d.type='button';d.className='ctxdots';d.textContent='⋯';d.setAttribute('aria-label','Actions');d.setAttribute('aria-haspopup','menu');btns[0].insertAdjacentElement('beforebegin',d);row.setAttribute('data-ctxrow','1')})}
+    const d=document.createElement('button');d.type='button';d.className='ctxdots';d.textContent='⋯';d.setAttribute('aria-label','Actions');d.setAttribute('aria-haspopup','menu');btns[0].insertAdjacentElement('beforebegin',d);row.setAttribute('data-ctxrow','1')});tagFol(main)}
 /* ---- barre latérale : monter, descendre, renommer, masquer ---- */
 const SUB=b=>b.classList.contains('sub');
 function blocks(){const side=document.querySelector('.side');if(!side)return[];const out=[];let cur=null;
@@ -1034,10 +1034,30 @@ function navItems(btn){const v=btn.dataset.v,isSub=SUB(btn),bl=blocks();const it
 function mutNav(fn,label){mut(fn,label)}
 function renameNav(v,cur){const d=dlg('<h2 style="margin-top:0">Renommer</h2><input id="rnin" value="'+esc(cur)+'" maxlength="30" aria-label="Nouveau nom" style="width:100%"><div class="row" style="margin-top:12px"><button class="btn pri" data-a="rnok" data-v="'+esc(v)+'">Enregistrer</button></div>');setTimeout(()=>{const i=d.querySelector('#rnin');if(i){i.focus();i.select()}},50)}
 ACT.rnok=function(el){const i=document.getElementById('rnin'),n=(i&&i.value||'').trim().slice(0,30);document.querySelectorAll('dialog[open]').forEach(d=>d.close());if(!n)return;mut(()=>{(S.set.navNames=S.set.navNames||{})[el.dataset.v]=n},'Nom du menu')};
+/* ---- dossiers : menu d’appui long + glisser-déposer (souris) ---- */
+function folArr(ref){const p=ref.split('|');if(p[0]==='sp')return (S.spDirs&&S.spDirs[p[1]])||null;if(p[0]==='ex')return (S.folders&&S.folders[p[1]])||null;return null}
+function tagFol(main){main.querySelectorAll('[data-fol]').forEach(e=>{e.removeAttribute('data-fol');e.removeAttribute('data-folid')});
+  main.querySelectorAll('button.card[onclick]').forEach(e=>{const o=e.getAttribute('onclick')||'';let m=o.match(/^spDir\('(\w+)','([^']+)'\)$/),ref=null,id=null;
+    if(m){ref='sp|'+m[1];id=m[2]}else if((m=o.match(/^exOpen\('(D:[^']+)'\)$/))&&typeof exSub!=='undefined'&&exSub){ref='ex|'+exSub;id=m[1]}
+    if(ref&&folArr(ref)){e.setAttribute('data-fol',ref);e.setAttribute('data-folid',id)}})}
+function folMove(el,dir){const ref=el.dataset.fol,id=el.dataset.folid;mut(()=>{const a=folArr(ref),i=a.findIndex(x=>x.id===id),j=i+dir;if(i<0||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]]},'Dossier déplacé')}
+function folItems(el){const ref=el.dataset.fol,id=el.dataset.folid,a=folArr(ref)||[],i=a.findIndex(x=>x.id===id),it=a[i];if(!it)return[];
+  return [{t:'Ouvrir',fn:()=>el.click()},{t:'Renommer',fn:()=>folRename(ref,id,it.n)},'-',
+   {t:'Monter',off:i<=0,fn:()=>folMove(el,-1)},{t:'Descendre',off:i>=a.length-1,fn:()=>folMove(el,1)},'-',
+   {t:'Supprimer le dossier',bad:1,fn:async()=>{if(!await confirmDlg('Supprimer le dossier « '+it.n+' » ?','Tu pourras annuler juste après avec Annuler.'))return;mut(()=>{const arr=folArr(ref),k=arr.findIndex(x=>x.id===id);if(k>=0)arr.splice(k,1)},'Dossier supprimé')}}]}
+function folRename(ref,id,cur){const d=dlg('<h2 style="margin-top:0">Renommer le dossier</h2><input id="folin" value="'+esc(cur)+'" maxlength="60" aria-label="Nouveau nom" style="width:100%"><div class="row" style="margin-top:12px"><button class="btn pri" data-a="folok" data-ref="'+esc(ref)+'" data-id="'+esc(id)+'">Enregistrer</button></div>');setTimeout(()=>{const i=d.querySelector('#folin');i&&(i.focus(),i.select())},50)}
+ACT.folok=function(el){const i=document.getElementById('folin'),n=(i&&i.value||'').trim().slice(0,60);document.querySelectorAll('dialog[open]').forEach(d=>d.close());if(!n)return;mut(()=>{const x=(folArr(el.dataset.ref)||[]).find(y=>y.id===el.dataset.id);if(x)x.n=n},'Dossier renommé')};
+(function(){let drag=null;
+  document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button>0)return;const t=e.target.closest&&e.target.closest('[data-fol]');if(t)t.setAttribute('draggable','true')},true);
+  document.addEventListener('dragstart',e=>{const t=e.target.closest&&e.target.closest('[data-fol]');if(!t){return}drag=t;try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',t.dataset.folid)}catch(_){}requestAnimationFrame(()=>t.style.opacity='.45')});
+  document.addEventListener('dragover',e=>{if(!drag)return;const t=e.target.closest&&e.target.closest('[data-fol]');if(t&&t!==drag&&t.dataset.fol===drag.dataset.fol){e.preventDefault();document.querySelectorAll('[data-folover]').forEach(x=>x.removeAttribute('data-folover'));t.setAttribute('data-folover','1')}});
+  document.addEventListener('drop',e=>{if(!drag)return;const t=e.target.closest&&e.target.closest('[data-fol]');if(t&&t!==drag&&t.dataset.fol===drag.dataset.fol){e.preventDefault();const ref=drag.dataset.fol,a=drag.dataset.folid,b=t.dataset.folid;mut(()=>{const arr=folArr(ref),i=arr.findIndex(x=>x.id===a),j=arr.findIndex(x=>x.id===b);if(i<0||j<0)return;const [m]=arr.splice(i,1);arr.splice(j,0,m)},'Dossier déplacé')}});
+  document.addEventListener('dragend',()=>{if(drag){drag.style.opacity='';drag.removeAttribute('draggable')}drag=null;document.querySelectorAll('[data-folover]').forEach(x=>x.removeAttribute('data-folover'))});
+  const st=document.createElement('style');st.textContent='[data-folover]{outline:2px dashed var(--ac,currentColor);outline-offset:3px}[data-fol]{-webkit-touch-callout:none}';document.head.append(st)})();
 /* ---- ouverture ---- */
 function target(t){if(!t||!t.closest)return null;const n=t.closest('.side .nav[data-v]');if(n&&!['set','newspace','undo','acct'].includes(n.dataset.v)&&n.dataset.a!=='newspace')return {k:'nav',el:n};
-  const r=t.closest('[data-ctxrow]');if(r&&!t.closest('input,textarea,select,[contenteditable],dialog,#modal'))return {k:'row',el:r};return null}
-function itemsFor(T){if(T.k==='nav')return navItems(T.el);return rowItems(T.el)}
+  const f=t.closest('[data-fol]');if(f)return {k:'fol',el:f};const r=t.closest('[data-ctxrow]');if(r&&!t.closest('input,textarea,select,[contenteditable],dialog,#modal'))return {k:'row',el:r};return null}
+function itemsFor(T){if(T.k==='nav')return navItems(T.el);if(T.k==='fol')return folItems(T.el);return rowItems(T.el)}
 function titleFor(T){if(T.k==='nav')return (T.el.querySelector('span')||T.el).textContent.trim();return ''}
 document.addEventListener('contextmenu',e=>{const T=target(e.target);if(!T)return;const it=itemsFor(T);if(!it.length)return;e.preventDefault();ctxOpen(e.clientX,e.clientY,it,titleFor(T))});
 document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('.ctxdots');if(!d)return;e.preventDefault();e.stopPropagation();const row=d.closest('[data-ctxrow]');if(!row)return;const r=d.getBoundingClientRect();ctxOpen(r.left,r.bottom,rowItems(row),'')},true);
