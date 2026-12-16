@@ -310,9 +310,10 @@ function storageChoice(){
   const pick=v=>{P.storage=v;try{localStorage.setItem('espace_storage',v)}catch(e){}save();aiChoice()};
   const on=window.driveEnabled&&window.driveEnabled();
   shell($h('h1',{},'Comment veux-tu garder tes données ?'),
-   $h('p',{},'Première question du questionnaire.'),
+   $h('p',{},'La sauvegarde garde une copie de ton espace en dehors de ce navigateur. Elle sert à :'),
+   $h('ul',{class:'mu',style:'margin:0 0 14px 18px;line-height:1.6'},$h('li',{},'conserver tes cours, tes fichiers et tes réglages ;'),$h('li',{},'garder une trace si tu supprimes l’historique ou les données du site ;'),$h('li',{},'retrouver la même chose sur plusieurs appareils (iPad, téléphone, ordinateur).')),
    $h('div',{class:'modes'},
-     $h('button',{class:'mode',onclick:()=>pick('local')},$h('b',{},'Sans sauvegarde'),$h('span',{},'Tout reste dans ton navigateur, sur cet appareil. Si tu vides l’historique ou les données du site, tout est effacé. Tu peux exporter un fichier à la main quand tu veux.')),
+     $h('button',{class:'mode',onclick:()=>pick('local')},$h('b',{},'Sans sauvegarde'),$h('span',{},'Tout reste dans ton navigateur, sur cet appareil uniquement. Si tu supprimes l’historique ou les données du site, tout est effacé, et rien n’est partagé entre tes appareils. Tu peux exporter un fichier à la main quand tu veux.')),
      $h('button',{class:'mode pri',onclick:()=>pick('drive')},$h('b',{},'Avec sauvegarde Google Drive'),$h('span',{},on?'Une copie privée est gardée dans ton Drive : tu retrouves tout après avoir vidé ton navigateur ou sur un autre appareil. Tu choisiras à la fin du questionnaire de te connecter ou non.':'La connexion Google arrive bientôt sur ce site : tu pourras la faire plus tard, en attendant tout reste sur cet appareil.'))),
    $h('p',{class:'mu',style:'margin-top:14px'},'Dans les deux cas, tu peux changer d’avis plus tard dans « Mon compte » ou dans Paramètres. La sauvegarde Google est proposée à partir de 15 ans.'),
    $h('p',{class:'mu'},$h('a',{href:'confidentialite.html',target:'_blank'},'Confidentialité')),
@@ -320,9 +321,10 @@ function storageChoice(){
 function aiChoice(){
   const pick=v=>{P.wantAI=v;save();if(v==='oui')aiKeyEarly();else welcome()};
   shell($h('h1',{},'Un agent IA pour t’aider ?'),
-   $h('p',{},'Veux-tu utiliser une IA pour construire tes flashcards, réorganiser tes contenus ou discuter avec un assistant ?'),
+   $h('p',{},'Pas envie de tout saisir à la main ? Tu peux en discuter avec une IA : elle comprend ce que tu lui racontes et réorganise tes matières, ton planning et tes contenus de façon dynamique. Elle peut aussi t’aider à construire des flashcards ou répondre à tes questions.'),
+   $h('div',{class:'ok'},$h('b',{},'L’IA ne touche jamais au style du site. '),'Les couleurs, le thème, les polices et la mise en page ne changent que si tu les modifies toi-même. Elle sert uniquement à créer et organiser du contenu (matières, chapitres, planning, cartes).'),
    $h('div',{class:'modes'},
-     $h('button',{class:'mode pri',onclick:()=>pick('oui')},$h('b',{},'Oui, avec l’IA'),$h('span',{},'À la fin du questionnaire, un guide pas à pas t’explique comment créer ta clé Gemini gratuite et la coller. Réservé aux personnes de 18 ans et plus.')),
+     $h('button',{class:'mode pri',onclick:()=>pick('oui')},$h('b',{},'Oui, avec l’IA'),$h('span',{},'Tu pourras créer ta clé Gemini gratuite tout de suite, avec un guide pas à pas, puis la coller ici. Réservé aux personnes de 18 ans et plus.')),
      $h('button',{class:'mode',onclick:()=>pick('non')},$h('b',{},'Non, sans IA'),$h('span',{},'L’appli fonctionne entièrement sans IA : les fonctions IA sont masquées. Tu peux importer tes flashcards depuis un fichier texte.'))),
    $h('p',{class:'mu',style:'margin-top:14px'},'Tu pourras changer d’avis plus tard dans Paramètres.'),
    $h('div',{class:'nav'},$h('button',{class:'btn',onclick:storageChoice},'‹ Retour')))}
