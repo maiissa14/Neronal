@@ -120,6 +120,7 @@ const CSS=`
 #ob .warn{background:var(--warnbg);color:var(--fg);border-left:3px solid var(--warn)}
 #ob .ok{background:var(--s1);border:.5px solid var(--ln)}
 #ob .fxl{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mut,inherit);margin-right:10px}#ob .fxl input{width:44px;height:36px;padding:0;border:0;background:none}
+#ob .ibrain{height:min(52vh,420px);margin:8px 0;border-radius:24px;cursor:pointer;position:relative;display:grid;place-items:center;touch-action:manipulation}#ob .ibrain canvas{touch-action:manipulation}#ob .ihead{text-align:center}#ob .ihint{text-align:center;font-size:13px;margin-top:0;opacity:.8}
 #ob .sw{width:36px;height:36px;border-radius:50%;border:2px solid var(--bg);box-shadow:0 0 0 .5px var(--ln);cursor:pointer;padding:0;min-height:0}#ob .sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
 #ob ol{padding-left:22px;margin:8px 0}#ob li{margin:8px 0}#ob a{color:var(--fg);text-underline-offset:3px}#ob code{background:var(--s2);padding:1px 6px;border-radius:6px}
 #ob .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
@@ -288,18 +289,33 @@ function finalizeSubjects(){
 
 /* ---------- écrans ---------- */
 function shell(...kids){root.replaceChildren($h('div',{class:'w'},...kids));root.scrollTop=0}
+let introBrain=null;
+function stopIntro(){try{introBrain&&introBrain.destroy&&introBrain.destroy()}catch(e){}introBrain=null}
+function intro(){
+  const dark=matchMedia('(prefers-color-scheme: dark)').matches;
+  const host=$h('div',{class:'ibrain',role:'button',tabindex:'0','aria-label':'Appuie sur le cerveau pour commencer'});
+  const go=()=>{stopIntro();storageChoice()};
+  host.addEventListener('click',go);host.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+  shell($h('h1',{class:'ihead'},'Bienvenue dans ton espace de révisions'),host,
+    $h('p',{class:'mu ihint'},'Appuie sur le cerveau pour commencer'),
+    $h('p',{class:'mu',style:'text-align:center'},$h('a',{href:'confidentialite.html',target:'_blank'},'Confidentialité')));
+  const t0=Date.now(),w=setInterval(()=>{
+    if(window.BrainViz&&window.THREE){clearInterval(w);if(!host.isConnected)return;
+      Promise.resolve(BrainViz.mountBrain(host,{dataUrl:'lib/points.bin',theme:dark?'dark':'light',fit:true,autoRotate:true,highlightOnClick:false})).then(b=>{if(!host.isConnected){try{b.destroy()}catch(e){}return}introBrain=b}).catch(()=>{host.append($h('span',{class:'mu'},'Touche ici pour commencer'))})}
+    else if(Date.now()-t0>6000){clearInterval(w);host.append($h('span',{class:'mu'},'Touche ici pour commencer'))}},60)}
 function storageChoice(){
   const pick=v=>{P.storage=v;try{localStorage.setItem('espace_storage',v)}catch(e){}save();aiChoice()};
   const on=window.driveEnabled&&window.driveEnabled();
-  shell($h('h1',{},'Bienvenue dans ton espace de révisions'),
-   $h('p',{},'Première question : comment veux-tu garder tes données ?'),
+  shell($h('h1',{},'Comment veux-tu garder tes données ?'),
+   $h('p',{},'Première question du questionnaire.'),
    $h('div',{class:'modes'},
      $h('button',{class:'mode',onclick:()=>pick('local')},$h('b',{},'Sans sauvegarde'),$h('span',{},'Tout reste dans ton navigateur, sur cet appareil. Si tu vides l’historique ou les données du site, tout est effacé. Tu peux exporter un fichier à la main quand tu veux.')),
      $h('button',{class:'mode pri',onclick:()=>pick('drive')},$h('b',{},'Avec sauvegarde Google Drive'),$h('span',{},on?'Une copie privée est gardée dans ton Drive : tu retrouves tout après avoir vidé ton navigateur ou sur un autre appareil. Tu choisiras à la fin du questionnaire de te connecter ou non.':'La connexion Google arrive bientôt sur ce site : tu pourras la faire plus tard, en attendant tout reste sur cet appareil.'))),
    $h('p',{class:'mu',style:'margin-top:14px'},'Dans les deux cas, tu peux changer d’avis plus tard dans « Mon compte » ou dans Paramètres. La sauvegarde Google est proposée à partir de 15 ans.'),
-   $h('p',{class:'mu'},$h('a',{href:'confidentialite.html',target:'_blank'},'Confidentialité')))}
+   $h('p',{class:'mu'},$h('a',{href:'confidentialite.html',target:'_blank'},'Confidentialité')),
+   $h('div',{class:'nav'},$h('button',{class:'btn',onclick:intro},'‹ Retour')))}
 function aiChoice(){
-  const pick=v=>{P.wantAI=v;save();welcome()};
+  const pick=v=>{P.wantAI=v;save();if(v==='oui')aiKeyEarly();else welcome()};
   shell($h('h1',{},'Un agent IA pour t’aider ?'),
    $h('p',{},'Veux-tu utiliser une IA pour construire tes flashcards, réorganiser tes contenus ou discuter avec un assistant ?'),
    $h('div',{class:'modes'},
@@ -310,11 +326,12 @@ function aiChoice(){
 function welcome(){
   shell($h('h1',{},'Ton espace de révisions, à ta façon'),
    $h('p',{},'Réponds à quelques questions : l’appli est ensuite préparée pour toi (matières, planning, routines, couleurs).'),
-   $h('div',{class:'ok'},$h('b',{},'Tes données restent chez toi. '),'Tout est gardé dans ton navigateur, sur cet appareil. Il n’y a pas de compte et aucun serveur : nous ne recevons rien. On ne te demande ni nom de famille, ni e-mail, ni école, ni ville.'),
-   $h('div',{class:'warn'},$h('b',{},'À savoir : '),'si tu vides l’historique de ton navigateur, si tu changes d’appareil, ou si Safari sur iPhone efface un site peu visité, tes données peuvent disparaître. L’appli te rappellera d’exporter une sauvegarde (un fichier) régulièrement.'),
+   (P.storage==='drive'
+     ?$h('div',{class:'ok'},$h('b',{},'Sauvegarde Google Drive. '),'Tes données restent d’abord dans ton navigateur ; si tu te connectes à Google (à la fin du questionnaire ou plus tard dans « Mon compte »), une copie privée est gardée dans un dossier caché de ton Drive que seule cette appli peut ouvrir. Il n’y a aucun serveur : nous ne recevons rien. On ne te demande ni nom de famille, ni école, ni ville.')
+     :$h('div',{class:'warn'},$h('b',{},'Sans sauvegarde. '),'Tout est gardé dans ton navigateur, sur cet appareil, sans compte ni serveur. Si tu vides l’historique, si tu changes d’appareil ou si Safari efface un site peu visité, tes données disparaissent : pense à exporter un fichier de temps en temps (Paramètres). Tu pourras activer la sauvegarde Google plus tard dans « Mon compte ».')),
    $h('div',{class:'modes'},
-     $h('button',{class:'mode',onclick:()=>{P.mode='S';next(0)}},$h('b',{},'Version courte'),$h('span',{},'3 minutes. L’essentiel, le reste prend des valeurs par défaut.')),
-     $h('button',{class:'mode pri',onclick:()=>{P.mode='C';next(0)}},$h('b',{},'Version complète'),$h('span',{},'10 à 12 minutes, par étapes que tu peux passer.'))),
+     $h('button',{class:'mode',onclick:()=>{P.mode='S';next(0)}},$h('b',{},'Version courte'),$h('span',{},'Environ 3 minutes : matières, planning de base et couleurs. Le reste prend des valeurs par défaut, modifiables ensuite.')),
+     $h('button',{class:'mode pri',onclick:()=>{P.mode='C';next(0)}},$h('b',{},'Version complète'),$h('span',{},'Environ 10 minutes : cours fixes, rythme, routines, sommeil, objectifs, apparence. Chaque étape peut être passée.'))),
    $h('div',{class:'q',style:'margin-top:18px'},$h('b',{},'Tu as déjà un espace ? '),$h('span',{class:'mu'},'Restaure ta sauvegarde (fichier .json) ou, si tu l’avais activée, ta copie Google Drive.'),
      $h('div',{class:'row',style:'margin-top:8px'},$h('label',{class:'btn'},'Restaurer un fichier',$h('input',{type:'file',accept:'.json,application/json',hidden:true,onchange:restoreFile})),
        window.driveEnabled&&driveEnabled()?$h('button',{class:'btn',onclick:restoreDrive},'Restaurer depuis Google Drive'):null),$h('div',{class:'mu',id:'obrmsg'})),
@@ -359,7 +376,7 @@ function create(){
   try{localStorage.removeItem('espace_v1')}catch(e){}
   sessionStorage.removeItem('ob_draft');
   root.remove();
-  window.__bootApp(()=>{const nx=()=>{if(P.wantAI!=='non'&&window.isAdult())aiStep();else done()};if(A['1.2']!=='Moins de 15 ans')driveStep(nx);else nx()})}
+  window.__bootApp(()=>{const nx=()=>{if(!window.isAdult()&&P.aiKeyOk){try{window.geminiSetKey('')}catch(e){}}if(P.wantAI!=='non'&&window.isAdult()&&!P.aiKeyOk)aiStep();else if(P.aiKeyOk&&window.isAdult()&&A['2.7']&&A['2.7'].startsWith('Laisser')&&window.__aiProgram){Promise.resolve(window.__aiProgram()).catch(()=>{}).then(done)}else done()};if(A['1.2']!=='Moins de 15 ans')driveStep(nx);else nx()})}
 
 /* ---------- étape : sauvegarde avec le compte Google ---------- */
 function driveStep(next){
@@ -380,6 +397,28 @@ function driveStep(next){
    msg,
    $h('div',{class:'nav'},$h('button',{class:'btn',onclick:()=>{o.remove();next()}},on?'Passer, plus tard':'Continuer'),on?$h('button',{class:'btn pri',onclick:go},'Se connecter avec Google'):null)))}
 
+/* ---------- IA : tuto et clé dès la réponse « oui » ---------- */
+function aiKeyEarly(){
+  const adult=$h('input',{type:'checkbox',id:'oba'}),consent=$h('input',{type:'checkbox',id:'obc2'}),keyI=$h('input',{type:'password',placeholder:'Colle ta clé ici (commence souvent par AIza…)',autocomplete:'off',style:'width:100%'}),msg=$h('div',{class:'mu',role:'status'});
+  const test=async()=>{
+    if(!adult.checked){msg.textContent='La clé gratuite est réservée aux 18 ans et plus : coche la case si c’est ton cas, ou choisis « Plus tard ».';return}
+    if(!consent.checked){msg.textContent='Coche la case de compréhension pour continuer.';return}
+    const k=keyI.value.trim();if(!k){msg.textContent='Colle d’abord ta clé.';return}
+    msg.textContent='Test en cours…';
+    try{const model=await window.geminiTest(k);window.geminiSetKey(k);window.geminiSetModel(model);P.aiKeyOk=1;P.aiConsent=Date.now();save();
+      msg.textContent='Clé acceptée (modèle '+model+'). L’IA est connectée.';setTimeout(welcome,900)}
+    catch(e){msg.textContent='Ça n’a pas marché : '+(e.message||'clé refusée')+'. Vérifie que tu as copié toute la clé.'}};
+  shell($h('h1',{},'Connecter l’IA (clé Gemini gratuite)'),
+   $h('p',{},'Avec l’IA, tu peux utiliser l’assistant, le générateur de flashcards, le convertisseur de PDF et les analyses commentées. C’est facultatif : tu peux aussi le faire plus tard dans Paramètres.'),
+   $h('div',{class:'q'},$h('div',{class:'qt'},'Obtenir ta clé en 2 minutes'),
+    $h('ol',{},$h('li',{},'Ouvre ',$h('a',{href:'https://aistudio.google.com/apikey',target:'_blank',rel:'noopener'},'Google AI Studio (aistudio.google.com/apikey)'),' et connecte-toi avec ton compte Google.'),
+      $h('li',{},'Accepte les conditions si Google te les propose.'),
+      $h('li',{},'Clique sur « Créer une clé API » (Create API key), puis choisis ou crée un projet.'),
+      $h('li',{},'Copie la clé affichée, reviens ici et colle-la ci-dessous.'))),
+   $h('div',{class:'warn'},$h('b',{},'À lire. '),'La clé gratuite est réservée aux 18 ans et plus. Sur l’offre gratuite, Google peut utiliser les textes envoyés pour améliorer ses produits, et des personnes peuvent les lire : n’envoie ni donnée sensible, ni document confidentiel. Ta clé reste dans ton navigateur et les appels partent directement vers Google.'),
+   $h('div',{class:'q'},$h('label',{},adult,' J’ai 18 ans ou plus.'),$h('br'),$h('label',{},consent,' Je comprends que l’offre gratuite de Google peut utiliser mes textes et que des personnes peuvent les lire.'),
+     $h('div',{class:'row',style:'margin-top:10px'},keyI),msg),
+   $h('div',{class:'nav'},$h('button',{class:'btn',onclick:aiChoice},'‹ Retour'),$h('button',{class:'btn',onclick:welcome},'Plus tard'),$h('button',{class:'btn pri',onclick:test},'Tester et enregistrer la clé')))}
 /* ---------- étape finale : IA ---------- */
 function aiStep(){
   const o=$h('div',{id:'ob'});document.body.append(o);root=o;
@@ -416,6 +455,6 @@ window.startOnboarding=function(){
   const st=document.createElement('style');st.textContent=CSS;document.head.append(st);
   root=$h('div',{id:'ob'});document.body.append(root);
   try{const d=JSON.parse(sessionStorage.getItem('ob_draft')||'null');if(d){A=d.A||{};P=d.P||P}}catch(e){}
-  storageChoice()};
+  intro()};
 window.PARSE_PASTED=parsePasted;
 })();
