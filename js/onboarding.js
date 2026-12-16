@@ -197,6 +197,9 @@ function build(q,redraw){
     if(v.on)out.push($h('div',{class:'row'},$h('label',{},'Heure ',$h('input',{type:'time',value:v.time,onchange:e=>{v.time=e.target.value;save()}})),$h('label',{},'Jours avant une échéance ',$h('input',{type:'number',min:0,max:30,value:v.before,style:'width:70px',onchange:e=>{v.before=e.target.value;save()}}))),
       $h('p',{class:'hint'},'Un rappel ne s’affiche que si l’appli est ouverte : une page fermée ne peut pas envoyer de notification.'));return out}
   if(q.type==='theme'){if(!A['8.1'])A['8.1']='Sombre';const t=A['8.1'];
+    if(window.THEMES){const tw=$h('div',{class:'opts thm'});const curT=A['8.1theme']||'';
+      window.THEMES.forEach(([n,th,bg,ac,fx])=>tw.append($h('button',{class:'opt thc',type:'button','aria-pressed':String(curT===n),onclick:()=>{setA('8.1theme',n);setA('8.1',th==='dark'?'Sombre':'Clair');setA('8.1b',ac);setA('8.1c',bg);setA('8.1fx',Object.assign({},fx));redraw()}},[$h('span',{class:'thsw',style:'background:'+(bg==='Noir'?'#000':bg)+';box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)'},[$h('span',{style:'background:'+ac})]),n])));
+      out.push($h('p',{class:'hint'},'Thèmes prêts'),tw,$h('p',{class:'hint',style:'margin-top:12px'},'Ou règle toi-même')) }
     out.push($h('div',{class:'opts'},['Sombre','Clair','Suivre l’appareil'].map(o=>chip(o,t===o,()=>{setA('8.1',o);redraw()}))));
     const wrap=$h('div',{class:'opts'});
     for(const[n,c]of Object.entries(window.ACCENTS))wrap.append($h('button',{class:'sw',type:'button',style:'background:'+c,title:n,'aria-label':n,'aria-pressed':String((A['8.1b']||'blanc')===n),onclick:()=>{setA('8.1b',n);redraw()}}));

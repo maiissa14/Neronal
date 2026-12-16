@@ -145,4 +145,5 @@ window.ACCENTS=ACCENTS;window.COLS=COLS;
 /* fonds : nom → [fond, thème] */
 const BGS={'Noir':['#000000','dark'],'Graphite':['#1c1c1e','dark'],'Nuit bleue':['#0e1626','dark'],'Forêt':['#0f1a14','dark'],'Prune':['#1a1020','dark'],'Blanc':['#ffffff','light'],'Crème':['#f6f1e7','light'],'Gris clair':['#e9e9ee','light']};
 window.BGS=BGS;
+window.THEMES=[['Noir','dark','Noir','#8e8e93',{bg:'#000000',ink:'#111111',ac:'#222222'}],['Blanc','light','#ffffff','#3a3a3c',{bg:'#ffffff',ink:'#ececf0',ac:'#ffffff'}],['Rose','light','#fbe9ef','#c2185b',{bg:'#fbe9ef',ink:'#f3cfdc',ac:'#ffffff'}],['Orange','light','#fdeedd','#c75000',{bg:'#fdeedd',ink:'#f7d7b5',ac:'#ffffff'}],['Jaune','light','#fbf5d8','#8a6d00',{bg:'#fbf5d8',ink:'#efe2a6',ac:'#ffffff'}],['Vert','light','#e8f4ea','#2e7d32',{bg:'#e8f4ea',ink:'#cfe6d3',ac:'#ffffff'}],['Turquoise','light','#e2f4f3','#00796b',{bg:'#e2f4f3',ink:'#c3e6e3',ac:'#ffffff'}],['Bleu','light','#e6effa','#1f5fbf',{bg:'#e6effa',ink:'#c9dbf3',ac:'#ffffff'}],['Violet','light','#efe9fa','#6a3fc1',{bg:'#efe9fa',ink:'#dacff3',ac:'#ffffff'}]];
 })();
