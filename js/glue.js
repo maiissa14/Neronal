@@ -956,7 +956,7 @@ function subTabs(){const m=document.querySelector('.main');if(!m)return null;con
 function tabStep(dir){const t=subTabs();if(!t)return false;const n=t.i+dir;if(n<0||n>=t.L.length)return false;window.__pgDir=dir;t.L[n].click();
   const m=document.querySelector('.main');if(m&&m.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches){m.getAnimations().forEach(a=>a.cancel());m.animate([{opacity:0,transform:'translateX('+(dir*24)+'px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'})}return true}
 function landEnd(dir){if(dir>0)return;setTimeout(()=>{const t=subTabs();if(t&&t.i!==t.L.length-1)t.L[t.L.length-1].click()},0)}
-function swipe(dir){window.__swT=Date.now();if(tabStep(dir))return;const p=pages();if(p){const n=p.i+dir;if(n>=0&&n<p.L.length){go(dir);landEnd(dir);return}}if(mainGo(dir))landEnd(dir)}
+function swipe(dir){window.__swT=Date.now();if(tabStep(dir))return;const p=pages();if(p){const n=p.i+dir;if(n>=0&&n<p.L.length){go(dir);landEnd(dir)}}}   /* un glissement reste dans la rubrique : il ne renvoie plus vers Objectifs ou une autre rubrique (deux doigts pour changer de rubrique) */
 window.__swipe=swipe;
 window.__mainGo=mainGo;
 let two=null;

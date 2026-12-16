@@ -89,7 +89,7 @@ window.PERSONALIZE=function(S,profile){
    const cw=String((S.set.chapRhythm==='semaine'?A['2.10cw']:'')||A['2.10c']||'').match(/^(\d+) par semaine/);if(cw){if(!A['2.10r'])S.set.chapRhythm='semaine';S.set.perWeek=+cw[1];S.set.perDay=Math.max(1,Math.round(+cw[1]/Math.max(1,7-restSel.length)))}}
   const wake=(A['4.3']||{}).wake,sleep=(A['4.3']||{}).sleep;
   S.set.startHour=wake?Math.max(0,Math.min(12,+wake.split(':')[0])):({'Le matin':7,'L’après-midi':9,'Le soir':9}[A['4.2']]||7);
-  S.set.theme={'Sombre':'dark','Clair':'light','Suivre l’appareil':'auto'}[A['8.1']]||'dark';S.set.themeAuto=!!A['8.1auto'];{const fw={'Oui':'veille','La veille du cours':'veille','Le soir même du cours':'soir','Le lendemain du cours':'lendemain','Un rappel chaque soir':'jour'}[A['2.10g']];S.set.fiches=!!fw;S.set.fichesWhen=fw||'veille';
+  S.set.theme={'Sombre':'dark','Clair':'light','Suivre l’appareil':'auto'}[A['8.1']]||'dark';S.set.themeAuto=A['8.1auto']!==false;{const fw={'Oui':'veille','La veille du cours':'veille','Le soir même du cours':'soir','Le lendemain du cours':'lendemain','Un rappel chaque soir':'jour'}[A['2.10g']];S.set.fiches=!!fw;S.set.fichesWhen=fw||'veille';
    const ft=(Array.isArray(A['2.10h'])?A['2.10h']:[]).map(x=>({'Faire mes flashcards':'fc','Générer mes fiches avec l’IA':'ia','Écrire mes fiches moi-même':'ecrire'})[x]).filter(Boolean);S.set.fichesTodo=ft.length?ft:['ecrire']}
   const acc=A['8.1b']||'blanc';S.set.accent=hexOk(acc)?acc:(ACCENTS[acc]||'#f5f5f7');S.set.acv2=1;const bgc=A['8.1c']||(S.set.theme==='dark'?'Noir':'');S.set.bg=hexOk(bgc)?bgc:(BGS[bgc]?bgc:'');
   {const f=A['8.1fx'];if(f&&typeof f==='object'){const u=Object.assign({},S.set.fxu||{bg:'#000000',ink:'#111111',ac:'#222222'});['bg','ink','ac'].forEach(k=>{if(hexOk(f[k]))u[k]=f[k]});S.set.fxu=u;S.set.fx=Object.assign({},u)}}
@@ -98,7 +98,7 @@ window.PERSONALIZE=function(S,profile){
   S.set.brain3d=A['8.3']!=='Non, juste des boutons';
   S.set.textSize=A['8.5']==='Grand'?'big':'normal';S.set.contrast=A['8.5']==='Contraste élevé';
   S.set.userName=(A['1.1']||'').trim();
-  S.set.zones=(A['1.4']&&A['1.4'].length)?A['1.4']:['Études'];
+  S.set.zones=((A['1.4']||[]).filter(z=>['Études','Perso','Pro'].includes(z)).length?(A['1.4']||[]).filter(z=>['Études','Perso','Pro'].includes(z)):['Études']);
   S.set.sleep={on:/^Oui/.test(A['6.4']||''),bed:A['6.5']||'23:00',wake:A['6.6']||'07:00',cal:true,rem:true};S.sleepLog=S.sleepLog||{};
   S.set.hide=[];
   if(A['5.2']==='Non')S.set.hide.push('anki');

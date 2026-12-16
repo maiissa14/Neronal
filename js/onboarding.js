@@ -25,7 +25,7 @@ const Q=[
 {id:'1.1',s:1,t:'Comment veux-tu qu’on t’appelle ?',type:'text',ph:'Un prénom ou un surnom (facultatif)',hint:'Pour te dire bonjour. Facultatif.'},
 {id:'1.2',s:1,t:'Quelle est ta tranche d’âge ?',type:'single',opts:['Moins de 15 ans','15 à 17 ans','18 à 24 ans','25 ans et plus'],hint:'L’IA est réservée aux 18 ans et plus.'},
 {id:'1.3',s:1,t:'Quelle est ta situation principale ?',type:'single',opts:SIT},
-{id:'1.4',s:1,t:'Quelles parties veux-tu utiliser ?',type:'multi',opts:['Études','Perso','Pro'],min:1,def:['Études'],hint:'Tu pourras en ajouter plus tard.'},
+{id:'1.4',s:1,t:'Quelles parties veux-tu utiliser ?',type:'multi',opts:['Études','Perso','Pro','Sport','Budget'],min:1,def:['Études'],hint:'Tu pourras en ajouter plus tard.'},
 {id:'1.5',t:'Dans quel pays étudies-tu ?',type:'single',opts:['France','Belgique','Suisse','Québec','Maghreb','Autre']},
 {id:'1.7',off:1,t:'Prépares-tu un concours ?',type:'single',opts:['Non','Oui'],def:'Non',show:()=>zone('Études'),hint:'Si oui, la page Objectifs affiche aussi la partie concours. Tu pourras le changer dans Paramètres.'},
 {id:'2.1',s:1,t:'Quel est ton niveau ou ta classe ?',type:'level',show:()=>zone('Études')},
@@ -38,7 +38,7 @@ const Q=[
 {id:'2.6',off:1,t:'Dans quelle langue sont tes cours ?',type:'single',opts:['Français','Anglais','Les deux'],show:()=>zone('Études')},
 {id:'2.7',s:1,t:'Comment remplit-on ton programme (la liste de chapitres) ?',type:'program',show:()=>zone('Études')&&P.subjects.length>0},
 {id:'2.8',off:1,t:'Où en es-tu dans ton programme ?',type:'single',opts:['Je n’ai pas commencé','J’avance à peu près au bon rythme','J’ai du retard','J’ai de l’avance'],show:()=>zone('Études')&&A['2.7']&&A['2.7']!=='Commencer vide, j’ajoute moi-même'},
-{id:'2.9',t:'Quels supports de cours utilises-tu ?',type:'multi',opts:['PDF','Photos de cahier','Notes en Markdown ou texte','Cours en ligne (Moodle, vidéos)','Livres'],show:()=>zone('Études')},
+{id:'2.9',t:'Quels supports de cours utilises-tu ?',type:'multi',opts:['PDF','Photos de cahier','Documents Word','Notes en Markdown ou texte','Cours en ligne (Moodle, vidéos)','Livres'],show:()=>zone('Études')},
 {id:'2.10',t:'Fais-tu des exercices et des annales ?',type:'single',opts:['Jamais','Parfois','Souvent'],show:()=>zone('Études')},
 {id:'2.10b',t:'Combien de jours par semaine fais-tu des exercices ?',type:'single',opts:['1 jour','2 jours','3 jours','4 jours','5 jours','Tous les jours'],show:()=>zone('Études')&&A['2.10']&&A['2.10']!=='Jamais',hint:'Tu pourras ajuster matière par matière.'},
 {id:'2.10f',t:'Et pour chaque matière, combien de jours d’exercices par semaine ?',type:'subjexo',show:()=>zone('Études')&&P.subjects.filter(s=>!s.parent).length>1&&A['2.10']&&A['2.10']!=='Jamais',hint:'« Aucun » si une matière n’a pas d’exercices.'},
@@ -96,16 +96,16 @@ const steps=()=>THEMES.filter(t=>visibleQs(t[0]).length);
 
 /* ---------- styles ---------- */
 const CSS=`
-#ob{--bg:#f5f5f3;--s1:rgba(255,255,255,.62);--s2:rgba(255,255,255,.9);--ln:rgba(28,28,30,.1);--hi:rgba(255,255,255,.7);--fg:#1c1c1e;--fg2:#5f5f66;--fg3:#85858d;--ink:#1c1c1e;--onink:#fff;--warn:#8a5a00;--warnbg:rgba(217,130,43,.12);--sh:0 1px 2px rgba(0,0,0,.05),0 12px 32px rgba(0,0,0,.07);
+#ob{--bg:#f5f5f3;--s1:rgba(255,255,255,.62);--s2:rgba(255,255,255,.9);--ln:rgba(28,28,30,.1);--hi:rgba(255,255,255,.7);--fg:#1c1c1e;--fg2:#5f5f66;--fg3:#85858d;--ink:#1c1c1e;--onink:#fff;--warn:#1c1c1e;--warnbg:rgba(28,28,30,.06);--sh:0 1px 2px rgba(0,0,0,.05),0 12px 32px rgba(0,0,0,.07);
  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,"Segoe UI",Roboto,sans-serif;--disp:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,sans-serif;
  position:fixed;inset:0;z-index:9999;overflow:auto;color:var(--fg);font:17px/1.5 var(--font);-webkit-font-smoothing:antialiased;
  background:radial-gradient(60% 40% at 80% 0%,rgba(255,255,255,.9),transparent 70%),radial-gradient(50% 40% at 0% 100%,rgba(0,0,0,.05),transparent 70%),var(--bg)}
-@media(prefers-color-scheme:dark){#ob{--bg:#101012;--s1:rgba(40,40,44,.55);--s2:rgba(52,52,57,.8);--ln:rgba(245,245,247,.12);--hi:rgba(255,255,255,.1);--fg:#f5f5f7;--fg2:#a6a6ad;--fg3:#74747c;--ink:#f5f5f7;--onink:#101012;--warn:#f5b73b;--warnbg:rgba(245,183,59,.1);--sh:0 1px 2px rgba(0,0,0,.4),0 16px 40px rgba(0,0,0,.35);
+@media(prefers-color-scheme:dark){#ob{--bg:#101012;--s1:rgba(40,40,44,.55);--s2:rgba(52,52,57,.8);--ln:rgba(245,245,247,.12);--hi:rgba(255,255,255,.1);--fg:#f5f5f7;--fg2:#a6a6ad;--fg3:#74747c;--ink:#f5f5f7;--onink:#101012;--warn:#f5f5f7;--warnbg:rgba(255,255,255,.07);--sh:0 1px 2px rgba(0,0,0,.4),0 16px 40px rgba(0,0,0,.35);
  background:radial-gradient(60% 45% at 85% 0%,rgba(255,255,255,.09),transparent 70%),radial-gradient(50% 40% at 0% 100%,rgba(255,255,255,.05),transparent 70%),var(--bg)}}
-#ob{--bg:#000;--s1:rgba(28,28,30,.72);--s2:rgba(44,44,46,.88);--ln:rgba(245,245,247,.14);--hi:rgba(255,255,255,.08);--fg:#f5f5f7;--fg2:#a6a6ad;--fg3:#74747c;--ink:#f5f5f7;--onink:#000;--warn:#f5b73b;--warnbg:rgba(245,183,59,.1);--sh:none;background:#000!important;color:#f5f5f7;color-scheme:dark}
+@media(prefers-color-scheme:dark){#ob{--bg:#000;--s1:rgba(28,28,30,.72);--s2:rgba(44,44,46,.88);--ln:rgba(245,245,247,.14);--hi:rgba(255,255,255,.08);--fg:#f5f5f7;--fg2:#a6a6ad;--fg3:#74747c;--ink:#f5f5f7;--onink:#000;--warn:#f5f5f7;--warnbg:rgba(255,255,255,.07);--sh:none;background:#000!important;color:#f5f5f7;color-scheme:dark}}
 #ob *{box-sizing:border-box}
 #ob .w{max-width:640px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 20px 148px;animation:obin .24s cubic-bezier(.2,.7,.2,1)}
-@keyframes obin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes obin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none;filter:none}}
 #ob h1{font:600 34px/1.12 var(--disp);letter-spacing:-.022em;margin:20px 0 12px}
 #ob h2{font:600 28px/1.15 var(--disp);letter-spacing:-.018em;margin:8px 0 4px}
 #ob h3{font:600 17px/1.3 var(--font);margin:0}
@@ -150,15 +150,15 @@ const CSS=`
 #ob :focus-visible{outline:2px solid var(--ink)!important;outline-offset:2px!important}
 #ob .sw{min-height:0!important;border-radius:50%!important;width:36px!important;height:36px!important;border:2px solid var(--bg)!important}#ob .sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)!important}
 #ob{touch-action:pan-y}
-#ob .w.from-r{animation:obr .28s cubic-bezier(.2,.7,.2,1)}#ob .w.from-l{animation:obl .28s cubic-bezier(.2,.7,.2,1)}
-@keyframes obr{from{opacity:0;transform:translateX(44px)}to{opacity:1;transform:none}}@keyframes obl{from{opacity:0;transform:translateX(-44px)}to{opacity:1;transform:none}}
+#ob .w.from-r{animation:obr .55s cubic-bezier(.22,1,.36,1)}#ob .w.from-l{animation:obl .55s cubic-bezier(.22,1,.36,1)}
+@keyframes obr{from{opacity:0;transform:translateX(28px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}@keyframes obl{from{opacity:0;transform:translateX(-28px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
 #ob .shead{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 #ob .prog{display:flex;gap:4px;margin:10px 0 18px}#ob .seg{flex:1;height:4px;background:var(--ln);border-radius:4px;overflow:hidden}#ob .seg i{display:block;height:100%;background:var(--ink);border-radius:4px;transition:width .3s cubic-bezier(.2,.7,.2,1)}
 #ob .q.solo{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0;margin:8px 0}
 #ob .q.solo .qt{font:600 28px/1.15 var(--disp);letter-spacing:-.018em;margin:4px 0 8px}
 #ob .q.solo>.hint{font-size:16px}
 #ob details.more{margin:-4px 0 12px;color:var(--fg2);font-size:15px}#ob details.more summary{cursor:pointer;color:var(--fg);text-decoration:underline;text-underline-offset:3px;list-style:none;display:inline-block;min-height:32px;line-height:32px}#ob details.more summary::-webkit-details-marker{display:none}#ob details.more>div{margin-top:4px;line-height:1.5}
-#ob .nav.slnav{flex-wrap:wrap}#ob .nav.slnav .btn{flex:1 1 0}#ob .nav.slnav .btn.pri{flex:2 1 0}
+#ob .nav.slnav{flex-wrap:wrap}#ob .nav.slnav .btn{flex:1 1 0}#ob .nav.slnav .btn.pri{flex:2 1 0}#ob .nav.slnav .btn.skip{flex:0 0 auto;background:none!important;border-color:transparent!important;color:var(--fg2);margin-right:auto;padding-inline:8px}#ob .nav.slnav .btn.back{flex:1 1 0;font-size:inherit}
 #ob .swh{flex:1 1 100%;margin:0 0 2px;text-align:center;font-size:13px;color:var(--fg3);pointer-events:none}
 #ob .swh.first{color:var(--fg);font-weight:600;font-size:14px;animation:obnudge 1.6s ease-in-out .6s 3}
 @keyframes obnudge{0%,100%{transform:none}40%{transform:translateX(-10px)}60%{transform:translateX(4px)}}
@@ -232,11 +232,10 @@ function build(q,redraw){
     out.push($h('div',{class:'opts'},chip('Oui',v.on,()=>{v.on=true;save();redraw()}),chip('Non',!v.on,()=>{v.on=false;save();redraw()})));
     if(v.on)out.push($h('div',{class:'row'},$h('label',{},'Heure ',$h('input',{type:'time',value:v.time,onchange:e=>{v.time=e.target.value;save()}})),$h('label',{},'Jours avant une échéance ',$h('input',{type:'number',min:0,max:30,value:v.before,style:'width:70px',onchange:e=>{v.before=e.target.value;save()}}))),
       $h('p',{class:'hint'},'Un rappel ne s’affiche que si l’appli est ouverte : une page fermée ne peut pas envoyer de notification.'));return out}
-  if(q.type==='theme'){if(!A['8.1'])A['8.1']='Sombre';const t=A['8.1'];
+  if(q.type==='theme'){if(!A['8.1'])A['8.1']='Sombre';if(A['8.1auto']==null)A['8.1auto']=true;const t=A['8.1'];
     if(window.THEMES){const curT=A['8.1theme']||'';
       const G=window.THEME_GROUPS||[['','Thèmes']];const tws=[];G.forEach(([gk,gn])=>{const L=window.THEMES.filter(t=>!gk||t[5]===gk);if(!L.length)return;const tw=$h('div',{class:'opts thm'});L.forEach(([n,th,bg,ac,fx])=>tw.append($h('button',{class:'opt thc',type:'button','aria-pressed':String(curT===n),onclick:()=>{setA('8.1theme',n);setA('8.1',th==='dark'?'Sombre':'Clair');setA('8.1b',ac);setA('8.1c',bg);setA('8.1fx',Object.assign({},fx));redraw()}},[$h('span',{class:'thsw',style:'background:'+(bg==='Noir'?'#000':bg)+';box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)'},[$h('span',{style:'background:'+ac})]),n])));tws.push($h('p',{class:'hint',style:'margin:10px 0 4px;font-size:12px'},gn),tw)});
-      tws.push($h('div',{class:'opts',style:'margin-top:8px'},[chip('Suivre le mode clair ou sombre de l’appareil',!!A['8.1auto'],()=>{setA('8.1auto',!A['8.1auto']);redraw()})]),$h('p',{class:'hint',style:'font-size:12px;margin-top:4px'},'Chaque thème a son jumeau (Noir et Blanc, Nuit rose et Rose…). Avec cette option, l’appli passe de l’un à l’autre selon ton appareil.'));out.push($h('p',{class:'hint'},'Thèmes prêts'),...tws,$h('p',{class:'hint',style:'margin-top:12px'},'Ou règle toi-même')) }
-    out.push($h('div',{class:'opts'},['Sombre','Clair','Suivre l’appareil'].map(o=>chip(o,t===o,()=>{setA('8.1',o);redraw()}))));
+      tws.push($h('div',{class:'opts',style:'margin-top:8px'},[chip('Suivre le mode clair ou sombre de l’appareil',!!A['8.1auto'],()=>{setA('8.1auto',!A['8.1auto']);redraw()})]),$h('p',{class:'hint',style:'font-size:12px;margin-top:4px'},'Chaque thème a son jumeau (Noir et Blanc, Nuit rose et Rose…). Avec cette option, l’appli passe de l’un à l’autre selon ton appareil.'));out.push($h('p',{class:'hint'},'Thèmes prêts'),...tws,$h('p',{class:'hint',style:'margin-top:12px'},'Couleur d’accent')) }
     const wrap=$h('div',{class:'opts'});
     for(const[n,c]of Object.entries(window.ACCENTS))wrap.append($h('button',{class:'sw',type:'button',style:'background:'+c,title:n,'aria-label':n,'aria-pressed':String((A['8.1b']||'blanc')===n),onclick:()=>{setA('8.1b',n);redraw()}}));
     wrap.append($h('input',{type:'color',value:/^#/.test(A['8.1b']||'')?A['8.1b']:'#f5f5f7',onchange:e=>{setA('8.1b',e.target.value);redraw()},title:'Couleur libre'}));
@@ -267,7 +266,7 @@ function build(q,redraw){
     return out}
   if(q.type==='filiere'){const L=P.levelId&&PROG[P.levelId];
     {const first=L?[P.levelId]:[],order=first.concat(Object.keys(PROG).filter(k=>!first.includes(k)));
-     out.push($h('p',{class:'hint'},'Touche un parcours type, ou choisis des domaines plus bas.'));
+     out.push($h('p',{class:'hint'},'Un parcours type remplit des matières et des chapitres déjà prêts.'));
      out.push($h('input',{type:'text',placeholder:'Rechercher un parcours (maths, droit, biologie…)',value:P.fq||'',oninput:e=>{P.fq=e.target.value;drawFil()}}));
      const fwrap=$h('div',{});out.push(fwrap);
      const drawFil=()=>{const f=(P.fq||'').toLowerCase();fwrap.replaceChildren(...order.flatMap(k=>{const Lk=PROG[k],fl=Lk.filieres.filter(x=>!f||x.label.toLowerCase().includes(f)||(Lk.label||'').toLowerCase().includes(f));if(!fl.length)return[];
@@ -283,6 +282,7 @@ function build(q,redraw){
     drawDom();
     out.push($h('div',{class:'row',style:'margin-top:12px'},$h('input',{type:'text',placeholder:'Autre domaine (texte libre)',onkeydown:e=>{if(e.key==='Enter'){e.preventDefault();const v=e.target.value.trim();if(v){addSubjects([{name:v,type:'autre',chapters:[]}],'free');e.target.value='';save();redraw()}}}})));
     out.push($h('p',{class:'hint'},'Les matières proposées pour un domaine sont génériques : modifie-les à l’étape suivante. Elles n’ont pas de chapitres (tu les ajoutes, l’IA les propose ou tu colles ta liste).'));
+    {const pt=out.splice(0,3);out.push($h('details',{style:'margin-top:16px'},$h('summary',{class:'hint',style:'cursor:pointer'},'Parcours types (facultatif)'),...pt))}
     return out}
   if(q.type==='subjcol'){
     P.subjects.forEach((s,i)=>{if(!s.col)s.col=window.COLS[i%window.COLS.length];
@@ -348,7 +348,7 @@ function deriveAnswers(){
   if(A['10.1']==null&&P.storage==='drive')A['10.1']='Chaque mois'}
 
 /* ---------- écrans ---------- */
-function shell(...kids){NAV={};root.classList.remove('intro');root.replaceChildren($h('div',{class:'w'},...kids));root.scrollTop=0}
+function shell(...kids){NAV={};root.classList.remove('intro');root.replaceChildren($h('div',{class:'w'},...kids));root.scrollTop=0;root.firstChild.classList.add('from-r')}
 let introBrain=null;
 function stopIntro(){try{introBrain&&introBrain.destroy&&introBrain.destroy()}catch(e){}introBrain=null}
 function intro(){
@@ -448,8 +448,8 @@ function page(dir){
   content.addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>{const y=root.scrollTop;err.hidden=true;draw();root.scrollTop=y},0)});
   const hint=$h('p',{class:'swh'+(i===0&&!EDIT?' first':'')},TOUCH?'Glisse vers la gauche pour continuer':'Flèches ← →, molette ou pavé tactile pour défiler');
   const nav=$h('div',{class:'nav slnav'},hint,
-    $h('button',{class:'btn back','aria-label':EDIT?'Retour aux sections':'Page précédente',onclick:()=>EDIT&&pos===1?editMenu():go(-1)},'‹'),
-    EDIT?$h('button',{class:'btn',onclick:()=>{step='recap';save();recap()}},'Terminer'):$h('button',{class:'btn',onclick:()=>next(S.indexOf(th)+1)},'Passer'),
+    EDIT?$h('button',{class:'btn skip',onclick:()=>{step='recap';save();recap()}},'Terminer'):$h('button',{class:'btn skip',onclick:()=>next(S.indexOf(th)+1)},'Passer'),
+    $h('button',{class:'btn back','aria-label':EDIT?'Retour aux sections':'Page précédente',onclick:()=>EDIT&&pos===1?editMenu():go(-1)},'‹ Retour'),
     $h('button',{class:'btn pri',onclick:()=>fwd('btn')},'Continuer ›'));
   shell(head,progBox,content,err,$h('div',{class:'swpad'}));
   const w=root.querySelector('.w');w.classList.add('slide',dir<0?'from-l':'from-r');
@@ -507,7 +507,7 @@ function create(){
   try{localStorage.removeItem('espace_v1')}catch(e){}
   sessionStorage.removeItem('ob_draft');
   root.remove();
-  window.__bootApp(()=>{const nx=()=>{if(!window.isAdult()&&P.aiKeyOk){try{window.geminiSetKey('')}catch(e){}}if(P.wantAI!=='non'&&window.isAdult()&&!P.aiKeyOk)aiStep();else if(P.aiKeyOk&&window.isAdult()&&A['2.7']&&A['2.7'].startsWith('Laisser')&&window.__aiProgram){Promise.resolve(window.__aiProgram()).catch(()=>{}).then(done)}else done()};if(A['1.2']!=='Moins de 15 ans')driveStep(nx);else nx()})}
+  window.__bootApp(()=>{try{if(window.addModelSpace){if((A['1.4']||[]).includes('Sport'))addModelSpace('sport');if((A['1.4']||[]).includes('Budget'))addModelSpace('finance')}}catch(e){}const nx=()=>{if(!window.isAdult()&&P.aiKeyOk){try{window.geminiSetKey('')}catch(e){}}if(P.wantAI!=='non'&&window.isAdult()&&!P.aiKeyOk)aiStep();else if(P.aiKeyOk&&window.isAdult()&&A['2.7']&&A['2.7'].startsWith('Laisser')&&window.__aiProgram){Promise.resolve(window.__aiProgram()).catch(()=>{}).then(done)}else done()};if(A['1.2']!=='Moins de 15 ans')driveStep(nx);else nx()})}
 
 /* ---------- étape : sauvegarde avec le compte Google ---------- */
 function driveStep(next){

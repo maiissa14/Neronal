@@ -122,7 +122,7 @@ const st=document.createElement('style');st.textContent=`
 .vacday{background-image:repeating-linear-gradient(135deg,color-mix(in srgb,#30a46c 13%,transparent) 0 6px,transparent 6px 12px)!important}
 .vacchip{display:block;font-size:11px;line-height:1.3;padding:2px 6px;margin:1px 0 3px;border-radius:6px;background:color-mix(in srgb,#30a46c 24%,var(--bg2,transparent));color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 i.vacday{outline:1px solid color-mix(in srgb,#30a46c 60%,transparent);outline-offset:-1px}
-.vacban{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;margin:0 0 12px;background:color-mix(in srgb,#30a46c 16%,var(--bg2,transparent));border:1px solid color-mix(in srgb,#30a46c 35%,transparent);font-size:15px}
+.vacban{font-size:13px;font-weight:600;color:var(--fg2);margin:0 0 8px}
 .vacban b{font-weight:600}
 `;document.head.appendChild(st);
 
@@ -254,7 +254,7 @@ function paint(){const m=document.querySelector('.main');if(!m||!periods().lengt
   /* tableau de bord : bandeau au-dessus de « À faire » */
   try{if(__getView()==='dash'&&!m.querySelector('.vacban')){const box=[...m.querySelectorAll('.card')].find(c=>/^À faire/.test((c.querySelector('h2')||{}).textContent||''));
     const d=(typeof tab!=='undefined'&&tab.dash&&tab.dash.day)||TODAY(),p=periodOf(d);
-    if(box&&p)box.prepend(h('div',{class:'vacban',role:'note'},h('span',{'aria-hidden':'true'},'☀️'),h('div',{},h('b',{},p.label),h('div',{class:'sm mut'},'Jusqu’au '+fmtLong(p.to)+'. '+(mode()==='light'?'Pas de nouveaux chapitres ni de cours : seulement des révisions.':'Pas de nouveaux chapitres, de cours ni d’exercices. Repose-toi !')))))}}catch(e){}}
+    if(box&&p)box.prepend(h('div',{class:'vacban',role:'note'},'Vacances'))}}catch(e){}}
 
 const _r=render;render=function(){const r=_r.apply(this,arguments);
   try{if(window.ficheSoirRow&&!window.ficheSoirRow.__vac){const f=window.ficheSoirRow;window.ficheSoirRow=function(d){return periodOf(d)&&mode()==='off'?'':f.apply(this,arguments)};window.ficheSoirRow.__vac=1}}catch(e){}

@@ -19,7 +19,7 @@ ov.innerHTML='<div style="position:absolute;bottom:calc(22px + env(safe-area-ins
 document.body.appendChild(ov);
 function end(){if(gone)return;gone=true;ov.style.opacity='0';setTimeout(function(){cancelAnimationFrame(raf);try{renderer&&renderer.dispose();renderer&&renderer.forceContextLoss()}catch(e){}ov.remove()},460)}
 ov.addEventListener('pointerdown',end);addEventListener('keydown',end,{once:true});
-var slow=setTimeout(function(){if(!renderer)end()},1400);   // cerveau pas prêt : on n'attend pas
+var slow=setTimeout(function(){if(!renderer)end()},5000);   // cerveau pas prêt : on n'attend pas
 fetch('lib/points.bin').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(buf){
   if(gone)return;clearTimeout(slow);
   var dv=new DataView(buf);if(String.fromCharCode(dv.getUint8(0),dv.getUint8(1),dv.getUint8(2),dv.getUint8(3))!=='BRN1')throw 0;

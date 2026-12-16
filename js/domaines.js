@@ -57,6 +57,8 @@ const DOMAINES=[
  D('philo','Philosophie',[['Histoire de la philosophie','memo'],['Métaphysique','redac'],['Éthique et politique','redac'],['Logique','calc']]),
  D('lettres','Lettres',[['Littérature française','redac'],['Grammaire et linguistique','memo'],['Histoire littéraire','memo'],['Langues anciennes','lang']]),
  D('langues','Langues (LLCE, LEA)',[['Langue principale','lang'],['Civilisation','memo'],['Traduction','lang'],['Seconde langue','lang']]),
+ D('langvivantes','Langues vivantes (anglais, espagnol, arabe…)',[['Anglais','lang'],['Espagnol','lang'],['Allemand','lang'],['Italien','lang'],['Arabe','lang'],['Portugais','lang'],['Chinois','lang'],['Japonais','lang'],['Russe','lang']]),
+ D('lycee','Matières du lycée',[['Français','redac'],['Histoire-géographie','memo'],['Sciences de la vie et de la Terre (SVT)','memo'],['Enseignement moral et civique (EMC)','memo'],['Éducation physique et sportive (EPS)','autre'],['Sciences économiques et sociales (SES)','memo'],['Numérique et sciences informatiques (NSI)','code'],['Philosophie','redac']]),
  D('linguistique','Linguistique',[['Phonétique et phonologie','memo'],['Syntaxe','memo'],['Sémantique','memo']]),
  D('com','Information, communication, journalisme',[['Théories de la communication','memo'],['Écriture journalistique','redac'],['Médias et numérique','memo']]),
  D('arts','Arts (plastiques, spectacle, musique, cinéma)',[['Histoire de l’art','memo'],['Pratique artistique','autre'],['Esthétique et théorie','redac'],['Analyse d’œuvres','redac']]),
