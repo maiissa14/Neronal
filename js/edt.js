@@ -450,6 +450,8 @@ window.EDT_Q=function(o){const node=document.createElement('div');
     routines:()=>{try{return(typeof S!=='undefined'&&S&&S.routines||[]).map(r=>({id:r.id,name:r.name}))}catch(e){return[]}},
     spaces:()=>{try{return((typeof S!=='undefined'&&S&&S.set&&S.set.spaces)||[]).map(s=>s.name).filter(Boolean)}catch(e){return[]}}});
   if(L.length===1&&!ctx.ui.open&&!ctx.ui.seen){ctx.ui.open=L[0].id}ctx.ui.seen=1;
+  /* questionnaire en pages : glisser dans l’éditeur ne doit pas changer de page */
+  node.classList.add('noswipe');node.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY))e.stopPropagation()},{passive:true});
   node.innerHTML=view(ctx);return[node]};
 
 window.EDT={apply,unapply,migrate,resolve,fromAnswers,clash,absorb,reconcile,fromRows,title,firstDate};
