@@ -39,7 +39,7 @@
 .ytp{width:56px;height:56px;border-radius:50%;background:#e5484d;color:#fff;display:grid;place-items:center;font-size:20px;padding-left:3px}
 .fl{display:flex;flex-direction:column;gap:4px;padding:14px;min-height:90px;color:var(--fg);text-decoration:none;overflow-wrap:anywhere}
 </style></head><body>
-<script>window.APP_V='20261216033851';(function(){function chk1(){try{fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.APP_V&&!sessionStorage.getItem('app_reload_'+j.v)){sessionStorage.setItem('app_reload_'+j.v,'1');location.replace(location.pathname+'?v='+j.v)}}).catch(function(){})}catch(e){}};chk1();addEventListener('pageshow',function(e){if(e.persisted)chk1()});document.addEventListener('visibilitychange',function(){if(!document.hidden)chk1()})})()</script><title>Mon espace de révisions</title><meta name="description" content="Planner : organise tes études, ta vie perso et pro (calendrier, cours, flashcards, objectifs, routines). Gratuit, tes données restent sur ton appareil."><meta property="og:type" content="website"><meta property="og:title" content="Planner, organise tes études, ta vie perso et pro"><meta property="og:description" content="Calendrier, cours, flashcards, objectifs, routines : tout au même endroit, gratuit, et tes données restent sur ton appareil."><meta property="og:url" content="https://maiissa14.github.io/Planner/"><meta property="og:image" content="https://maiissa14.github.io/Planner/apercu/apercu-social.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="copyright" content="© 2026 Maïssa Oufkir. Tous droits réservés.">
+<script>window.APP_V='20261216034331';(function(){function chk1(){try{fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.v&&j.v!==window.APP_V&&!sessionStorage.getItem('app_reload_'+j.v)){sessionStorage.setItem('app_reload_'+j.v,'1');location.replace(location.pathname+'?v='+j.v)}}).catch(function(){})}catch(e){}};chk1();addEventListener('pageshow',function(e){if(e.persisted)chk1()});document.addEventListener('visibilitychange',function(){if(!document.hidden)chk1()})})()</script><title>Mon espace de révisions</title><meta name="description" content="Planner : organise tes études, ta vie perso et pro (calendrier, cours, flashcards, objectifs, routines). Gratuit, tes données restent sur ton appareil."><meta property="og:type" content="website"><meta property="og:title" content="Planner, organise tes études, ta vie perso et pro"><meta property="og:description" content="Calendrier, cours, flashcards, objectifs, routines : tout au même endroit, gratuit, et tes données restent sur ton appareil."><meta property="og:url" content="https://maiissa14.github.io/Planner/"><meta property="og:image" content="https://maiissa14.github.io/Planner/apercu/apercu-social.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="copyright" content="© 2026 Maïssa Oufkir. Tous droits réservés.">
 <meta name="description" content="Application gratuite d'organisation des révisions : calendrier, planning, flashcards, objectifs, routines. Les données restent dans ton navigateur, sans compte.">
 <style>
 /* Cahier de révisions: neutral surfaces, one accent (user setting), colour reserved for subjects */
@@ -218,14 +218,14 @@ h1,h2{letter-spacing:-.022em;font-weight:700}
 @media(max-width:640px){.side{margin:6px;height:auto;border-radius:24px}}
 @media(prefers-reduced-transparency:reduce){.side,.card,.modal,.pj,.cont,.stat,.tabs{background:var(--bg2)!important}}
 </style>
-<script src="js/icones.js?v=20261216033851"></script>
-<script src="js/shim.js?v=20261216033851"></script>
-<script src="js/programmes.js?v=20261216033851"></script>
-<script src="js/domaines.js?v=20261216033851"></script>
-<script src="js/generate.js?v=20261216033851"></script>
-<script src="js/onboarding.js?v=20261216033851"></script>
-<script src="js/config.js?v=20261216033851"></script>
-<script src="js/gdrive.js?v=20261216033851"></script>
+<script src="js/icones.js?v=20261216034331"></script>
+<script src="js/shim.js?v=20261216034331"></script>
+<script src="js/programmes.js?v=20261216034331"></script>
+<script src="js/domaines.js?v=20261216034331"></script>
+<script src="js/generate.js?v=20261216034331"></script>
+<script src="js/onboarding.js?v=20261216034331"></script>
+<script src="js/config.js?v=20261216034331"></script>
+<script src="js/gdrive.js?v=20261216034331"></script>
 <script>
 'use strict';
 /* ===== Utils ===== */
@@ -987,7 +987,7 @@ function vGoals(){
   const g=S.goals.find(x=>x.id===T.g)||S.goals[0];
   const ids=allIds().filter(id=>goalsOf(id).includes(g.id));
   const done=ids.filter(isDone).length,mast=ids.filter(id=>stOf(id,'m')).length;
-  const bySub=SUBJ_ORDER.map(s=>{const l=ids.filter(id=>CHS[id].s===s);return{s,n:l.length,d:l.filter(isDone).length}}).filter(x=>x.n||false);
+  const sk_=id=>{try{return chSubjKey(id)}catch(e){return CHS[id].s}},bySub=[...new Set([...SUBJ_ORDER.filter(s=>ids.some(id=>sk_(id)===s)),...ids.map(sk_)])].map(s=>{const l=ids.filter(id=>sk_(id)===s);return{s,n:l.length,d:l.filter(isDone).length}}).filter(x=>x.n);
   const dls=S.deadlines.filter(d=>d.goal===g.id).sort((a,b)=>(a.date||'9999')<(b.date||'9999')?-1:1);
   const tasks=S.tasks.filter(x=>x.goal===g.id);
   return`<div class="top"><div><h1>${window.goalsLabel?goalsLabel():'Objectifs'}</h1><div class="sub">Un tableau de bord par objectif. Les chapitres communs restent un seul chapitre relié à plusieurs objectifs.</div></div><button class="btn" data-a="newgoal">+ Objectif</button></div>
@@ -996,7 +996,7 @@ function vGoals(){
   <div class="card"><div class="row"><h2 class="grow" style="margin:0">${esc(g.name)}</h2><span class="pill">priorité ${S.set.prios[(g.prio||2)]||''}</span><button class="btn sm" data-a="editgoal" data-id="${g.id}">Modifier</button></div>
    <p class="mut">${esc(g.desc)||'Pas de présentation.'}</p>${g.cond?`<h3>Conditions d’inscription</h3><p>${esc(g.cond)}</p>`:''}
    <div class="row nw">${ring(pct(done,ids.length))}<div class="grow"><b>${done}</b> / ${ids.length} chapitres terminés<div class="mut sm">${mast} maîtrisés</div></div></div>
-   <div style="display:grid;gap:8px;margin-top:12px">${bySub.map(b=>`<div><div class="row sm"><span class="dot" style="background:${colOf(b.s==='pc'?'physique':b.s)}"></span><span class="grow">${b.s==='pc'?'Physique-chimie':SUBJ[b.s]}</span><span class="mut">${b.d}/${b.n}</span></div>${bar(pct(b.d,b.n),colOf(b.s==='pc'?'physique':b.s))}</div>`).join('')||'<div class="mut">Aucun chapitre relié. Relie des chapitres depuis leur fiche.</div>'}</div>
+   <div style="display:grid;gap:8px;margin-top:12px">${bySub.map(b=>`<div><div class="row sm"><span class="dot" style="background:${colOf(b.s==='pc'?'physique':b.s)}"></span><span class="grow">${b.s==='pc'?'Physique-chimie':esc(SUBJ[b.s]||b.s)}</span><span class="mut">${b.d}/${b.n}</span></div>${bar(pct(b.d,b.n),colOf(b.s==='pc'?'physique':b.s))}</div>`).join('')||'<div class="mut">Aucun chapitre relié. Utilise « Modifier » ou « Choisir ce qui est relié ».</div>'}</div>
    ${false?'<div class="tiny" style="margin-top:8px">Les liens chapitres ↔ objectif sont posés par défaut (à vérifier) : modifie-les dans chaque fiche.</div>':''}</div>
   <div class="card"><div class="row"><h2 class="grow" style="margin:0">Dates et échéances</h2><button class="btn sm" data-a="newdl" data-goal="${g.id}">+ Date</button></div>${dls.map(d=>`<div class="li"><span class="grow"><b>${esc(d.t)}</b><div class="tag">${d.date?fmtY(d.date)+(d.time?' · '+d.time+(d.end?'–'+d.end:''):''):'date inconnue, à vérifier'}${d.notes?'<br>'+esc(d.notes):''}</div></span>${relPill(d.rel)}${d.date?`<b>${cdown(d.date)}</b>`:''}<button class="btn sm" data-a="editdl" data-id="${d.id}">Modifier</button></div>`).join('')||'<div class="mut">Aucune date.</div>'}</div>
   <div class="card"><h2>Documents à préparer</h2>${g.docs.map((d,i)=>`<div class="li ${d.done?'done':''}">${chk(d.done,'tgdoc',g.id+'|'+i)}<span class="tt">${esc(d.t)}</span><button class="btn sm ghost bad" data-a="deldoc" data-id="${g.id}|${i}">Retirer</button></div>`).join('')||'<div class="mut">Aucun document listé.</div>'}<div class="row" style="margin-top:8px"><input type="text" id="newdoc" placeholder="Nouveau document…" class="grow"><button class="btn sm" data-a="adddoc" data-id="${g.id}">Ajouter</button></div></div>
@@ -1302,7 +1302,7 @@ function modalHTML(){
    case'ch':h=simpleModal('Nouveau chapitre',[['t','Titre'],['sk','Matière','select',[...xSubj()]],['th','Thème'],['d','Date prévue (facultatif)','date']],{sk:'maths'},'savech');break;
    case'err':h=simpleModal('Erreur à retravailler',[['ex','Exercice'],['txt','Ce qui n’a pas marché','area'],['date','Date','date']],Object.assign({date:TODAY()},m.o||{}),'saveerr',(m.o||{}).id,`<div style="margin-top:12px">${fld('Chapitre',`<select name="cid">${chapOpts((m.o||{}).cid)}</select>`)}</div>`);break;
    case'ann':h=simpleModal('Annale',[['concours','Concours ou examen'],['year','Année','number'],['subj','Matière'],['note','Note']],Object.assign({concours:''},m.o||{}),'saveann',(m.o||{}).id);break;
-   case'goal':h=simpleModal(m.o?'Modifier l’objectif':'Nouvel objectif',[['name','Nom'],['cat','Catégorie','select',(window.GOALCATS||['Études']).map(c=>[c,c])],['desc','Présentation','area'],['cond','Conditions d’inscription','area'],['prio','Priorité','select',S.set.prios.map((p,i)=>[i,p])]],m.o||{prio:2,cat:(tab.goals&&tab.goals.cat)||'Études'},'savegoal',(m.o||{}).id,m.o?'':(window.goalPicker?goalPicker():''));break;
+   case'goal':h=simpleModal(m.o?'Modifier l’objectif':'Nouvel objectif',[['name','Nom'],['cat','Catégorie','select',(window.GOALCATS||['Études']).map(c=>[c,c])],['desc','Présentation','area'],['cond','Conditions d’inscription','area'],['prio','Priorité','select',S.set.prios.map((p,i)=>[i,p])]],m.o||{prio:2,cat:(tab.goals&&tab.goals.cat)||'Études'},'savegoal',(m.o||{}).id,m.o?(window.goalLinksBlock?goalLinksBlock(m.o.id):''):(window.goalPicker?goalPicker():''));break;
    case'moodle':h=simpleModal('Cours enregistré',[['subj','Matière'],['title','Titre'],['link','Lien du cours','url'],['date','Date de visionnage','date']],m.o||{},'savemoodle',(m.o||{}).id);break;
    case'eco':h=simpleModal('Économie',[['group','Groupe'],['t','Élément'],['date','Date prévue','date']],m.o||{group:'Rattrapage L1'},'saveeco',(m.o||{}).id);break;
   }
@@ -1870,5 +1870,5 @@ reduce.addEventListener?.('change',()=>{draw(performance.now());start()});
 fxApply();let n=0;const w=setInterval(()=>{n++;try{if(typeof S!=='undefined'&&S){clearInterval(w);fxApply()}}catch(e){}if(n>40)clearInterval(w)},250)}
 </script>
 
-<script src="lib/three.min.js"></script><script src="js/brain.js?v=20261216033851"></script><script src="js/avis.js?v=20261216033851"></script><script src="js/tour.js?v=20261216033851"></script><script src="js/glue.js?v=20261216033851"></script><script src="js/gcal.js?v=20261216033851"></script>
+<script src="lib/three.min.js"></script><script src="js/brain.js?v=20261216034331"></script><script src="js/avis.js?v=20261216034331"></script><script src="js/tour.js?v=20261216034331"></script><script src="js/glue.js?v=20261216034331"></script><script src="js/gcal.js?v=20261216034331"></script>
 </body></html>
