@@ -13,6 +13,9 @@ const hexOk=v=>/^#[0-9a-f]{6}$/i.test(v||'');
 
 /* Répartit les chapitres sans date : tour de rôle entre matières, jours de repos et périodes bloquées évités.
    Avec une échéance, le travail est étalé jusqu'à la date ; sinon on remplit les jours à la capacité choisie. */
+/* routines proposées au questionnaire : heure, étapes (aussi montrées dans le questionnaire) */
+window.ROUTINE_PRESETS={'Réveil':['07:00',['Se lever','Boire un verre d’eau','Ouvrir les volets']],'Sport':['18:00',['Séance de sport','Étirements']],'Lecture':['21:00',['Lire 20 minutes']],
+   'Respiration ou méditation':['08:00',['5 minutes de respiration']],'Révision du soir':['20:30',['Relire les cours du jour','Revoir les flashcards du jour','Noter ce qui bloque','Préparer la liste de demain']],'Préparer le sac':['21:30',['Vérifier l’emploi du temps','Préparer le sac']],'Coucher':['22:30',['Écrans éteints','Se coucher']],'Boire de l’eau':['10:00',['Un grand verre d’eau']],'Soins du soir':['22:00',['Se démaquiller ou se laver le visage','Crème','Se brosser les dents']]};;
 window.SCHEDULE=function(S,A,spread){
   const today=iso(new Date());
   const wd=+(A['4.1']||{}).wd,we=+(A['4.1']||{}).we,hWd=isFinite(wd)&&wd>=0?wd:3,hWe=isFinite(we)&&we>=0?we:3;
@@ -21,7 +24,8 @@ window.SCHEDULE=function(S,A,spread){
   /* vacances : celles de l'appli (Paramètres) si elles existent, sinon celles du questionnaire */
   const blocked=((S.set.vac&&Array.isArray(S.set.vac.periods))?S.set.vac.periods:(A['4.7']||[])).filter(b=>b&&b.from&&b.to);
   const isOff=d=>rest.has(dow(d))||blocked.some(b=>d>=b.from&&d<=b.to);
-  const subs=S.subjects.map(x=>x.k);
+  const cls=new Set((S.events||[]).filter(e=>e.sk&&e.rec).map(e=>e.sk));
+  const subs=S.subjects.map(x=>x.k).filter(k=>!cls.has(k));
   const todo=S.custom.filter(c=>!(S.cs[c.id]||{}).d).sort((a,b)=>a.ord-b.ord);
   const bySub=subs.map(k=>todo.filter(c=>c.s===k));
   const order=[];let more=true;
@@ -29,6 +33,7 @@ window.SCHEDULE=function(S,A,spread){
   let end=S.set.endDate;if(!end||end<=today)end=addD(today,150);
   /* « surtout avant un examen » : les chapitres ne sont placés que sur la période qui précède l'examen ; sans date d'examen, ils restent à planifier */
   let start=addD(today,1);
+  if(S.set.chapRhythm==='cours')return;   /* chapitres vus en cours : rien n'est réparti, on coche quand c'est vu */
   if(S.set.chapRhythm==='examen'){if(!spread)return;const s0=addD(end,-(S.set.examLead||14));if(s0>start)start=s0}
   const days=[];for(let d=start;d<=end&&days.length<800;d=addD(d,1))if(!isOff(d))days.push(d);
   if(!order.length||!days.length)return;
@@ -56,9 +61,11 @@ window.PERSONALIZE=function(S,profile){
   (A['3.6']||[]).forEach((x,i)=>{if(x&&x.name&&x.name.trim())S.goals.push({id:'g'+(i+2),name:x.name.trim().slice(0,80),cat:x.cat||'Autre',desc:'',prio:2,docs:[],resources:'',admin:'',notes:'',cond:''})});
   S.deadlines=[];
   const mk=(t,date,time,end,goal,notes)=>({id:uid(),t,date:date||'',time:time||'',end:end||'',rel:date?'confirmed':'unknown',goal:goal||gid,notes:notes||'',cat:'Études'});
-  const exam=A['3.2']||{};
+  const EXL=Array.isArray(A['3.2'])?A['3.2'].filter(x=>x&&(x.name||x.date)).slice().sort((a,b)=>(a.date||'9')<(b.date||'9')?-1:1):[];
+  const exam=Array.isArray(A['3.2'])?(EXL.find(x=>x.date&&x.date>=today)||EXL[0]||{}):(A['3.2']||{});
+  for(const x of EXL)if(x!==exam)S.deadlines.push(mk((x.name||'Examen')+(x.subj?' · '+x.subj:''),x.date,'','',gid,x.date?'':'Date à vérifier'));
   let examDate='';
-  if(exam.name||exam.date){examDate=exam.date||'';S.deadlines.push(mk(exam.name||'Échéance importante',exam.date,'','',gid,exam.date?'':'Date à vérifier'))}
+  if(exam.name||exam.date){examDate=exam.date||'';S.deadlines.push(mk((exam.name||'Examen')+(exam.subj?' · '+exam.subj:''),exam.date,'','',gid,exam.date?'':'Date à vérifier'))}
   for(const x of(A['3.3']||[]))if(x.name)S.deadlines.push(mk(x.name+(x.type?' ('+x.type+')':''),x.date,x.time,'',gid));
   /* chapitres (matières personnalisées de l'appli) */
   S.custom=[];S.cs={};
@@ -82,7 +89,7 @@ window.PERSONALIZE=function(S,profile){
    const days=(A['2.10']==='Jamais'?[]:(PRE[exoN]||[])).filter(d=>!restSel.includes(d));
    const per=A['2.10f']||{};S.subjects.forEach((x,i)=>{const n=per[x.name]!=null?+per[x.name]:null;const d=n==null||A['2.10']==='Jamais'?days:(PRE[n]||[]).filter(z=>!restSel.includes(z));x.exo=d.length>0;x.exoDays=d.slice()});
    S.set.rest=restSel;const fcm=String(A['2.10d']||'').match(/(\d+)(.*semaine)?/);S.set.rhythm={fc:fcm?(fcm[2]?Math.max(1,Math.round(+fcm[1]/7)):+fcm[1]):0,exoN:2,fresh:1};
-   S.set.chapRhythm={'Quelques jours par semaine':'semaine','Surtout avant un examen':'examen'}[A['2.10r']]||'jour';
+   S.set.chapRhythm={'Quelques jours par semaine':'semaine','Surtout avant un examen':'examen','Oui, pour toutes mes matières':'cours','Non, je découvre mes chapitres seul':'jour','Pour certaines matières':'jour'}[A['2.10r']]||(A['2.10r']?'jour':'cours');
    S.set.examLead={'1 semaine avant':7,'2 semaines avant':14,'3 semaines avant':21,'1 mois avant':30,'2 mois avant':60}[A['2.10cx']]||14;
    const cp={'1 par jour':1,'2 par jour':2,'3 par jour':3,'4 par jour':4}[A['2.10c']];if(cp&&S.set.chapRhythm!=='semaine')S.set.perDay=cp;
    /* anciennes réponses : « 5 par semaine » dans 2.10c */
@@ -103,7 +110,6 @@ window.PERSONALIZE=function(S,profile){
   S.set.hide=[];
   if(A['5.2']==='Non')S.set.hide.push('anki');
   if(A['2.10']==='Jamais')S.set.hide.push('ex');
-  if(A['2.11']==='Non')S.set.hide.push('tasks');
   const m=A['5.1']||'Choisis pour moi';
   let method={'Méthode des J (J1, J3, J5, J7, J10, J14, J30, J60, J90)':'J','Espacement classique (J1, J3, J7, J14, J30)':'S','Aucune révision automatique':'N'}[m];
   const daysToExam=examDate?Math.round((new Date(examDate)-new Date(today))/864e5):999;
@@ -125,14 +131,11 @@ window.PERSONALIZE=function(S,profile){
   const seen=new Set();S.set.cats=cats.filter(c=>!seen.has(c[0])&&seen.add(c[0]));
   /* vacances (zone, type d'études, périodes vérifiées) : affichées dans le calendrier, sans chapitres ni cours fixes */
   S.set.vac=window.VAC?window.VAC.clean(window.VAC.fromAnswers(A)):{periods:(A['4.7']||[]).filter(b=>b&&b.from&&b.to).map(b=>({label:b.label||'Vacances',from:b.from,to:b.to,src:'perso'})),mode:'off'};
-  /* planning initial */
-  window.SCHEDULE(S,A,!!examDate);
   /* routines */
   S.routines=[];
-  const RT={'Réveil':['07:00',['Se lever','Boire un verre d’eau','Ouvrir les volets']],'Sport':['18:00',['Séance de sport','Étirements']],'Lecture':['21:00',['Lire 20 minutes']],
-   'Respiration ou méditation':['08:00',['5 minutes de respiration']],'Révision du soir':['20:30',['Relire les cours du jour','Revoir les flashcards du jour','Noter ce qui bloque','Préparer la liste de demain']],'Préparer le sac':['21:30',['Vérifier l’emploi du temps','Préparer le sac']],'Coucher':['22:30',['Écrans éteints','Se coucher']]};
+  const RT=window.ROUTINE_PRESETS;
   for(const r of(A['5.4']||[])){const name=typeof r==='string'?r:r.name;if(!name)continue;const p=RT[name]||['',['Faire : '+name]];
-   S.routines.push({id:uid(),name,time:(r.time)||p[0],freq:'daily',start:today,days:[0,1,2,3,4,5,6],steps:p[1].map(t=>({id:uid(),t})),log:{}})}
+   S.routines.push({id:uid(),name,time:(r&&r.time)||p[0],freq:'daily',start:today,days:[0,1,2,3,4,5,6],steps:p[1].map(t=>({id:uid(),t})),log:{}})}
   /* événements : cours fixes, activités, travail */
   S.events=[];
   const nextDate=wd=>{let d=today;for(let i=0;i<8&&dow(d)!==wd;i++)d=addD(d,1);return d};
@@ -150,6 +153,8 @@ window.PERSONALIZE=function(S,profile){
   if(A['7.2']&&(A['7.2']+'').trim())S.tasks.push({id:uid(),t:'Préparer CV et documents pour : '+A['7.2'],desc:'',cat:'Professionnel',prio:2,date:'',time:'',est:60,due:'',status:'todo',goal:'',mand:false,rec:null,rem:null,subs:[],notes:'',rd:{},rep:0});
   /* emplois du temps créés dans le questionnaire (js/edt.js) : appliqués tout de suite */
   if(window.EDT&&A['4.4']&&!Array.isArray(A['4.4']))window.EDT.fromAnswers(S,A['4.4']);
+  /* planning initial (après l'emploi du temps : une matière qui a des cours fixes n'a pas de première lecture planifiée) */
+  window.SCHEDULE(S,A,!!examDate);
   S.moodle=[];S.eco=[];S.objectives=[];
   S.set.showOnline=(A['2.9']||[]).includes('Cours en ligne (Moodle, vidéos)');
   S.set.dyslexiaFree=true;

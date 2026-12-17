@@ -134,7 +134,9 @@ ACT.fingoal=function(){const f=F(),sp=modelSpace('finance');const name=f.epargne
 window.MODELES.finance={name:'Finances',desc:'Budget du mois, dépenses et revenus',sections:['tasks','res','goals'],
   tabs:[['mois','Ce mois'],['ops','Opérations'],['bud','Budget']],
   init(s){fill(S)},
-  initT(T,s,A){const f=fill(T);const c=MD.parseEur((A&&A['6.1a'])||'');if(c)f.dispo=c},
+  initT(T,s,A){const f=fill(T);const c=MD.parseEur((A&&A['6.1a'])||'');if(c)f.dispo=c;
+    const ep=MD.parseEur((A&&A['6.1e'])||'');if(ep)f.epargne=ep;
+    const rv=MD.parseEur((A&&A['6.1a0'])||'');if(rv&&!f.rec.some(r=>r.sens==='in'))f.rec.push({id:uid(),t:'Revenus du mois',day:1,amt:rv,sens:'in',cat:'rin',from:mOf(TODAY())})},
   head:()=>`<button class="btn pri" data-a="finnew" data-v="out">+ Dépense</button>`,
   view(sp,st){syncRec();st.m=st.m||mOf(TODAY());return st.t==='ops'?vOps(sp,st):st.t==='bud'?vBudget(sp,st):vMois(sp,st)},
   dash(sp){syncRec();const s=month(mOf(TODAY())),f=F();if(!s.base&&!s.ops.length)return '';const used=s.base?(s.out+s.up)/s.base:0;

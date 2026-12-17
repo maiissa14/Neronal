@@ -34,7 +34,7 @@ const ZHINT={A:'Académies de Besançon, Bordeaux, Clermont-Ferrand, Dijon, Gren
 const NIV=[['scol','Au collège ou au lycée'],['prepa','En classe prépa'],['univ','À l’université'],['ecole','En école (ingénieur, commerce…)'],['autre','Autre']];
 /* université, école, autre : durée choisie par période, calée sur les semaines de ta zone */
 const WK_DEF={tous:1,noel:2,hiver:1,print:1};
-const WK_ROWS=[['tous','Toussaint'],['noel','Noël'],['hiver','Hiver'],['print','Printemps']];
+const WK_ROWS=[['tous','Vacances de la Toussaint'],['noel','Vacances de Noël'],['hiver','Vacances d’hiver'],['print','Vacances de printemps']];
 const SIT2NIV={'Collège ou lycée':'scol','Classe prépa':'prepa','Université':'univ','École (ingénieur, commerce, autre)':'ecole'};
 
 /* ---------- dates ---------- */
@@ -114,14 +114,14 @@ const st=document.createElement('style');st.textContent=`
 .vacx .vbtn.pri{background:var(--va);color:var(--vo);border-color:transparent;font-weight:600}
 .vacx .vbtn.ghost{background:transparent}
 .vacx .vok{display:flex;gap:8px;align-items:center;font-size:15px;margin-top:10px}
-.vacx .vok i{width:22px;height:22px;border-radius:50%;background:var(--good,#30a46c);display:grid;place-items:center;color:#fff;font-style:normal;font-size:13px;flex:none}
+.vacx .vok i{width:22px;height:22px;border-radius:50%;background:none;display:grid;place-items:center;color:var(--fg2);font-style:normal;font-size:13px;flex:none}
 .vacx input[type=date]{-webkit-appearance:none;appearance:none}
 @media(max-width:430px){.vacx .vwk{gap:6px 8px}.vacx .vwk b{flex-basis:100%}}
 @media(max-width:560px){.vacx .ve{grid-template-columns:1fr 1fr}.vacx .ve .vlab{grid-column:1/-1}.vacx .ve .vx{grid-column:1/-1;justify-self:start}}
 /* calendrier */
-.vacday{background-image:repeating-linear-gradient(135deg,color-mix(in srgb,#30a46c 13%,transparent) 0 6px,transparent 6px 12px)!important}
-.vacchip{display:block;font-size:11px;line-height:1.3;padding:2px 6px;margin:1px 0 3px;border-radius:6px;background:color-mix(in srgb,#30a46c 24%,var(--bg2,transparent));color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
-i.vacday{outline:1px solid color-mix(in srgb,#30a46c 60%,transparent);outline-offset:-1px}
+.vacday{background-image:repeating-linear-gradient(135deg,color-mix(in srgb,var(--fg,#888) 7%,transparent) 0 6px,transparent 6px 12px)!important}
+.vacchip{display:block;font-size:11px;line-height:1.3;padding:2px 6px;margin:1px 0 3px;border-radius:6px;background:color-mix(in srgb,var(--fg,#888) 10%,var(--bg2,transparent));color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+i.vacday{outline:1px solid color-mix(in srgb,var(--fg,#888) 30%,transparent);outline-offset:-1px}
 .vacban{font-size:13px;font-weight:600;color:var(--fg2);margin:0 0 8px}
 .vacban b{font-weight:600}
 `;document.head.appendChild(st);
