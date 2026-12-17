@@ -999,7 +999,7 @@ function build(){const s=S.set,r=R(),rs=rest(),keep={};
   const today=TODAY();
   const mk=(id,t,days,est)=>{days=days.filter(d=>!rs.includes(d));if(!days.length)return;const o=keep[id]||{};
     S.tasks.push(newTask({id,mg:'rhythm',t,cat:'Études',date:o.date||today,est,rec:{f:'weekly',every:1,end:'',days},rd:o.rd||{},skip:o.skip||[]}))};
-  (S.subjects||[]).forEach(x=>{if(x.exo!==false&&(x.exoDays||[]).length)mk('rx_'+x.k,'Exercices : '+x.name+' ('+(r.exoN||2)+')',x.exoDays,(r.exoN||2)*20)});
+  (S.subjects||[]).forEach(x=>{if(x.exo!==false&&(x.exoDays||[]).length)mk('rx_'+x.k,'Exercices : '+x.name+' ('+(x.exoN||r.exoN||2)+')',x.exoDays,(x.exoN||r.exoN||2)*20)});
   if((r.fc||0)>0)mk('rx_fc','Flashcards : '+r.fc+' cartes',[0,1,2,3,4,5,6],Math.max(5,Math.round(r.fc/2)));
   syncEx()}
 window.rhythmApply=function(label){const f=()=>build();if(label)mut(f,label);else{f();try{persist()}catch(e){}}};
