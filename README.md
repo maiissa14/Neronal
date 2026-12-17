@@ -1,4 +1,4 @@
-# Neronanl
+# Neronal
 
 Créé par **Maïssa Oufkir**, étudiante ([maiissa14](https://github.com/maiissa14) sur GitHub).
 
